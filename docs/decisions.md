@@ -28,3 +28,7 @@ A GLP session reads the three papers' `CLAUDE.md` files --- this one, `/Grassroo
 ## retire(peer(P)) and incarnation, 2026-12-05
 
 The catalogue has `retire(peer(P))` in place of `remove(peer(P))`, the type `Retirement ::= peer(Key)`, the body kernel `'_retire'`, and "incarnation" for IGLP's "epoch", at bb66606 (Udi, 2026-12-05 15:04 UTC, to GLP #20, the GLP Cowork session: "yes" to "Do you approve the 9 items?").  The decisions are Udi's of 2026-12-04, recorded with his words in IGLP `docs/decisions.md`, "Incarnations, crashes and retired agents"; IGLP has them at 75e7baa.  Code builds the predicate on a branch and merges it on this commit (Code T46, 2026-12-05 08:05 UTC).
+
+## Reachable variables, link ends and incarnations, 2026-12-06
+
+Appendix D, Guard predicates: the paragraph on reachable variables is five paragraphs at ccbda00.  It says that an agent learns a later incarnation of a peer from a message of the peer and then retires its ends of the links made with the earlier incarnations, and that `retire/1` retires a peer in every incarnation.  Udi, to GLP #20, the GLP Cowork session: "the paragraph is in Claudese, rewrite it on my english first" (2026-12-06 13:55 UTC); "how? no mention of incarnations; retiring an incarnation is different from retiring an identifier" (14:37 UTC); "yes, show me clean text, no need for marking" (14:38 UTC); "yes, keep it broken so the paper is readable" (14:41 UTC), his yes to the clean text.
