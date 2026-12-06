@@ -40,7 +40,15 @@ Guards provide read-only access to the runtime state of GLP computation; a defin
 
 The standard order of constants: a number precedes a string; numbers compare by value, and strings by the codes of their characters, lexicographically; the empty list orders as the string \verb|[]|.
 
-A variable is \emph{reachable} from a goal if it occurs in the goal, or in the term that a readers substitution of the agent, not yet communicated, assigns to a reader reachable from the goal. A variable sent to another agent occurs in the link end the agent keeps for it until that end is retired, which the companion implementation paper specifies~\cite{shapiro2026implementing}: an agent that crashed retires every link end at its restart, and its peers retire their ends of the links with it when they learn of the crash. An agent that retires a peer, by \verb|retire/1| below, retires its ends of the links with it. So a writer whose reader was sent away is not widowed while the link stands; a reader whose writer is at a peer that crashed, and a writer whose reader is there, are widowed once the agent learns of the crash, as are both at a peer the agent retires, and a program waiting on either can take a clause guarded by \verb|widowed_reader| or \verb|widowed_writer| in place of the one that waits.
+A variable is \emph{reachable} from a goal if it occurs in the goal. It is also reachable from the goal if it occurs in a term that the agent has assigned to a reader reachable from the goal, and the assignment has not yet been communicated.
+
+A variable that an agent sent to another agent occurs in a link end that the agent holds, until the agent retires the link end; the companion implementation paper defines link ends~\cite{shapiro2026implementing}.
+
+An agent counts its incarnations: it starts in incarnation $1$, and after a crash it restarts with no link end, in the next incarnation. Every message carries the incarnation of its sender, so an agent learns from a message of a peer that the peer is in a later incarnation. The agent then retires its ends of the links it made with the earlier incarnations of the peer, and it can make new links with the peer in its later incarnation.
+
+A program retires a peer in every incarnation by \verb|retire/1|, below: the agent retires its ends of all the links with the peer, and drops the messages of the peer.
+
+Hence, a writer whose reader was sent to another agent is not widowed while the agent holds the link end. A reader whose writer is at a peer, and a writer whose reader is at a peer, are widowed once the agent retires its ends of the links with the peer. A goal that waits for such a reader can then be reduced by a clause guarded by \verb|widowed_reader|, and a goal in which such a writer occurs can be reduced by a clause guarded by \verb|widowed_writer|.
 
 \verb|is_mutual_ref| is admitted only to a system module, as are the body kernels that create, append through and close a mutual reference, the handle through which \verb|mwm/2| appends to the tail of its output stream in constant time: no other module can obtain one, so no other module can put the guard to use.
 
