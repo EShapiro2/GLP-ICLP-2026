@@ -1,6 +1,6 @@
 # The GLP paper's two questions for Udi, 2026-12-13
 
-GLP T21 sent both to the coordinator on 2026-12-13 at 21:38 UTC, each as a question of its own.  Neither is approved, and neither is in the paper.  They are GLP T20's questions of 2026-11-30, first put on 2026-11-21, marked again against the paper at main 9c332b7.  GSA T12 confirmed on 2026-12-13 at 21:30 UTC that GSA still needs both (wdeclared-verdict/gsa-t12-2026-12-13.txt).
+GLP T21 sent both to the coordinator on 2026-12-13 at 21:35 UTC, each as a question of its own.  Neither is approved, and neither is in the paper.  They are GLP T20's questions of 2026-11-30, first put on 2026-11-21, marked again against the paper at main 9c332b7.  GSA T12 confirmed on 2026-12-13 at 21:30 UTC that GSA still needs both (wdeclared-verdict/gsa-t12-2026-12-13.txt).
 
 1. wdeclared-verdict: one new sentence in the paragraph Predefined types of the appendix Guards, Kernel and Seam Predicates.  T21 wrote the sentence again: T20's said that Verdict is "the checker's verdict".  At Udi's yes GSC moves the types to the root (its commit cd192a35 of 2026-11-21, gsc-cd192a35.diff, was never merged) and Code merges.
 2. exports-guard: two new sentences in the paragraph Dynamic activation and a new row of the table of guard predicates.  The second sentence, which T21 added, says why the guard is in the language.  At Udi's yes Code codes the guard.
