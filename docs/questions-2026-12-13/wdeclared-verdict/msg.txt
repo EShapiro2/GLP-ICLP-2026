@@ -1,0 +1,5 @@
+The GLP paper: GSA needs the Grassroots App to run GSC's checker when it installs a program.
+For this the root programs/self.glp must define two types of the checker.
+I propose that the paragraph Predefined types name the two, WDeclared and Verdict.
+The marked paragraph is in /mnt/project-files/glp/glp-paper-wdeclared-verdict/question.md.
+Q: Do you approve?

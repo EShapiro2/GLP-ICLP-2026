@@ -1,0 +1,2 @@
+The GLP paper, Appendix Guards, Kernel and Seam Predicates, Dynamic activation, the full paragraph|sections/appendix-guards.tex|306|307
+The same appendix, the table of guard predicates, a new row after the row of module (its columns: Guard, Signature, Succeeds when, Ground)|sections/appendix-guards.tex|-|24

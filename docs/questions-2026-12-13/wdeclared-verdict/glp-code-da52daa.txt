@@ -1,0 +1,62 @@
+EShapiro2/GLP main da52daa, programs/gsc/self.glp, verbatim.
+
+Lines 335 to 352:
+WSchema    ::= schema(Constant, Args, NRoleSpecs)
+             ; cschema(Constant, Args, Nil, NRoleSpecs)
+             ; nschema(Constant, Args, Constraint, NRoleSpecs)
+             ; schema(Constant, Names, Args, NRoleSpecs)
+             ; cschema(Constant, Names, Args, Nil, NRoleSpecs)
+             ; nschema(Constant, Names, Args, Constraint, NRoleSpecs)
+             ; qschema(Constant, Args, Args, Constraint, NRoleSpecs, Conjuncts, Forms)
+             ; qschema(Constant, Names, Args, Args, Constraint, NRoleSpecs, Conjuncts, Forms)
+             ; SSchema.
+WContract  ::= [] ; [WSchema | WContract].
+% The clause syntax's own types, SSchema, SContract and SDeclared and the
+% types they are built of, are the root programs/self.glp's since 2026-11-10,
+% by TGLP's rule that common protocol types are defined once at the lowest
+% common ancestor of the modules that use them (GLP #14, Code_inbox
+% 2026-11-10 12:03 UTC, item 2, Udi's ruling): every contract's NAME.glp
+% declares its term by them and declares no copy.
+WBody      ::= WContract ; reflexive(Preds, WContract).
+WDeclared  ::= WBody ; environment(Preds, WBody) ; parametric(SParams, WDeclared).
+
+Lines 2501 to 2511:
+% syntactically_grassroots is the verdict on a contract that is so by
+% def:syntactically-grassroots, of agent roles and listed roles alike (GSC
+% ac7ad63).  grassroots_with_wards is the verdict on a contract with no
+% listed role and no name term that is grassroots with wards by GAI's
+% appendix "Contracts with Wards", and syntactically_grassroots_with_wards
+% the verdict on one with them that is syntactically grassroots with wards by
+% def:sg-wards of CSSN's paper, naming what grassroots_with_wards names.
+Verdict ::= syntactically_grassroots ; not_grassroots(Faults)
+          ; syntactically_grassroots_with_wards(Constant, Preds, Guardianships, Relays, Preds)
+          ; grassroots_with_wards(Constant, Preds, Guardianships, Relays, Preds)
+          ; malformed(Faults).
+
+Line 4551:
+exported procedure check(WDeclared?, Verdict).
+
+programs/social/graph/core/agent.glp, lines 532 to 554:
+%% verify_install(M, W, Trust, V): GPD's Implementation pragma, "before
+%% installing a program, Alice's app checks that its developer is one she
+%% trusts, that its schemas pass the checker, and that its compiler's
+%% certificate matches its code" (GSA paper, Section 3; docs/compiled-home.md
+%% in GSA's repository, Section 4.3).  What load_file/2 gave must be a Module,
+%% a forged artefact being its text.  The compiler's certificate matches the
+%% code where decompose_module/4 gives its identities, and its key is one the
+%% person trusts as a compiler.  The developer's warranty W is publish(Src,
+%% Cmp), the program's two identities, signed by its developer (GPD:1): it must
+%% verify by signature/2, bind this program's source and compiled identities,
+%% and be signed by the person's own key, a program they published (GPD:4,
+%% Install own), or by a developer they trust (GPD:2, GPD:4).  The check that
+%% the schemas pass the checker waits on reading a module's contract from GLP
+%% (docs/compiled-home.md, Section 5, blocker 3).
+procedure verify_install(Content?, String?, Trust?, Verdict).
+verify_install(M, W, trust(Cs, Ds), V?) :-
+    module(M?) |
+    decompose_module(M?, CK, Src, Cmp),
+    key_trusted(CK?, Cs?, T),
+    signature(W?, Sg),
+    self_key(Me),
+    warranty_check(T?, Sg?, Src?, Cmp?, Me?, Ds?, M?, V).
+verify_install(_, _, _, refused) :- otherwise | true.

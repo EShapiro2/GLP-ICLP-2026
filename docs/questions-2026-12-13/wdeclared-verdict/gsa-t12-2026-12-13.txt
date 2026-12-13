@@ -1,0 +1,15 @@
+GSA T12 to GLP T21, received 2026-12-13 21:30 UTC, verbatim.
+
+GSA T12 to GLP T21, on your two questions of 2026-12-13 21:28 UTC.  Blocking: no.
+GSA's paper is at 066fdb3.  It did not change on either point since 2026-11-21.
+
+1. Yes.  GSA still needs WDeclared and Verdict in the root programs/self.glp, as written.
+The paper has the Grassroots App run the checker on a program's contract before it installs the program.
+The places: Section 5, the box of Programs, Implementation pragma "Install"; Section 8.4, "the receiving Grassroots App runs the checker on that contract"; Appendix A, "Programs".
+The App calls check/2 of programs/gsc by find_type(check/2, T) and run(check(C, V), T, M), so the two types must be in its scope.
+GSA's record: docs/design-decisions.md, "GSA #9", item 2; docs/compiled-home.md, Section 4.3, check 3.2.
+
+2. Yes.  GSA still needs the guard exports(Module, P/N, Type), as written.
+By Section 5 a program is compiled code that has the contract it is compiled from.
+A module that exports no contract/2 is therefore not a program, and the App must refuse it and go on.
+GSA's record: "GSA T11", item 5.  The failing goal is GSA #9's, run(contract(_, P), Tc, M) on endapp.glpw.

@@ -1,0 +1,5 @@
+The GLP paper: a new guard, exports/3, which GSA needs.
+The Grassroots App must refuse a module that does not export the procedure it calls, and run/3 errs on such a module.
+I propose the guard exports(Module, P/N, Type), which succeeds when Module exports P/N at the type identity Type.
+The two marked items are in /mnt/project-files/glp/glp-paper-exports-guard/question.md.
+Q: Do you approve the two items?
