@@ -1,5 +1,4 @@
-The GLP paper, IGLP and GSA, audit issue 305, from Dan: reachable(S) reports only the agents connected over the WAN.
-GSA's reconnection is for a friend it cannot reach, and a friend reached over the LAN or the PAN is reached.
-I propose that reachable(S) report a peer connected on its first session over any underlay, lost on its last, and lost where a declared peer has no session.
-The four marked items are in /mnt/project-files/glp/reachable-305/question.md.
+Audit issue 305, from Dan: reachable(S) reports only WAN sessions, and GSA reconnects to a friend it cannot reach on any underlay.
+I propose that reachable(S) report connected at a peer's first session on any underlay, lost at its last, and lost for a declared peer with none.
+The four marked items, of the GLP paper, IGLP and GSA, are in /mnt/project-files/glp/reachable-305/question.md.
 Q: Do you approve the four items?
