@@ -1,4 +1,4 @@
 Audit issue 305, from Dan: reachable(S) reports only WAN sessions, and GSA reconnects to a friend it cannot reach on any underlay.
-I propose that reachable(S) report connected at a peer's first session on any underlay, lost at its last, and lost for a declared peer with none.
+I propose that reachable(S) report each session over any underlay, and also a declared peer with no session as lost.
 The four marked items, of the GLP paper, IGLP and GSA, are in /mnt/project-files/glp/reachable-305/question.md.
 Q: Do you approve the four items?
