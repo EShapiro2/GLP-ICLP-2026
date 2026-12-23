@@ -6,7 +6,7 @@ None is approved.  Each directory has the marked items in `question.md` and the 
 
 IGLP (repo CGLP):
 
-1. `docs/pending-2026-12-13/iglp-persistence-gaps-2026-12-13`, 13 items.  It blocks Code's merge of its mend of audit issue 322, the phones' return to an old state (Code T48, GLP_inbox, 2026-12-20 17:14 and 17:21 UTC).
+1. `docs/pending-2026-12-13/iglp-persistence-gaps-2026-12-13`, 13 items.  It blocks Code's merge of its mend of audit issue 322, the phones' return to an old state (Code T49, GLP_inbox, 2026-12-23 22:05 UTC: the mend is d2011ac90 of EShapiro2/GLP, branch claude/project-thread-dy9qfj).
 2. `docs/pending-2026-12-17/iglp-incarnation`, 2 items; GLP issue 249, Nimrod.
 3. `docs/pending-2026-12-17/iglp-timers`, 4 items; audit issue 287, Dan.
 4. `docs/pending-2026-12-13/iglp-simulation-wan-2026-12-05`, 1 item.  Code merges code/iglp-sim-wan at the yes.
@@ -23,4 +23,4 @@ The GLP paper, IGLP, GSA and GNA together:
 
 Several of the IGLP changes touch the same paragraphs, "What is saved" and "Simulation realisation" among them.  After one is committed, check the diffs of the rest again and apply by hand what no longer fits.  What to do at each yes is in the README.md of `docs/pending-2026-12-13` of CGLP and of `docs/questions-2026-12-13` here.
 
-GNA (reported by GSA T14, 2026-12-23 21:44 UTC, GLP_inbox): GNA's questions for Udi go through GLP #21 too.  They are items 1, 5, 6, 7, 10 and 15 (its second part) of `docs/questions-for-the-cowork-session.md` of EShapiro2/GSG-Grassroots-Social-Graph at c2c755a.  Item 1 there holds up GLP pull requests 256 and 267.  The answers go by mail to GSA T14.
+GNA (reported by GSA T14, 2026-12-23 21:44 UTC, GLP_inbox): GNA's questions for Udi go through GLP #21 too.  They are items 1, 5, 6, 7, 10 and 15 (its second part) of `docs/questions-for-the-cowork-session.md` of EShapiro2/GSG-Grassroots-Social-Graph at 1612903, where item 15 has its marked text (GSA T14, 21:47 UTC).  Item 1 there holds up GLP pull requests 256 and 267.  The answers go by mail to GSA T14.
