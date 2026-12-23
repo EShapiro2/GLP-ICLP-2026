@@ -1,0 +1,24 @@
+# The questions on the GLP papers that wait for Udi
+
+For the next GLP Cowork session, GLP #21, from GLP T23, 2026-12-23.  Udi, 2026-12-23 19:48 UTC: "i approve edits to papers only via the co-work sessions responsible for them; this is a rule, if not written then write it".  So GLP T23 puts none of these to Udi.  GLP #21 puts them to him one at a time, in this order.
+
+None is approved.  Each directory has the marked items in `question.md` and the change in `working-copy.diff`.  On 2026-12-23 `git apply --check` passed for each diff, taken singly, on CGLP main 3923073 and GLP-ICLP-2026 main 92f6b91.  The text for Udi in each `msg.txt` names a folder of an earlier project that is gone; the marked items are the `question.md` beside it.
+
+IGLP (repo CGLP):
+
+1. `docs/pending-2026-12-13/iglp-persistence-gaps-2026-12-13`, 13 items.  It blocks Code's merge of its mend of audit issue 322, the phones' return to an old state (Code T48, GLP_inbox, 2026-12-20 17:14 and 17:21 UTC).
+2. `docs/pending-2026-12-17/iglp-incarnation`, 2 items; GLP issue 249, Nimrod.
+3. `docs/pending-2026-12-17/iglp-timers`, 4 items; audit issue 287, Dan.
+4. `docs/pending-2026-12-13/iglp-simulation-wan-2026-12-05`, 1 item.  Code merges code/iglp-sim-wan at the yes.
+5. `docs/pending-2026-12-13/iglp-self-app-2026-12-10`, 2 items.
+
+The GLP paper (repo GLP-ICLP-2026):
+
+6. `docs/questions-2026-12-13/exports-guard`, 2 items; GSA needs it.
+7. `docs/questions-2026-12-13/wdeclared-verdict`, 1 item; GSA needs it.
+
+The GLP paper, IGLP, GSA and GNA together:
+
+8. `docs/questions-2026-12-19/reachable-305`, 4 items, and the IGLP diff in CGLP `docs/pending-2026-12-19/iglp-reachable-305`; audit issue 305, Dan.  It waits for a fifth item, GNA's.  Dan wrote it in Overleaf (the issue, 2026-12-23 15:07 UTC), and GNA main on GitHub, e48a3fb, does not have it.
+
+Several of the IGLP changes touch the same paragraphs, "What is saved" and "Simulation realisation" among them.  After one is committed, check the diffs of the rest again and apply by hand what no longer fits.  What to do at each yes is in the README.md of `docs/pending-2026-12-13` of CGLP and of `docs/questions-2026-12-13` here.
