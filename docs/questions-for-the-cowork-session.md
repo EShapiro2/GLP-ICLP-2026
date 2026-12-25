@@ -6,7 +6,7 @@ None is approved.  Each directory has the marked items in `question.md` and the 
 
 IGLP (repo CGLP):
 
-1. `docs/pending-2026-12-13/iglp-persistence-gaps-2026-12-13`, 13 items.  It blocks Code's merge of its mend of audit issue 322, the phones' return to an old state (Code T49, GLP_inbox, 2026-12-23 22:05 UTC: the mend is d2011ac90 of EShapiro2/GLP, branch claude/project-thread-dy9qfj).  Dan objects that a crash erases the state, and Code holds the mend (issue 322, 2026-12-25 17:05 UTC).  Dan read an earlier text in Overleaf, from before CGLP 9a02142 of 2026-12-04; Udi approved the erasure in CGLP eb40e65 (record of CGLP, "Incarnations, crashes and retired agents", item 2).  Tell Udi of the objection with this question.
+1. `docs/pending-2026-12-13/iglp-persistence-gaps-2026-12-13`, 13 items.  It blocks Code's merge of its mend of audit issue 322, the phones' return to an old state (Code T49, GLP_inbox, 2026-12-23 22:05 UTC: the mend is d2011ac90 of EShapiro2/GLP, branch claude/project-thread-dy9qfj).
 2. `docs/pending-2026-12-17/iglp-incarnation`, 2 items; GLP issue 249, Nimrod.
 3. `docs/pending-2026-12-17/iglp-timers`, 4 items; audit issue 287, Dan.
 4. `docs/pending-2026-12-13/iglp-simulation-wan-2026-12-05`, 1 item.  Code merges code/iglp-sim-wan at the yes.
