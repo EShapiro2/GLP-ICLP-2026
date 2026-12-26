@@ -23,4 +23,4 @@ The GLP paper, IGLP, GSA and GNA together:
 
 Several of the IGLP changes touch the same paragraphs, "What is saved" and "Simulation realisation" among them.  After one is committed, check the diffs of the rest again and apply by hand what no longer fits.  What to do at each yes is in the README.md of `docs/pending-2026-12-13` of CGLP and of `docs/questions-2026-12-13` here.
 
-GNA (reported by GSA T14, 2026-12-23 21:44 UTC, GLP_inbox): GNA's questions for Udi go through GLP #21 too.  They are items 1, 5, 6, 7, 10 and 15 (its second part) of `docs/questions-for-the-cowork-session.md` of EShapiro2/GSG-Grassroots-Social-Graph at 1612903, where item 15 has its marked text (GSA T14, 21:47 UTC).  Item 1 there holds up GLP pull requests 256 and 267.  The answers go by mail to GSA T14.
+GNA (reported by GSA T14, 2026-12-23 21:44 UTC, GLP_inbox): GNA's questions for Udi go through GLP #21 too.  They are items 1, 5, 6, 7, 10, 15 (its second part) and 20 of `docs/questions-for-the-cowork-session.md` of EShapiro2/GSG-Grassroots-Social-Graph at e1f7f7b (GSA T14, 2026-12-26 09:05 UTC).  Item 1 there holds up GLP pull requests 256 and 267.  The answers go by mail to GSA T14.
