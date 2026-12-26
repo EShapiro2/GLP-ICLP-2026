@@ -27,6 +27,8 @@ IGLP again, added 2026-12-26:
 
 10. `docs/pending-2026-12-26/iglp-ground-resume` of CGLP (2a72a16), 1 item: a ground test that waited does not walk the term again (audit issue 339, the slow home on the phones; Code T49, GLP_inbox, 2026-12-26 17:37 UTC).  It is also Udi's yes to the change in the engine, and Code's merge waits on it.  The patch is written, /mnt/project-files/code/issue-339-2026-12-26/ground-resume.patch.
 
+11. `docs/pending-2026-12-26/iglp-widowed-guards` of CGLP (28d8126), 1 item, a new subsection: how the engine tests the widowed guards (audit issue 339; Code T49, GLP_inbox, 2026-12-26 21:34 UTC).  It holds up no code.
+
 Several of the IGLP changes touch the same paragraphs, "What is saved" and "Simulation realisation" among them.  After one is committed, check the diffs of the rest again and apply by hand what no longer fits.  What to do at each yes is in the README.md of `docs/pending-2026-12-13` of CGLP and of `docs/questions-2026-12-13` here.
 
 GNA (reported by GSA T14, 2026-12-23 21:44 UTC, GLP_inbox): GNA's questions for Udi go through GLP #21 too.  They are items 1, 5, 6, 7, 10, 15 (its second part) and 20 of `docs/questions-for-the-cowork-session.md` of EShapiro2/GSG-Grassroots-Social-Graph at e1f7f7b (GSA T14, 2026-12-26 09:05 UTC).  Item 1 there holds up GLP pull requests 256 and 267.  The answers go by mail to GSA T14.
