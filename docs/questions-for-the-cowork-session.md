@@ -21,6 +21,10 @@ The GLP paper, IGLP, GSA and GNA together:
 
 8. `docs/questions-2026-12-19/reachable-305`, 7 items, and the IGLP diff in CGLP `docs/pending-2026-12-19/iglp-reachable-305`; audit issue 305, Dan.  Items 5 to 7 are GNA's, Dan's text, on GNA main 6b796bd since 2026-12-26.  The question is ready.
 
+IGLP again, added 2026-12-26:
+
+9. `docs/pending-2026-12-26/iglp-gone-at-restart` of CGLP (47b7c8c), 2 items: at a restart the runtime reports gone and lost for each agent the nearby and reachable streams still have (GSA T14, GLP_inbox, 2026-12-26 16:06 UTC).  They change "What is saved" and "Restart", as questions 1 and 3 do.  They hold up no code: the GLP paper already requires it.
+
 Several of the IGLP changes touch the same paragraphs, "What is saved" and "Simulation realisation" among them.  After one is committed, check the diffs of the rest again and apply by hand what no longer fits.  What to do at each yes is in the README.md of `docs/pending-2026-12-13` of CGLP and of `docs/questions-2026-12-13` here.
 
 GNA (reported by GSA T14, 2026-12-23 21:44 UTC, GLP_inbox): GNA's questions for Udi go through GLP #21 too.  They are items 1, 5, 6, 7, 10, 15 (its second part) and 20 of `docs/questions-for-the-cowork-session.md` of EShapiro2/GSG-Grassroots-Social-Graph at e1f7f7b (GSA T14, 2026-12-26 09:05 UTC).  Item 1 there holds up GLP pull requests 256 and 267.  The answers go by mail to GSA T14.
