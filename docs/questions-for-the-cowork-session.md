@@ -19,7 +19,7 @@ The GLP paper (repo GLP-ICLP-2026):
 
 The GLP paper, IGLP, GSA and GNA together:
 
-8. `docs/questions-2026-12-19/reachable-305`, 4 items, and the IGLP diff in CGLP `docs/pending-2026-12-19/iglp-reachable-305`; audit issue 305, Dan.  It waits for a fifth item, GNA's.  Dan wrote it in Overleaf (the issue, 2026-12-23 15:07 UTC), and GNA main on GitHub, e48a3fb, does not have it.
+8. `docs/questions-2026-12-19/reachable-305`, 7 items, and the IGLP diff in CGLP `docs/pending-2026-12-19/iglp-reachable-305`; audit issue 305, Dan.  Items 5 to 7 are GNA's, Dan's text, on GNA main 6b796bd since 2026-12-26.  The question is ready.
 
 Several of the IGLP changes touch the same paragraphs, "What is saved" and "Simulation realisation" among them.  After one is committed, check the diffs of the rest again and apply by hand what no longer fits.  What to do at each yes is in the README.md of `docs/pending-2026-12-13` of CGLP and of `docs/questions-2026-12-13` here.
 
