@@ -4,6 +4,16 @@ For the next GLP Cowork session, GLP #21, from GLP T23, 2026-12-23.  Udi, 2026-1
 
 None is approved.  Each directory has the marked items in `question.md` and the change in `working-copy.diff`.  On 2026-12-23 `git apply --check` passed for each diff, taken singly, on CGLP main 3923073 and GLP-ICLP-2026 main 92f6b91.  The text for Udi in each `msg.txt` names a folder of an earlier project that is gone; the marked items are the `question.md` beside it.
 
+## First: the five questions of GNA on GLP pull request 275
+
+Added by GLP T24, 2026-12-28 18:58 UTC.  They come before questions 1 to 11: Udi, 2026-12-28 17:31 UTC, of the commits of that pull request that wait on him, "i want to address them now" (reported by GSA T15, GLP_inbox, 2026-12-28 17:37 UTC).
+
+They are in `docs/pending-2026-12-28/gna-pr-275-for-udi.md` of EShapiro2/GSG-Grassroots-Social-Graph, in this order: question 1, item 3; question 20; question 6; question 25; question 24.  Each has its marked items and GSA's recommendation.
+
+GSA T15's mail to GLP #21, `Date: 2026-12-28 17:37 UTC` in `mail/GLP_inbox.md` of Grassroots-Mail, says what to read before and where each answer goes.  GLP T24's receipt of 18:56 UTC is after that mail, so `mail-read` does not show it to GLP #21: read it in the file.
+
+## The eleven questions of the GLP papers
+
 IGLP (repo CGLP):
 
 1. `docs/pending-2026-12-13/iglp-persistence-gaps-2026-12-13`, 13 items.  It blocks Code's merge of its mend of audit issue 322, the phones' return to an old state (Code T49, GLP_inbox, 2026-12-23 22:05 UTC: the mend is d2011ac90 of EShapiro2/GLP, branch claude/project-thread-dy9qfj).
