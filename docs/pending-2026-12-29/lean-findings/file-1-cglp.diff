@@ -310,7 +310,7 @@ index ddfb5b9..75aa7fc 100644
  \mypara{Paper outline}
  Section~\ref{sec:ts-implementations} recalls transition systems and the notion of one transition system correctly implementing another.
 diff --git a/sections/maglp.tex b/sections/maglp.tex
-index 0696450..0bdb21f 100644
+index 0696450..f863ba6 100644
 --- a/sections/maglp.tex
 +++ b/sections/maglp.tex
 @@ -16,7 +16,7 @@ In extending GLP to multiple agents, each agent maintains its own asynchronous r
@@ -332,7 +332,7 @@ index 0696450..0bdb21f 100644
 -    \item \textbf{Reduce $p$:} A unary transaction with participant $p$ where $c_p\rightarrow c'_p$ is a cGLP Reduce transition (Definition~\ref{def:cglp-ts}) whose GLP renaming maps the clause into $\hat\calV_p$.
 +    \item \textbf{Start $p$:} A unary transaction with participant $p$ where $c_p = s_0$ and $c'_p = (\{\verb|agent(ch(U?,V),ch(N?,O))|, \verb|person(V?,U)|, \verb|network(O?,N)|\}, \emptyset)$, where $U$, $V$, $N$ and $O$ are distinct fresh writers of $p$.
 +
-+    \item \textbf{Reduce $p$:} A unary transaction with participant $p$ where $c_p \ne s_0$ and $c_p\rightarrow c'_p$ is a cGLP Reduce transition (Definition~\ref{def:cglp-ts}) whose GLP renaming maps the variables of the clause, and of the unit clauses of its defined guards, to fresh variables of $p$.
++    \item \textbf{Reduce $p$:} A unary transaction with participant $p$ where $c_p \ne s_0$ and $c_p\rightarrow c'_p$ is a cGLP Reduce transition (Definition~\ref{def:cglp-ts}) whose GLP renaming maps the variables of the clause, and of the unit clauses of its defined guards, to fresh variables of $p$, or differs from such a transition only in this: for some writers $X$ of the reduced goal, $X?$ keeps its place in the new goals and in the terms of the new assignments, and the assignment to $X?$ is pending.
  
      \item \textbf{Communicate $p$ to $q$:} A transaction with participants $p,q\in P$ where $\{X? := T\} \in \sigma_p$, $X?$ occurs in $G_q$, and $c'_p = (G_p, \sigma_p \setminus \{X? := T\})$ and $c'_q = (G_q\{X? := T\}, \sigma_q)$ if $p \ne q$, and $c'_p = (G_p\{X? := T\}, \sigma_p \setminus \{X? := T\})$ if $p = q$.
  
@@ -359,7 +359,7 @@ index 0696450..0bdb21f 100644
  \fi
  
 -Note that Communicate may be unary or binary, depending on whether $p=q$.  Communicate transfers assignments from writers to readers within an agent or between agents sharing a paired reader and writer.  Cold-call transfers a term with its variables to $q$ through the network streams established in each agent's initial configuration, enabling the creation of paired variables among previously-disconnected agents.
-+Note that Communicate and Cold-call may be unary or binary, depending on whether $p=q$. The goals \verb|person| and \verb|network| hold the runtime's ends of the two channels: the first argument of each is the stream that the program writes, which Communicate extends, and the second the tail of the stream that the program reads. A Cold-call takes any message of its list, since a network may deliver messages in any order, and a message to a term that is no agent of $P$ stays in the list.  Communicate transfers assignments from writers to readers within an agent or between agents sharing a paired reader and writer.  Cold-call transfers a term with its variables to $q$ through the network streams established in each agent's initial configuration, enabling the creation of paired variables among previously-disconnected agents.
++Note that Communicate and Cold-call may be unary or binary, depending on whether $p=q$. The goals \verb|person| and \verb|network| hold the runtime's ends of the two channels: the first argument of each is the stream that the program writes, which Communicate extends, and the second the tail of the stream that the program reads. A Cold-call takes any message of its list, since a network may deliver messages in any order, and a message to a term that is no agent of $P$ stays in the list.  Communicate transfers assignments from writers to readers within an agent or between agents sharing a paired reader and writer.  The two ends of a pair may come to $p$ from other agents, over two links.  Then $p$ gets the value of the reader by a Communicate, also when $p$ assigned the writer.  Cold-call transfers a term with its variables to $q$ through the network streams established in each agent's initial configuration, enabling the creation of paired variables among previously-disconnected agents.
  
  The worked examples below start from application-level goals such as \texttt{client1(Xs)@p} and \texttt{monitor(Xs?)@q}, reachable from the universal initial state \texttt{agent(ch(\_?,\_),\allowbreak ch(\_?,\_))} by a boot phase.
  
