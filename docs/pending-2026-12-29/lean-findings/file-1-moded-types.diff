@@ -233,7 +233,7 @@ index 5a37946..65e11ed 100644
  \fi
  
 diff --git a/sections/well-typing.tex b/sections/well-typing.tex
-index 55c1be4..b5872cb 100644
+index 55c1be4..2356b45 100644
 --- a/sections/well-typing.tex
 +++ b/sections/well-typing.tex
 @@ -73,10 +73,10 @@ and term path\newline
@@ -293,7 +293,7 @@ index 55c1be4..b5872cb 100644
 +A simple prefix $p$ of type $A$ is \temph{accepted by} type $B$ if one of the following holds:
 +\begin{enumerate}
 +    \item[(\ia)] $B$ has a simple prefix with the same functors and positions, and the last position of the one matches the last position of the other.  A constant matches itself and a primitive type to which it belongs.  A primitive type matches itself and a defined type that has it as an alternative, directly or by another alternative.  An opaque type matches itself and \verb|Opaque|.  A defined type matches every output type that is not opaque, since the longer prefixes compare the two.  A mode inversion point matches every mode inversion point.
-+    \item[(\ib)] $B$ has the wildcard \verb|_| at a position that $p$ reaches or passes, and $p$ does not end at an opaque type.
++    \item[(\ib)] $B$ has the wildcard \verb|_| at a position that $p$ passes, or at the last position of $p$, where $p$ has an output type that is not opaque.
 +\end{enumerate}
  \end{definition}
  
@@ -303,7 +303,7 @@ index 55c1be4..b5872cb 100644
  \begin{enumerate}
      \item Every simple prefix of $A$ is accepted by $B$.
 -    \item For every mode inversion point in $A$ reached by a simple prefix---say, type $A'?$ at that position---there is a corresponding mode inversion point $B'?$ in $B$ at the same position, and $B'$ is a subtype of $A'$.
-+    \item For every mode inversion point in $A$ reached by a simple prefix---say, type $A'?$ at that position---there is a corresponding mode inversion point $B'?$ in $B$ at the same position, and $B'$ is a subtype of $A'$, unless $B$ has the wildcard \verb|_| there or before it.
++    \item For every mode inversion point in $A$ reached by a simple prefix---say, type $A'?$ at that position---there is a corresponding mode inversion point $B'?$ in $B$ at the same position, and $B'$ is a subtype of $A'$, unless $B$ has the wildcard \verb|_| before it.
  \end{enumerate}
  $<:$ is the greatest relation satisfying conditions 1 and 2.
  \end{definition}

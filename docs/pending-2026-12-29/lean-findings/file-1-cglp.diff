@@ -22,7 +22,7 @@ index 4c2fbc7..646b845 100644
 -\ifappendix We have presented dGLP and madGLP---deterministic operational semantics that implement cGLP and maGLP respectively---and proved them correct with respect to their abstract counterparts, madGLP for authorised runs.\else We have presented madGLP---a deterministic operational semantics that implements maGLP via message passing---whose correctness with respect to maGLP is established by Theorem~\ref{thm:madglp-implements-maglp} and proved in \arxivref.\fi Disjoint substitution commutativity (from the SO invariant)\ifappendix\ enables correctness proofs that carry over directly from the single-agent to the multiagent case\else\ underlies the correctness of the multiagent, message-passing implementation\fi. The madGLP design---local variable pairs connected by global links---provides a clean separation between local computation and inter-agent communication, supporting both the formal correctness proofs and practical implementation.
 +\ifappendix We have presented dGLP and madGLP---deterministic operational semantics that implement cGLP and maGLP respectively---and proved them correct with respect to their abstract counterparts, madGLP for authorised runs.\else We have presented madGLP---a deterministic operational semantics that implements maGLP via message passing---whose correctness with respect to maGLP is established by Theorem~\ref{thm:madglp-implements-maglp} and proved in \arxivref.\fi The SO invariant\ifappendix\ enables both correctness proofs: a reader has one occurrence, so its value is applied in one goal, whether its writer is at the same agent or at another\else\ underlies the correctness of the multiagent, message-passing implementation\fi. The madGLP design---local variable pairs connected by global links---provides a clean separation between local computation and inter-agent communication, supporting both the formal correctness proofs and practical implementation.
 diff --git a/sections/concurrent-glp.tex b/sections/concurrent-glp.tex
-index d7b12f9..0eb61df 100644
+index d7b12f9..c134cfd 100644
 --- a/sections/concurrent-glp.tex
 +++ b/sections/concurrent-glp.tex
 @@ -40,7 +40,7 @@ The SO and SRSW restrictions ensure that GLP eschews unification in favour of si
@@ -43,6 +43,15 @@ index d7b12f9..0eb61df 100644
  \end{example}
  
  \ifappendix
+@@ -108,7 +108,7 @@ GLP clauses may include \emph{guards}---tests that determine clause applicabilit
+ A \temph{guarded clause} has the form $H$ \verb|:-| $G$ \verb"|" $B$, where $H$ is the head, $G$ is a conjunction of guard predicates, and $B$ is the body. Guard arguments are readers paired to head writers.
+ \end{definition}
+ 
+-Guards have three-valued semantics: each guard predicate defines its \emph{success} condition; a guard \emph{suspends} if it does not succeed but some instance of it under a readers substitution would succeed; it \emph{fails} if no such instance exists. A conjunction succeeds if all members succeed, suspends if any member suspends and none fail, and fails if any member fails. The GLP reduction of Definition~\ref{def:glp-reduction} is augmented to succeed if the guard also succeeds, and the suspension set of Definition~\ref{def:reduction-suspend-fail} below likewise collects the readers blocking a suspended guard. The guard and system-predicate reference appears in~\cite{shapiro2025glp}.
++Guards have three-valued semantics: each guard predicate defines its \emph{success} condition; a guard \emph{suspends} if it does not succeed but some instance of it under a readers substitution would succeed; it \emph{fails} if no such instance exists. A waiting guard (Remark~\ref{rem:waiting-guards}) suspends also while it waits for what may come with no reader assigned. A conjunction succeeds if all members succeed, suspends if any member suspends and none fail, and fails if any member fails. The GLP reduction of Definition~\ref{def:glp-reduction} is augmented to succeed if the guard also succeeds, and the suspension set of Definition~\ref{def:reduction-suspend-fail} below likewise collects the readers blocking a suspended guard. The guard and system-predicate reference appears in~\cite{shapiro2025glp}.
+ \fi
+ 
+ \begin{definition}[Goal Identity~\cite{shapiro2025glp}]
 @@ -122,7 +122,7 @@ The following definition provides a standard concurrent (interleaving-based) ope
  
  \begin{definition}[cGLP Transition System~\cite{shapiro2025glp}]
@@ -129,7 +138,7 @@ index d7b12f9..0eb61df 100644
  \end{itemize}
  \end{definition}
 diff --git a/sections/dglp.tex b/sections/dglp.tex
-index c255026..25934ff 100644
+index c255026..7c2a935 100644
 --- a/sections/dglp.tex
 +++ b/sections/dglp.tex
 @@ -18,36 +18,38 @@ The key simplification compared to maGLP is that all variables are local, so rea
@@ -164,7 +173,7 @@ index c255026..25934ff 100644
  
  \begin{enumerate}
 -\item \textbf{Reduce:} There exists a first clause $C \in P$ for which the GLP reduction of $A$ with $C$ (Definition~\ref{def:glp-reduction}) succeeds with $(B, \hat\sigma)$. Let $R = \textrm{reactivate}(S, \hat\sigma?)$. Then:
-+\item \textbf{Reduce:} There exists a first clause $C \in P$ for which the GLP reduction of $A$ with $C$ (Definition~\ref{def:glp-reduction}) succeeds with $(B, \hat\sigma)$. With $a$ the identifier of $A$, each variable $X$ of $C$ is renamed to $X_a$, a variable that does not occur in $G_0$, and the goals of $B$ have the identifiers $a.1, \ldots, a.k$. Let $R$ be the sequence of the goals of $\textrm{reactivate}(S, \hat\sigma?)$, in an order that is a function of $S$ and $\hat\sigma$. Then:
++\item \textbf{Reduce:} There exists a first clause $C \in P$ for which the GLP reduction of $A$ with $C$ (Definition~\ref{def:glp-reduction}) succeeds with $(B, \hat\sigma)$. With $a$ the identifier of $A$, each variable $X$ of $C$ is renamed to $X_a$, and each variable $X$ of the unit clause of the $i$-th defined guard of $C$ to $X_{a,i}$, variables that do not occur in $G_0$, and the goals of $B$ have the identifiers $a.1, \ldots, a.k$. Let $R$ be the sequence of the goals of $\textrm{reactivate}(S, \hat\sigma?)$, in an order that is a function of $S$ and $\hat\sigma$. Then:
  \[
 -Q' = (Q_r \cdot B \cdot R)\hat\sigma\hat\sigma?, \quad S' = (S \setminus \{(G, W) : G \in R\})\hat\sigma?, \quad F' = F\hat\sigma?
 +Q' = (Q_r \cdot R \cdot B)\mu, \quad S' = (S \setminus \{(G, W) : G \in R\})\mu, \quad F' = F\mu
@@ -183,11 +192,11 @@ index c255026..25934ff 100644
  \begin{remark}[Deterministic Scheduling]
  \label{rem:dglp-deterministic}
 -The dGLP transition system is deterministic: given any non-terminal configuration, exactly one transition is enabled. Goal selection follows FIFO order from the active queue $Q$, and clause selection uses the first applicable clause as in cGLP.
-+The dGLP transition system is deterministic: given any non-terminal configuration, exactly one transition is enabled. Goal selection follows FIFO order from the active queue $Q$, and clause selection uses the first applicable clause as in cGLP. The identifier of the reduced goal determines the variables of the renamed clause and the identifiers of the body's goals. A goal is reduced once, so these are new to the run.
++The dGLP transition system is deterministic: given any non-terminal configuration, exactly one transition is enabled. Goal selection follows FIFO order from the active queue $Q$, and clause selection uses the first applicable clause as in cGLP. The identifier of the reduced goal determines the variables of the renamed clauses and the identifiers of the body's goals. A goal is reduced once, so these are new to the run.
  \end{remark}
  
  \begin{remark}[Immediate Reader Application]
-@@ -73,14 +75,14 @@ In dGLP, the goal writers' values, which cGLP communicates, are applied to the g
+@@ -73,30 +75,48 @@ In dGLP, the goal writers' values, which cGLP communicates, are applied to the g
  
  \begin{definition}[Implementation Mapping $\tau$]
  \label{def:dglp-sigma}
@@ -203,19 +212,30 @@ index c255026..25934ff 100644
  \label{rem:dglp-no-occurs-check}
 -cGLP has no Reduce whose writer mgu, alone or composed with the readers substitution, is cyclic (Definition~\ref{def:cglp-ts}), as that of the goal \verb|p(Y, Y?)| with the unit clause \verb|p(f(X?), X)|~\cite{shapiro2025glp}. dGLP makes no occurs check: its Reduce takes the writer mgu as it is, and a cyclic one binds a writer to a term that contains its reader. A dGLP run is \temph{acyclic} if the writer mgu of each of its Reduce transitions is acyclic and so is $\sigma_r$; $\tau$ is defined on acyclic runs, and the results below are of them.
 +cGLP has no Reduce whose writer mgu, alone or joined to the readers substitution, is cyclic (Definition~\ref{def:cglp-ts}), as that of the goal \verb|p(Y, Y?)| with the unit clause \verb|p(f(X?), X)|~\cite{shapiro2025glp}. dGLP makes no occurs check: its Reduce takes the writer mgu as it is, and a cyclic one binds a writer to a term that contains its reader. A dGLP run is \temph{acyclic} if the writer mgu of each of its Reduce transitions is acyclic and so is $\sigma_r$; $\tau$ is defined on acyclic runs, and the results below are of them.
++\end{remark}
++
++\begin{remark}[Waiting Guards]
++\label{rem:waiting-guards}
++The \temph{waiting guards} are \texttt{wait}, \texttt{wait\_until}, \texttt{when\_idle}, \texttt{widowed\_writer} and \texttt{widowed\_reader}~\cite{shapiro2025glp}. Each may come to succeed with no reader assigned, as the clock moves or as other goals are reduced, and it suspends while it waits for that. dGLP tries a suspended goal again when a reader in its suspension set is assigned, so the results below are of programs without waiting guards. The runtime also tries again a goal that waits for such a guard (\S\ref{app:in-execution}).
  \end{remark}
  
  
-@@ -92,11 +94,24 @@ For acyclic runs, the implementation mapping $\tau$ is correct.
+ \begin{restatable}[$\tau$ is Correct]{lemma}{lemdGLPLive}
+ \label{lem:dglp-live}
+-For acyclic runs, the implementation mapping $\tau$ is correct.
++For programs without waiting guards and for acyclic runs, the implementation mapping $\tau$ is correct.
+ \end{restatable}
+ 
  \begin{proof}
- Let $r'$ be an acyclic dGLP run; being deterministic (Remark~\ref{rem:dglp-deterministic}), it is correct if it is complete.
+-Let $r'$ be an acyclic dGLP run; being deterministic (Remark~\ref{rem:dglp-deterministic}), it is correct if it is complete.
++Let $r'$ be an acyclic dGLP run of a program without waiting guards; being deterministic (Remark~\ref{rem:dglp-deterministic}), it is correct if it is complete.
  
 -\emph{Image:} A dGLP Reduce of $A$ with clause $C$ maps to the cGLP Reduce of $A$ with $C$, followed by the Communicate, to each goal holding its reader, of each assignment the Reduce adds to the readers substitution: the goal at the head of the queue has every communicated value applied, so $C$ is the first clause for which its reduction succeeds in cGLP too, and dGLP applies the same values to the body and to the goals holding the readers (Remark~\ref{rem:dglp-immediate-reader}). Suspend and Fail are stutters. The concatenation of these computations is an image of $r'$, a run of cGLP.
 +\emph{Image:} We show by induction on the length of a finite prefix $r''$ of $r'$ that cGLP has a run to $\tau(r'') = (G, \sigma_r)$, and that no reader that $\sigma_r$ assigns occurs in $G$. For the prefix $c'_0$, $\tau(c'_0) = (G_0, \emptyset)$. Suspend and Fail are stutters. Let the next transition be the Reduce of $A$ with clause $C$ and result $(B, \hat\sigma)$, and let $\tau_i$ be the assignments that it adds to $\sigma_r$.
 +\begin{itemize}
-+\item cGLP has the Reduce of $A$ with $C$. The goal $A$ is the same in both, so $C$ is the first clause for which its reduction succeeds in cGLP too. The variables of the renamed clause are new to the run, so they do not occur in $G$ or in $\sigma_r$. $\hat\sigma$ and $\sigma_r \cup \tau_i$ are acyclic, since $r'$ is.
++\item cGLP has the Reduce of $A$ with $C$. The goal $A$ is the same in both, so $C$ is the first clause for which its reduction succeeds in cGLP too. The variables of the renamed clause, and of the renamed unit clauses of its defined guards, are new to the run, so they do not occur in $G$ or in $\sigma_r$. $\hat\sigma$ and $\sigma_r \cup \tau_i$ are acyclic, since $r'$ is.
 +\item This Reduce replaces $A$ by $B(\hat\sigma?)^\star$, which is $B\mu$: both replace the variables that $\hat\sigma \cup \hat\sigma?$ assigns until none occurs.
-+\item For another goal $G_j$, a reader in $G_j$ that $\hat\sigma?$ assigns is the reader of a writer of $A$, since the variables of the clause are new. $\tau_i$ assigns it its term in $(\hat\sigma?)^\star$, in which no reader that $\hat\sigma?$ assigns occurs. So Communicate transitions, one for each such reader in $G_j$, take $G_j$ to $G_j\mu$.
++\item For another goal $G_j$, a reader in $G_j$ that $\hat\sigma?$ assigns is the reader of a writer of $A$, since the variables of the clauses are new. $\tau_i$ assigns it its term in $(\hat\sigma?)^\star$, in which no reader that $\hat\sigma?$ assigns occurs. So Communicate transitions, one for each such reader in $G_j$, take $G_j$ to $G_j\mu$.
 +\item After them no reader that $\sigma_r \cup \tau_i$ assigns occurs in a goal. $\mu$ leaves none that $\hat\sigma?$ assigns. The variables in the terms of $\hat\sigma$ are variables of $A$ or new ones, and $\sigma_r$ assigns no reader among them, so $\mu$ adds none to a goal.
 +\end{itemize}
 +So the Reduce of dGLP is matched by the Reduce of cGLP followed by these Communicates, a safe computation from $\tau$ of the prefix before it to $\tau$ of the prefix after it. The concatenation of these computations is an image of $r'$, a run of cGLP.
@@ -234,7 +254,16 @@ index c255026..25934ff 100644
  
  Therefore every correct acyclic dGLP run has an image that is a correct cGLP run.
  \end{proof}
-@@ -121,15 +136,15 @@ Strict FIFO appends every body goal to the back of $Q$ (Definition~\ref{def:dglp
+@@ -104,7 +124,7 @@ Therefore every correct acyclic dGLP run has an image that is a correct cGLP run
+ 
+ \begin{theorem}[dGLP Correctly Implements cGLP]
+ \label{thm:dglp-implements-glp}
+-For acyclic runs, the implementation $(dGLP, \tau)$ of cGLP is correct.
++For programs without waiting guards and for acyclic runs, the implementation $(dGLP, \tau)$ of cGLP is correct.
+ \end{theorem}
+ \begin{proof}
+ By Lemma~\ref{lem:dglp-live}.
+@@ -121,15 +141,15 @@ Strict FIFO appends every body goal to the back of $Q$ (Definition~\ref{def:dglp
  
  \begin{definition}[$b$-Bounded Tail Schedule]
  \label{def:bounded-tail}
@@ -248,7 +277,7 @@ index c255026..25934ff 100644
  \begin{corollary}[Bounded Tail Reduction Preserves Correctness]
  \label{cor:bounded-tail}
 -For every $b \geq 1$ and for acyclic runs, $(dGLP, \tau)$ confined to $b$-bounded tail schedules is a correct implementation of cGLP.
-+For every $b \geq 1$ and for acyclic runs, dGLP with a $b$-bounded tail schedule in place of the FIFO order is, with $\tau$, a correct implementation of cGLP.
++For every $b \geq 1$, for programs without waiting guards and for acyclic runs, dGLP with a $b$-bounded tail schedule in place of the FIFO order is, with $\tau$, a correct implementation of cGLP.
  \end{corollary}
  \begin{proof}
 -A $b$-bounded tail schedule changes only which active goal is reduced next, and cGLP may reduce any; so each of its transitions has the image it has in Lemma~\ref{lem:dglp-live}. For liveness, $b$ is finite, so the in-place continuation always yields within $b$ steps; hence every goal that enters $Q$ reaches the head in finitely many transitions and every enabled Reduce class is eventually taken, as in Lemma~\ref{lem:dglp-live}.
@@ -281,7 +310,7 @@ index ddfb5b9..75aa7fc 100644
  \mypara{Paper outline}
  Section~\ref{sec:ts-implementations} recalls transition systems and the notion of one transition system correctly implementing another.
 diff --git a/sections/maglp.tex b/sections/maglp.tex
-index 0696450..5bd1e63 100644
+index 0696450..0bdb21f 100644
 --- a/sections/maglp.tex
 +++ b/sections/maglp.tex
 @@ -16,7 +16,7 @@ In extending GLP to multiple agents, each agent maintains its own asynchronous r
@@ -298,20 +327,20 @@ index 0696450..5bd1e63 100644
  
  \begin{definition}[Multiagent GLP~\cite{shapiro2025glp}]\label{definition:maGLP}
 -Given agents $P\subset \Pi$ and GLP program $M$, the \temph{maGLP transition system} over $P$ and $M$ is the transactions-based multiagent transition system (Definition~\ref{def:tbmts}) over $P$, local states being asynchronous resolvents $(G_p, \sigma_p)$ over $M$, initial local state $s_0 = (\{\texttt{agent(ch(\_?,\_),\allowbreak ch(\_?,\_))}\}, \emptyset)$, whose anonymous variables at agent $p$ are variables of $\hat\calV_p$, the following transactions $c\rightarrow c'$, and the equivalence $\sim$ given below:
-+Given agents $P\subset \Pi$ and GLP program $M$, the \temph{maGLP transition system} over $P$ and $M$ is the transactions-based multiagent transition system (Definition~\ref{def:tbmts}) over $P$, local states being asynchronous resolvents $(G_p, \sigma_p)$ over $M$ and the predicates \verb|person/2| and \verb|network/2|, which do not occur in $M$, initial local state $s_0 = (\{\verb|agent(ch(_?,_),ch(_?,_))|\}, \emptyset)$, the following transactions $c\rightarrow c'$, and the equivalence $\sim$ given below:
++Given agents $P\subset \Pi$ and GLP program $M$, the \temph{maGLP transition system} over $P$ and $M$ is the transactions-based multiagent transition system (Definition~\ref{def:tbmts}) over $P$, local states being triples $(G_p, \sigma_p, V_p)$, with $(G_p, \sigma_p)$ an asynchronous resolvent over $M$ and the predicates \verb|person/2| and \verb|network/2|, which do not occur in $M$, and $V_p \subset \calV_p$ the finite set of the writers that $p$ has introduced, initial local state $s_0 = (\{\verb|agent(ch(_?,_),ch(_?,_))|\}, \emptyset, \emptyset)$, the following transactions $c\rightarrow c'$, and the equivalence $\sim$ given below. A \temph{fresh} variable of $p$ is a writer in $\calV_p \setminus V_p$ or the reader paired with one. A transaction adds to $V_p$ the writers of the fresh variables of $p$ that it uses, and leaves $V_p$ otherwise as it is, so we write a local state as $(G_p, \sigma_p)$:
  \begin{enumerate}
 -    \item \textbf{Reduce $p$:} A unary transaction with participant $p$ where $c_p\rightarrow c'_p$ is a cGLP Reduce transition (Definition~\ref{def:cglp-ts}) whose GLP renaming maps the clause into $\hat\calV_p$.
-+    \item \textbf{Start $p$:} A unary transaction with participant $p$ where $c_p = s_0$ and $c'_p = (\{\verb|agent(ch(U?,V),ch(N?,O))|, \verb|person(V?,U)|, \verb|network(O?,N)|\}, \emptyset)$, where $U$, $V$, $N$ and $O$ are distinct fresh variables of $\calV_p$.
++    \item \textbf{Start $p$:} A unary transaction with participant $p$ where $c_p = s_0$ and $c'_p = (\{\verb|agent(ch(U?,V),ch(N?,O))|, \verb|person(V?,U)|, \verb|network(O?,N)|\}, \emptyset)$, where $U$, $V$, $N$ and $O$ are distinct fresh writers of $p$.
 +
-+    \item \textbf{Reduce $p$:} A unary transaction with participant $p$ where $c_p \ne s_0$ and $c_p\rightarrow c'_p$ is a cGLP Reduce transition (Definition~\ref{def:cglp-ts}) whose GLP renaming maps the clause into $\hat\calV_p$.
++    \item \textbf{Reduce $p$:} A unary transaction with participant $p$ where $c_p \ne s_0$ and $c_p\rightarrow c'_p$ is a cGLP Reduce transition (Definition~\ref{def:cglp-ts}) whose GLP renaming maps the variables of the clause, and of the unit clauses of its defined guards, to fresh variables of $p$.
  
      \item \textbf{Communicate $p$ to $q$:} A transaction with participants $p,q\in P$ where $\{X? := T\} \in \sigma_p$, $X?$ occurs in $G_q$, and $c'_p = (G_p, \sigma_p \setminus \{X? := T\})$ and $c'_q = (G_q\{X? := T\}, \sigma_q)$ if $p \ne q$, and $c'_p = (G_p\{X? := T\}, \sigma_p \setminus \{X? := T\})$ if $p = q$.
  
 -    \item \textbf{Cold-call $p$ to $q$:} A binary transaction with participants $p\ne q \in P$ where the network output stream in $c_p$ has a new message \verb|msg|$(q,X)$, $c'_p$ is the result of advancing the network output stream in $c_p$, and $c'_q$ is the result of adding \verb|msg|$(q,X)$ to the network input stream in $c_q$.
-+    \item \textbf{Cold-call $p$ to $q$:} A transaction with participants $p,q\in P$ where \verb|network|$(S,N) \in G_p$, $S = [\verb|msg|(q_1,T_1),\ldots,\verb|msg|(q_k,T_k)|S_0]$, $k \ge 1$, with each $q_i$ ground, \verb|msg|$(q,T)$ is one of these $k$ messages, \verb|network|$(S',N') \in G_q$, and $N'?$ does not occur in $T$. $c'_p$ is $c_p$ with this message removed from $S$, and $c'_q$ is $c_q$ with $N'$ replaced by a fresh writer $N''$ of $\calV_q$ in its goal \verb|network|, and with $\{N'? := [\verb|msg|(q,T)|N''?]\}$ added to $\sigma_q$; if $p = q$, both changes are made to $c_p$.
++    \item \textbf{Cold-call $p$ to $q$:} A transaction with participants $p,q\in P$ where \verb|network|$(S,N) \in G_p$, $S = [\verb|msg|(q_1,T_1),\ldots,\verb|msg|(q_k,T_k)|S_0]$, $k \ge 1$, with each $q_i$ ground, \verb|msg|$(q,T)$ is one of these $k$ messages, \verb|network|$(S',N') \in G_q$, and $N'?$ does not occur in $T$. $c'_p$ is $c_p$ with this message removed from $S$, and $c'_q$ is $c_q$ with $N'$ replaced by a fresh writer $N''$ of $q$ in its goal \verb|network|, and with $\{N'? := [\verb|msg|(q,T)|N''?]\}$ added to $\sigma_q$; if $p = q$, both changes are made to $c_p$.
  
 -    \item \textbf{Input $p$:} A unary transaction with participant $p$ where $c'_p = (G_p, \sigma_p \cup \{X? := T\})$, $X?$ occurs in $G_p$, $X$ is the person's --- the writer of the tail of the person's input stream, or a writer in a message on the person's output stream in $c_p$ --- and $T$ is a term whose variables are fresh variables of $\hat\calV_p$.
-+    \item \textbf{Input $p$:} A unary transaction with participant $p$ where the writer $X$ occurs in the goal \verb|person|$(S,U)$ of $G_p$, and $T \notin \calV$ is a term that satisfies SO, whose variables are fresh variables of $\hat\calV_p$, no two of them a variable pair. Where $M$ is typed~\cite{shapiro2026types}, $T$ is of the type of $X$. $c'_p$ is $c_p$ with $\{X? := T\}$ added to $\sigma_p$, and with $X$ replaced in the goal \verb|person| by the term $T$ with each of its variables replaced by its paired variable. If $X$ is the tail of the person's input stream, that is $U$ or the tail of the list $U$, then $T$ is a list cell $[M|Y?]$.
++    \item \textbf{Input $p$:} A unary transaction with participant $p$ where the writer $X$ occurs in the goal \verb|person|$(S,U)$ of $G_p$, and $T \notin \calV$ is a term that satisfies SO, whose variables are fresh variables of $p$, no two of them a variable pair. Where $M$ is typed~\cite{shapiro2026types}, $T$ is of the type of $X$. $c'_p$ is $c_p$ with $\{X? := T\}$ added to $\sigma_p$, and with $X$ replaced in the goal \verb|person| by the term $T$ with each of its variables replaced by its paired variable. If $X$ is the tail of the person's input stream, that is $U$ or the tail of the list $U$, then $T$ is a list cell $[M|Y?]$.
  
 -    \item ${\sim}$, the \temph{maGLP transaction equivalence} on the transactions above, relates $t_1 \sim t_2$ iff both are Reduce transactions at the same agent $p$ reducing the same goal (by identity, Definition~\ref{def:goal-identity}) with the same clause, both are Communicate transactions from the same $p$ to the same $q$ applying the counterpart of the same writer assignment to the same goal (by identity), or both are Cold-call transactions from the same $p$ to the same $q$ delivering the same message; an Input transaction is related to none.
 +    \item ${\sim}$, the \temph{maGLP transaction equivalence} on the transactions above, relates $t_1 \sim t_2$ iff both are Start transactions at the same agent $p$, both are Reduce transactions at the same agent $p$ reducing the same goal (by identity, Definition~\ref{def:goal-identity}) with the same clause, both are Communicate transactions from the same $p$ to the same $q$ applying the counterpart of the same writer assignment to the same goal (by identity), or both are Cold-call transactions from the same $p$ to the same $q$ delivering the same message; an Input transaction is related to none.
@@ -334,7 +363,7 @@ index 0696450..5bd1e63 100644
  
  The worked examples below start from application-level goals such as \texttt{client1(Xs)@p} and \texttt{monitor(Xs?)@q}, reachable from the universal initial state \texttt{agent(ch(\_?,\_),\allowbreak ch(\_?,\_))} by a boot phase.
  
-@@ -70,7 +72,7 @@ Cold-call is the exceptional means by which agents establish paired variables: o
+@@ -70,19 +72,19 @@ Cold-call is the exceptional means by which agents establish paired variables: o
  
  \begin{remark}[Transaction Degrees]
  \label{rem:maglp-transaction-degrees}
@@ -343,18 +372,20 @@ index 0696450..5bd1e63 100644
  \end{remark}
  \fi
  
-@@ -79,10 +81,10 @@ A \emph{maGLP run} is a run of the maGLP transition system, hence safe, collapsi
  
- \begin{definition}[maGLP Proper Run, Outcome~\cite{shapiro2025glp}]
+ A \emph{maGLP run} is a run of the maGLP transition system, hence safe, collapsing Definition~\ref{def:ts-basic}'s run/safe-run distinction. Correctness of a maGLP run thus reduces to liveness.
+ 
+-\begin{definition}[maGLP Proper Run, Outcome~\cite{shapiro2025glp}]
++\begin{definition}[maGLP Outcome~\cite{shapiro2025glp}]
  \label{def:maglp-proper-run}
 -An maGLP run is \temph{proper} if the run at each agent is proper (Definition~\ref{def:proper-run}). The \temph{outcome} of a proper maGLP run is the tuple, indexed by $P$, of the outcomes of the per-agent runs (Definition~\ref{def:proper-run}).
-+A maGLP run is \temph{proper} if every variable that a transaction of the run introduces, in a renamed clause or as a fresh variable, occurs in no configuration before the transaction. The \temph{readers substitution} $\sigma_r$ of a finite run $r$ is the set of all the reader assignments that its transactions add to the agents' substitutions, and $r$ is \temph{acyclic} if $\sigma_r$ is. The \temph{outcome} of a finite proper acyclic run $r$ is the tuple, for $p \in P$, of $(G_p$ \texttt{:-} $G'_p)\sigma_r^\star$, where $G'_p$ are the goals of $p$ in the last configuration of $r$, and $G_p$ are its goals after Start $p$, or in $s_0$ if $r$ has no Start $p$, both without the goals \verb|person| and \verb|network|.
++The \temph{readers substitution} $\sigma_r$ of a finite run $r$ is the set of all the reader assignments that its transactions add to the agents' substitutions, and $r$ is \temph{acyclic} if $\sigma_r$ is. The \temph{outcome} of a finite acyclic run $r$ is the tuple, for $p \in P$, of $(G_p$ \texttt{:-} $G'_p)\sigma_r^\star$, where $G'_p$ are the goals of $p$ in the last configuration of $r$, and $G_p$ are its goals after Start $p$, or in $s_0$ if $r$ has no Start $p$, both without the goals \verb|person| and \verb|network|.
  \end{definition}
  
  \begin{proposition}[maGLP SO Preservation~\cite{shapiro2025glp}]
  \label{lem:maglp-so-preservation}
 -If the initial goals of all agents satisfy SO, then every goal in every agent's resolvent throughout a proper run satisfies SO.
-+Throughout a proper maGLP run, every variable occurs at most once in the goals of all agents and the terms of their pending assignments, taken together, where an assignment is pending until a Communicate, or the Reduce that adds it, puts its term in the place of its reader. In particular, every goal in every agent's resolvent satisfies SO.
++Throughout a maGLP run, every variable occurs at most once in the goals of all agents and the terms of their pending assignments, taken together, where an assignment is pending until a Communicate, or the Reduce that adds it, puts its term in the place of its reader. In particular, every goal in every agent's resolvent satisfies SO.
  \end{proposition}
 diff --git a/sections/related-work.tex b/sections/related-work.tex
 index e6a5c6b..b96ac1d 100644
