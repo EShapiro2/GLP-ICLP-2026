@@ -39,6 +39,10 @@ IGLP again, added 2026-12-26:
 
 11. `docs/pending-2026-12-26/iglp-widowed-guards` of CGLP (28d8126), 1 item, a new subsection: how the engine tests the widowed guards (audit issue 339; Code T49, GLP_inbox, 2026-12-26 21:34 UTC).  It holds up no code.
 
+TGLP (repo Moded-Types), added by GLP T24, 2026-12-29:
+
+12. `docs/pending-2026-12-29/tglp-cold-call` of Moded-Types (4512f73), 2 items: a cold call comes before any handshake, so the program that takes it checks it (GSA T15, GLP_inbox, 2026-12-29 12:46 UTC).  It holds up no code.  The mail to GLP #21 is in GLP_inbox, 2026-12-29 12:52 UTC.
+
 Several of the IGLP changes touch the same paragraphs, "What is saved" and "Simulation realisation" among them.  After one is committed, check the diffs of the rest again and apply by hand what no longer fits.  What to do at each yes is in the README.md of `docs/pending-2026-12-13` of CGLP and of `docs/questions-2026-12-13` here.
 
 On 2026-12-28 each diff of questions 1 to 11, taken singly, passed `git apply --check` on the main of its repo.
