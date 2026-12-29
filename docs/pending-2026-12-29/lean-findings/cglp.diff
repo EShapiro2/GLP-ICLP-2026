@@ -1,3 +1,16 @@
+diff --git a/main_iglp.tex b/main_iglp.tex
+index 58c76f1..a41a48a 100644
+--- a/main_iglp.tex
++++ b/main_iglp.tex
+@@ -216,7 +216,7 @@
+ \begin{abstract}
+ Grassroots Logic Programs (GLP) is a concurrent logic programming language in which logic variables are partitioned into paired readers and writers. An assignment is produced at most once via a writer and consumed at most once via its paired reader, and may contain additional readers and/or writers.  This enables the concise expression of rich multidirectional communication modalities.
+ 
+-The language was introduced together with concurrent (cGLP) and multiagent (maGLP)  operational semantics.  Here, we derive from these (\ia)~dGLP, a deterministic counterpart of cGLP, and (\ib)~madGLP, a counterpart of maGLP in which deterministic agents communicate solely by asynchronous message passing, and prove them correct against their abstract counterparts.  maGLP shared variable pairs spanning agents can be implemented by two local variable pairs joined by a \emph{global link}, with correctness following from disjoint substitution commutativity (a consequence of GLP's single-occurrence invariant).  We further prove that madGLP is grassroots.   Both dGLP and madGLP serve as formal specifications for an AI-driven implementation discipline (math $\to$ informal spec $\to$ Dart) employed and described here: from dGLP, AI (Claude) developed a workstation-based GLP implementation in Dart, and from madGLP it is developing a smartphone-based multiagent one.
++The language was introduced together with concurrent (cGLP) and multiagent (maGLP)  operational semantics.  Here, we derive from these (\ia)~dGLP, a deterministic counterpart of cGLP, and (\ib)~madGLP, a counterpart of maGLP in which deterministic agents communicate solely by asynchronous message passing, and prove them correct against their abstract counterparts.  maGLP shared variable pairs spanning agents can be implemented by two local variable pairs joined by a \emph{global link}, with correctness following from GLP's single-occurrence invariant: a reader has one occurrence, so its value goes to one agent.  We further prove that madGLP is grassroots.   Both dGLP and madGLP serve as formal specifications for an AI-driven implementation discipline (math $\to$ informal spec $\to$ Dart) employed and described here: from dGLP, AI (Claude) developed a workstation-based GLP implementation in Dart, and from madGLP it is developing a smartphone-based multiagent one.
+ 
+ \keywords{concurrent logic programming \and multiagent systems \and transition systems \and operational semantics \and peer-to-peer \and grassroots platforms}
+ \end{abstract}
 diff --git a/sections/appendix-madglp-trace.tex b/sections/appendix-madglp-trace.tex
 index 1de65fe..0fccbd0 100644
 --- a/sections/appendix-madglp-trace.tex
@@ -31,8 +44,18 @@ index 1de65fe..0fccbd0 100644
  \hline
  \multicolumn{2}{|c|}{\textbf{Shared Pairs}: $(\mathsf{V}@q, \mathsf{V?}@p)$, $(\mathsf{Xs2}@p, \mathsf{Xs2?}@q)$} \\
  \hline
+diff --git a/sections/conclusion.tex b/sections/conclusion.tex
+index 4c2fbc7..646b845 100644
+--- a/sections/conclusion.tex
++++ b/sections/conclusion.tex
+@@ -4,4 +4,4 @@
+ %==============================================================================
+ 
+ \mypara{Summary}
+-\ifappendix We have presented dGLP and madGLP---deterministic operational semantics that implement cGLP and maGLP respectively---and proved them correct with respect to their abstract counterparts, madGLP for authorised runs.\else We have presented madGLP---a deterministic operational semantics that implements maGLP via message passing---whose correctness with respect to maGLP is established by Theorem~\ref{thm:madglp-implements-maglp} and proved in \arxivref.\fi Disjoint substitution commutativity (from the SO invariant)\ifappendix\ enables correctness proofs that carry over directly from the single-agent to the multiagent case\else\ underlies the correctness of the multiagent, message-passing implementation\fi. The madGLP design---local variable pairs connected by global links---provides a clean separation between local computation and inter-agent communication, supporting both the formal correctness proofs and practical implementation.
++\ifappendix We have presented dGLP and madGLP---deterministic operational semantics that implement cGLP and maGLP respectively---and proved them correct with respect to their abstract counterparts, madGLP for authorised runs.\else We have presented madGLP---a deterministic operational semantics that implements maGLP via message passing---whose correctness with respect to maGLP is established by Theorem~\ref{thm:madglp-implements-maglp} and proved in \arxivref.\fi The SO invariant\ifappendix\ enables both correctness proofs: a reader has one occurrence, so its value is applied in one goal, whether its writer is at the same agent or at another\else\ underlies the correctness of the multiagent, message-passing implementation\fi. The madGLP design---local variable pairs connected by global links---provides a clean separation between local computation and inter-agent communication, supporting both the formal correctness proofs and practical implementation.
 diff --git a/sections/concurrent-glp.tex b/sections/concurrent-glp.tex
-index d7b12f9..c9c39e0 100644
+index d7b12f9..cade1c6 100644
 --- a/sections/concurrent-glp.tex
 +++ b/sections/concurrent-glp.tex
 @@ -40,7 +40,7 @@ The SO and SRSW restrictions ensure that GLP eschews unification in favour of si
@@ -40,7 +63,7 @@ index d7b12f9..c9c39e0 100644
  \begin{definition}[Substitutions and Assignments~\cite{shapiro2025glp}]
  \label{def:writers-assignment}
 -A GLP \temph{writer assignment} is a term of the form $X := T$, $X\in\calV$, $T\notin\calV$, satisfying SO. Similarly, a GLP \temph{reader assignment} is a term of the form $X? := T$, $X?\in\calV?$, $T\notin\calV$, satisfying SO. A \temph{writers (readers) substitution} $\sigma$ is the substitution implied by a set of writer (reader) assignments that jointly satisfy SO. Given a writers assignment $X := T$, its \temph{readers counterpart} is $X? := T$, and given a writers substitution $\sigma$, its \temph{readers counterpart} $\sigma?$ is the readers substitution defined by $X?\sigma? = X\sigma$. Given a reader assignment $X? := T$, its \temph{writers counterpart} is $X := T$, and given a readers substitution $\sigma$, its \temph{writers counterpart} $\sigma!$ is the writers substitution defined by $X\sigma! = X?\sigma$. The \temph{pair completion} of a readers substitution $\sigma$ is $\sigma^\star = \sigma \cup \sigma!$, applied to a fixed point; $\sigma$ is \temph{acyclic} if it has one, and a writers substitution is acyclic if its readers counterpart is.
-+A GLP \temph{writer assignment} is a term of the form $X := T$, $X\in\calV$, $T\notin\calV$, satisfying SO. Similarly, a GLP \temph{reader assignment} is a term of the form $X? := T$, $X?\in\calV?$, $T\notin\calV$, satisfying SO. A \temph{writers (readers) substitution} $\sigma$ is the substitution implied by a set of writer (reader) assignments to distinct writers (readers). Given a writers assignment $X := T$, its \temph{readers counterpart} is $X? := T$, and given a writers substitution $\sigma$, its \temph{readers counterpart} $\sigma?$ is the readers substitution defined by $X?\sigma? = X\sigma$. Given a reader assignment $X? := T$, its \temph{writers counterpart} is $X := T$, and given a readers substitution $\sigma$, its \temph{writers counterpart} $\sigma!$ is the writers substitution defined by $X\sigma! = X?\sigma$. The \temph{pair completion} of a readers substitution $\sigma$ is $\sigma^\star = \sigma \cup \sigma!$, applied to a fixed point; $\sigma$ is \temph{acyclic} if it has one.
++A GLP \temph{writer assignment} is a term of the form $X := T$, $X\in\calV$, $T\notin\calV$, satisfying SO. Similarly, a GLP \temph{reader assignment} is a term of the form $X? := T$, $X?\in\calV?$, $T\notin\calV$, where $T$ satisfies SO. A \temph{writers (readers) substitution} $\sigma$ is the substitution implied by a set of writer (reader) assignments to distinct writers (readers). Given a writers assignment $X := T$, its \temph{readers counterpart} is $X? := T$, and given a writers substitution $\sigma$, its \temph{readers counterpart} $\sigma?$ is the readers substitution defined by $X?\sigma? = X\sigma$. Given a reader assignment $X? := T$, its \temph{writers counterpart} is $X := T$, and given a readers substitution $\sigma$, its \temph{writers counterpart} $\sigma!$ is the writers substitution defined by $X\sigma! = X?\sigma$. The \temph{pair completion} of a readers substitution $\sigma$ is $\sigma^\star = \sigma \cup \sigma!$, applied to a fixed point; $\sigma$ is \temph{acyclic} if it has one.
  \end{definition}
  A writers substitution applied to a term assigns only writers; readers are left unchanged.
  
@@ -227,11 +250,29 @@ index 8447c1f..a21dd0e 100644
  \end{proof}
  
  \else
+diff --git a/sections/introduction.tex b/sections/introduction.tex
+index ddfb5b9..75aa7fc 100644
+--- a/sections/introduction.tex
++++ b/sections/introduction.tex
+@@ -26,7 +26,7 @@ A maGLP shared pair couples a writer at one agent with its reader at another. ma
+ The AI-based development employs three layers of abstraction---math, an English+code informal specification, and Dart code. Authority flows math$\to$spec$\to$Dart but harmonised via back-and-forth in which running the implementation and deriving the specification surfaced defects, also at the mathematical level, prompting major redesigns of madGLP. madGLP and its single-agent specialisation dGLP serve as the formal specifications: from dGLP, AI (Claude) developed a workstation-based GLP implementation in Dart~\cite{dart2024}; from madGLP, it is developing a smartphone-based multiagent one. See Section~\ref{sec:ai-methodology}.
+ 
+ \mypara{Related work}
+-GLP belongs to the family of concurrent logic languages~\cite{shapiro1989family,shapiro1983subset,ueda1986guarded,clark1986parlog,mierowsky1985fcp}; it can be understood as Flat Concurrent Prolog with SRSW added, simplifying read-only unification~\cite{levi1985readonly}, with strong connections to mode and linearity analysis~\cite{ueda1994moded,ueda2001resource}, linear logic and session types~\cite{girard1987linear,caires2010session,wadler2014propositions,honda2016multiparty}, and futures and promises~\cite{baker1977future,pruiksma2022futures}. Our correctness framework draws on I/O automata~\cite{lynch1996forward}, refinement mappings~\cite{abadi1991existence}, and atomic-transaction theory~\cite{lynch1988atomic,herlihy1990linearizability}, using disjoint substitution commutativity (a consequence of SO) where linearizability uses linearization points. Grassroots~\cite{shapiro2023grassrootsBA,lewis2026volitional} extends the CRDT~\cite{shapiro2011conflict} tradition with compositional Byzantine tolerance via the Blocklace~\cite{almeida2024blocklace}. We prove that an agent-deterministic, peer-to-peer, message-passing implementation correctly implements maGLP's nondeterministic shared-variable semantics. Session types establish analogous implementation-correctness results for abstract models~\cite{toninho2013higher}; we are not aware of an actual concurrent programming language implementation~\cite{armstrong2010erlang,pike2012go,matsakis2014rust,cooper2006links,clebsch2015deny,johnsen2011abs} accompanied by such a proof. AI-driven derivation of implementations from formal specifications~\cite{fowler2025sdd,mundler2025type,blinn2024typed} is an emerging discipline; we contribute a three-layer (math$\to$spec$\to$Dart) variant at greater scale (Section~\ref{sec:ai-methodology}). See \appref{sec:related-work}{\arxivref} for fuller discussion.
++GLP belongs to the family of concurrent logic languages~\cite{shapiro1989family,shapiro1983subset,ueda1986guarded,clark1986parlog,mierowsky1985fcp}; it can be understood as Flat Concurrent Prolog with SRSW added, simplifying read-only unification~\cite{levi1985readonly}, with strong connections to mode and linearity analysis~\cite{ueda1994moded,ueda2001resource}, linear logic and session types~\cite{girard1987linear,caires2010session,wadler2014propositions,honda2016multiparty}, and futures and promises~\cite{baker1977future,pruiksma2022futures}. Our correctness framework draws on I/O automata~\cite{lynch1996forward}, refinement mappings~\cite{abadi1991existence}, and atomic-transaction theory~\cite{lynch1988atomic,herlihy1990linearizability}, mapping each transition of the implementation to a computation of the specification where linearizability uses linearization points. Grassroots~\cite{shapiro2023grassrootsBA,lewis2026volitional} extends the CRDT~\cite{shapiro2011conflict} tradition with compositional Byzantine tolerance via the Blocklace~\cite{almeida2024blocklace}. We prove that an agent-deterministic, peer-to-peer, message-passing implementation correctly implements maGLP's nondeterministic shared-variable semantics. Session types establish analogous implementation-correctness results for abstract models~\cite{toninho2013higher}; we are not aware of an actual concurrent programming language implementation~\cite{armstrong2010erlang,pike2012go,matsakis2014rust,cooper2006links,clebsch2015deny,johnsen2011abs} accompanied by such a proof. AI-driven derivation of implementations from formal specifications~\cite{fowler2025sdd,mundler2025type,blinn2024typed} is an emerging discipline; we contribute a three-layer (math$\to$spec$\to$Dart) variant at greater scale (Section~\ref{sec:ai-methodology}). See \appref{sec:related-work}{\arxivref} for fuller discussion.
+ 
+ \mypara{Paper outline}
+ Section~\ref{sec:ts-implementations} recalls transition systems and the notion of one transition system correctly implementing another.
 diff --git a/sections/madglp-correctness.tex b/sections/madglp-correctness.tex
-index d11f979..b7c2d63 100644
+index d11f979..79658a4 100644
 --- a/sections/madglp-correctness.tex
 +++ b/sections/madglp-correctness.tex
-@@ -5,7 +5,7 @@ The agent-deterministic, message-passing execution takes only steps that maGLP's
+@@ -1,11 +1,11 @@
+ \mypara{Correctness}
+-Global links implement maGLP shared variable pairs via message passing; Definition~\ref{def:global-link-detail} treats the case of a writer at $p$ and reader at $q$ (Section~\ref{subsec:madglp}), with the mirror case alongside. The implementation mapping $\pi$ from madGLP configurations to maGLP configurations reconstructs the resolvent and readers substitution while forgetting implementation details (goal classification, global writers tables, message queues, \texttt{global\_send} goals).
++Global links implement maGLP shared variable pairs via message passing; Definition~\ref{def:global-link-detail} treats the case of a writer at $p$ and reader at $q$ (Section~\ref{subsec:madglp}), with the mirror case alongside. The implementation mapping $\pi$ from the finite runs of madGLP to maGLP configurations reconstructs the resolvent and readers substitution while forgetting implementation details (goal classification, global writers tables, message queues, \texttt{global\_send} goals).
+ 
+ The agent-deterministic, message-passing execution takes only steps that maGLP's nondeterministic shared-variable semantics admits, and every step it requires: each of its runs has an image that is a correct maGLP run, and so gives one of the outcomes maGLP admits.\ifappendix\else{} The full proof appears in \arxivref.\fi
  
  \begin{theorem}[madGLP Correctly Implements maGLP]
  \label{thm:madglp-implements-maglp}
@@ -241,7 +282,7 @@ index d11f979..b7c2d63 100644
  \begin{proof}
  By Lemma~\ref{lem:madglp-live}.
 diff --git a/sections/madglp-spec.tex b/sections/madglp-spec.tex
-index eaa19b3..944f866 100644
+index eaa19b3..97167d8 100644
 --- a/sections/madglp-spec.tex
 +++ b/sections/madglp-spec.tex
 @@ -147,7 +147,7 @@ Index 0 in each agent's global writers table is reserved for the \temph{network
@@ -308,7 +349,8 @@ index eaa19b3..944f866 100644
  \]
  \end{definition}
  
- Input is the person's act at their own agent, and belongs to no class: the person is under no obligation to act, as a volition change is in~\cite{lewis2026volitional}. What the person writes may name any agent.
+-Input is the person's act at their own agent, and belongs to no class: the person is under no obligation to act, as a volition change is in~\cite{lewis2026volitional}. What the person writes may name any agent.
++Input is the person's act at their own agent, and belongs to no class: the person is under no obligation to act, as a volition change is in~\cite{lewis2026volitional}. What the person writes may name any agent. The program has no clause for the goal \texttt{person}, so its Reduce moves it to $F_p$, where Input changes it, and $\pi$ has it among the goals of $p$ (Definition~\ref{def:madglp-pi-full}).
  
  \begin{definition}[madGLP Send Transaction]\label{def:madglp-send}
 -The binary Send transaction from agent $p$ to agent $q$ is enabled when $(m, q) \in M_p$ is undelivered and not held (\S\ref{app:held-links}). It removes $(m, q)$ from $M_p$---a reader-name value instead remains in $M_p$, marked \temph{pending}, until acknowledged (\S\ref{app:requests-acks})---and, unless $q$ drops $m$ (below), applies $m$ at $q$, with exactly one of the following holding:
@@ -355,6 +397,15 @@ index eaa19b3..944f866 100644
  \end{definition}
  
  So the incarnations of an agent grow, and a name of $p$ allocated in one incarnation is allocated again in no later one.
+@@ -366,7 +367,7 @@ Send $p$ to $q$ assigns the local writer at $q$, removes the entry, and acknowle
+ 
+ \begin{remark}[Transaction Degrees]
+ \label{rem:madglp-transaction-degrees}
+-Reduce and Input are unary: Reduce operates on a single agent's resolvent, and Input writes the person's term at their agent. Send is binary: it takes a message from the sender's outgoing messages and applies it at the receiver, as maGLP's Communicate and Cold-call move an assignment or a message between their two participants. A cold call is a Send to the receiver's index-0 serializer.
++Start, Reduce and Input are unary: Start gives an agent its channels, Reduce operates on a single agent's resolvent, and Input writes the person's term at their agent. Send is binary: it takes a message from the sender's outgoing messages and applies it at the receiver, as maGLP's Communicate and Cold-call move an assignment or a message between their two participants. A cold call is a Send to the receiver's index-0 serializer.
+ \end{remark}
+ 
+ \begin{remark}[Determinism]
 @@ -501,72 +502,82 @@ The assignment to $Y_q$ flows through $p$'s local pair to $Z_q?$. The same analy
  
  \mypara{The Implementation Mapping}
@@ -548,6 +599,23 @@ index 0696450..a80578a 100644
 -If the initial goals of all agents satisfy SO, then every goal in every agent's resolvent throughout a proper run satisfies SO.
 +Throughout a proper maGLP run, every variable occurs at most once in the goals of all agents and the terms of their readers substitutions, taken together. In particular, every goal in every agent's resolvent satisfies SO.
  \end{proposition}
+diff --git a/sections/related-work.tex b/sections/related-work.tex
+index e6a5c6b..49c79bc 100644
+--- a/sections/related-work.tex
++++ b/sections/related-work.tex
+@@ -16,10 +16,10 @@ GLP's writer/reader pairs connect to session types via the Curry-Howard correspo
+ A GLP reader/writer pair is operationally a future or promise~\cite{baker1977future,friedman1976impact,flanagan1999semantics}: the writer creates a promise, the reader awaits fulfilment. Pruiksma and Pfenning~\cite{pruiksma2022futures} develop linear futures with write-once shared-memory semantics analogous to GLP's. Unlike mainstream futures, GLP's may carry terms with further reader/writer pairs, enabling recursive communication structures shared with channel-passing calculi~\cite{milner1999communicating}; none of these works address distributed implementation across independent agents---the specific contribution of madGLP's global links.
+ 
+ \mypara{Transition Systems and Refinement}
+-Our correctness framework uses simulation relations between transition systems, following the I/O automata tradition~\cite{lynch1987hierarchical,lynch1988introduction,lynch1995forward,lynch1996forward} and Abadi and Lamport's refinement-mapping theory~\cite{abadi1991existence}. We use forward simulation directly (without history or prophecy variables), an implementation transition being matched by a computation of the specification: the SO invariant provides sufficient structure. We use simulation rather than bisimulation~\cite{sangiorgi1998bisimulation} because of committed-choice clause selection: dGLP settles by its schedule the order cGLP leaves open, and so realises one of the outcomes cGLP admits and not each of them.
++Our correctness framework uses simulation relations between transition systems, following the I/O automata tradition~\cite{lynch1987hierarchical,lynch1988introduction,lynch1995forward,lynch1996forward} and Abadi and Lamport's refinement-mapping theory~\cite{abadi1991existence}. We use forward simulation with history: the implementation mapping is a function of the finite run of the implementation. An implementation transition is matched by a computation of the specification, and the SO invariant provides sufficient structure. We use simulation rather than bisimulation~\cite{sangiorgi1998bisimulation} because of committed-choice clause selection: dGLP settles by its schedule the order cGLP leaves open, and so realises one of the outcomes cGLP admits and not each of them.
+ 
+ \mypara{Atomic Transactions}
+-Our showing that shared variables spanning agents can be implemented by local variables and message passing builds on the theory of atomic transactions~\cite{lynch1988atomic,lynch1994atomic,bernstein1987concurrency} and on linearizability~\cite{herlihy1990linearizability}, which defines concurrent correctness via linearization points. Our decomposition follows a different route: disjoint substitution commutativity (a consequence of SO) makes the order of the implementation's transactions irrelevant to outcomes.
++Our showing that shared variables spanning agents can be implemented by local variables and message passing builds on the theory of atomic transactions~\cite{lynch1988atomic,lynch1994atomic,bernstein1987concurrency} and on linearizability~\cite{herlihy1990linearizability}, which defines concurrent correctness via linearization points. Our decomposition follows a different route: each transaction of the implementation is mapped to a computation of the specification, and by SO a reader has one occurrence, so the delivery of its value is one Communicate.
+ 
+ \mypara{Grassroots and Monotonic Distributed Systems}
+ The grassroots property---that any agent subset forms a functioning subsystem---was introduced for distributed platforms~\cite{shapiro2023grassrootsBA} via multiagent transition systems with monotonicity. The definition we use follows~\cite{lewis2026volitional}. Applications include grassroots social networks~\cite{shapiro2023gsn}, cryptocurrencies~\cite{shapiro2024gc,lewis2023grassroots}, and federated governance~\cite{halpern2024federated,shapiro2025GF}. CRDTs~\cite{shapiro2011conflict,kleppmann2022making} achieve eventual consistency via commuting updates; the Blocklace~\cite{almeida2024blocklace} demonstrates the compositionality grassroots systems require.
 diff --git a/sections/ts-implementations.tex b/sections/ts-implementations.tex
 index 41f3bf6..4d48ea9 100644
 --- a/sections/ts-implementations.tex

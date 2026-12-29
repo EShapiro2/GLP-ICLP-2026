@@ -160,7 +160,7 @@ index 9d3c6bd..7772ac4 100644
  \fi
  
 diff --git a/sections/glp.tex b/sections/glp.tex
-index 42682e7..dc10dd8 100644
+index 42682e7..e4cc000 100644
 --- a/sections/glp.tex
 +++ b/sections/glp.tex
 @@ -40,7 +40,7 @@ merge(Xs, [Y|Ys], [Y?|Zs?]) :- merge(Xs?, Ys?, Zs).
@@ -172,11 +172,13 @@ index 42682e7..dc10dd8 100644
  \end{example}
  
  
-@@ -57,7 +57,7 @@ A GLP \temph{writer assignment} is a term of the form $X := T$,  $X\in\calV$,  $
+@@ -56,8 +56,8 @@ As is standard for concurrent programming languages~\cite{plotkin1981structural}
+ A GLP \temph{writer assignment} is a term of the form $X := T$,  $X\in\calV$,  $T\notin\calV$,
  satisfying SO. 
  Similarly, a GLP \temph{reader assignment} is a term of the form $X? := T$,  $X?\in\calV?$,  $T\notin\calV$,
- satisfying SO. 
+-satisfying SO. 
 -A \temph{writers (readers) substitution} $\sigma$ is the substitution implied by a set of writer (reader) assignments that jointly satisfy SO. Given a writer assignment $X := T$, its \temph{readers counterpart} is $X? := T$, and given a writers substitution $\sigma$, its \temph{readers counterpart} $\sigma?$ is the readers substitution defined by $X?\sigma? = X\sigma$. Dually, given a reader assignment $X? := T$, its \temph{writers counterpart} is $X := T$, and given a readers substitution $\tau$, its \temph{writers counterpart} $\tau!$ is the writers substitution defined by $X\tau! = X?\tau$. The \temph{pair completion} of a readers substitution $\sigma$ is $\sigma^\star = \sigma \cup \sigma!$, applied to a fixed point; $\sigma$ is \temph{acyclic} if it has one. 
++where $T$ satisfies SO. 
 +A \temph{writers (readers) substitution} $\sigma$ is the substitution implied by a set of writer (reader) assignments to distinct writers (readers). Given a writer assignment $X := T$, its \temph{readers counterpart} is $X? := T$, and given a writers substitution $\sigma$, its \temph{readers counterpart} $\sigma?$ is the readers substitution defined by $X?\sigma? = X\sigma$. Dually, given a reader assignment $X? := T$, its \temph{writers counterpart} is $X := T$, and given a readers substitution $\tau$, its \temph{writers counterpart} $\tau!$ is the writers substitution defined by $X\tau! = X?\tau$. The \temph{pair completion} of a readers substitution $\sigma$ is $\sigma^\star = \sigma \cup \sigma!$, applied to a fixed point; $\sigma$ is \temph{acyclic} if it has one. 
  \end{definition}
  

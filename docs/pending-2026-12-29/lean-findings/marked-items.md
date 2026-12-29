@@ -1,11 +1,17 @@
-# The repairs of Lean's findings on GLP, IGLP and TGLP: 109 items, marked
+# The repairs of Lean's findings on GLP, IGLP and TGLP: 117 items, marked
 
 By GLP T24, 2026-12-29.
 
 The findings are Lean T3's, 1 to 24, in Lean-Grassroots at a79676a, `docs/findings-GLP-IGLP-TGLP-2026-12-29.md` and `docs/repairs-GLP-IGLP-TGLP-2026-12-29.md`.
 Each item names the finding that it repairs.
 The texts are GLP-ICLP-2026 at 6596c6b, CGLP at e48554c and Moded-Types at 95fb7ab.
-GLP #21 read the changes, and items 9, 10, 13, 16, 21 to 24, 45, 46, 49, 50, 52, 56, 58, 60, 62, 63, 66, 71, 72, 80, 82 and 83 are revised after its objection.
+The items are revised after two reviews.
+
+1. GLP #21 asked for one initial local state of all agents: items 9, 10, 13, 16, 21 to 24, 45, 46, 49, 50, 52, 56, 58, 60, 62, 63, 66, 71, 72, 80, 82 and 83.
+2. GLP #22 asked for a change in items 1, 27 and 89, and for the new items 110 to 117.
+   - In items 1, 27 and 89 a reader assignment has a term that satisfies SO.
+   - Items 110 to 117 have the sentences of IGLP that did not follow the other items.
+
 An inserted text is underlined, and a deleted one is struck out.
 A paragraph that is rewritten is shown whole, first deleted and then inserted.
 
@@ -71,7 +77,7 @@ The runtime refuses such a clause now.
 ## 1. The GLP paper, Operational Semantics, Definition (Substitutions and Assignments)  (finding 9, 14, 15)
 
 **Definition (Substitutions and Assignments).**  
-A GLP *writer assignment* is a term of the form X := T, X∈𝒱, T∉𝒱, satisfying SO. Similarly, a GLP *reader assignment* is a term of the form X? := T, X?∈𝒱?, T∉𝒱, satisfying SO. A *writers (readers) substitution* σ is the substitution implied by a set of writer (reader) assignments ~~that jointly satisfy SO.~~ t̲o̲ ̲d̲i̲s̲t̲i̲n̲c̲t̲ ̲w̲r̲i̲t̲e̲r̲s̲ ̲(̲r̲e̲a̲d̲e̲r̲s̲)̲.̲ Given a writers assignment X := T, its *readers counterpart* is X? := T, and given a writers substitution σ, its *readers counterpart* σ? is the readers substitution defined by X?σ? = Xσ. Given a reader assignment X? := T, its *writers counterpart* is X := T, and given a readers substitution τ, its *writers counterpart* τ! is the writers substitution defined by Xτ! = X?τ. The *pair completion* of a readers substitution σ is σ⋆ = σ ∪ σ!, applied to a fixed point; σ is *acyclic* if it has ~~one, and a writers substitution is acyclic if its readers counterpart is.~~ o̲n̲e̲.̲  
+A GLP *writer assignment* is a term of the form X := T, X∈𝒱, T∉𝒱, satisfying SO. Similarly, a GLP *reader assignment* is a term of the form X? := T, X?∈𝒱?, T∉𝒱, ~~satisfying~~ w̲h̲e̲r̲e̲ ̲T̲ ̲s̲a̲t̲i̲s̲f̲i̲e̲s̲ SO. A *writers (readers) substitution* σ is the substitution implied by a set of writer (reader) assignments ~~that jointly satisfy SO.~~ t̲o̲ ̲d̲i̲s̲t̲i̲n̲c̲t̲ ̲w̲r̲i̲t̲e̲r̲s̲ ̲(̲r̲e̲a̲d̲e̲r̲s̲)̲.̲ Given a writers assignment X := T, its *readers counterpart* is X? := T, and given a writers substitution σ, its *readers counterpart* σ? is the readers substitution defined by X?σ? = Xσ. Given a reader assignment X? := T, its *writers counterpart* is X := T, and given a readers substitution τ, its *writers counterpart* τ! is the writers substitution defined by Xτ! = X?τ. The *pair completion* of a readers substitution σ is σ⋆ = σ ∪ σ!, applied to a fixed point; σ is *acyclic* if it has ~~one, and a writers substitution is acyclic if its readers counterpart is.~~ o̲n̲e̲.̲  
 
 ## 2. The GLP paper, Operational Semantics, Definition (cGLP Transition System)  (finding 2, 9, 10, 14, 15)
 
@@ -262,7 +268,7 @@ The implementation mapping τ (written σ in [shapiro2021multiagent, Lewis and S
 ## 27. IGLP, GLP Syntax and Operational Semantics, Definition (Substitutions and Assignments)  (finding 9, 14, 15)
 
 **Definition (Substitutions and Assignments [GLP]).**  
-A GLP *writer assignment* is a term of the form X := T, X∈𝒱, T∉𝒱, satisfying SO. Similarly, a GLP *reader assignment* is a term of the form X? := T, X?∈𝒱?, T∉𝒱, satisfying SO. A *writers (readers) substitution* σ is the substitution implied by a set of writer (reader) assignments ~~that jointly satisfy SO.~~ t̲o̲ ̲d̲i̲s̲t̲i̲n̲c̲t̲ ̲w̲r̲i̲t̲e̲r̲s̲ ̲(̲r̲e̲a̲d̲e̲r̲s̲)̲.̲ Given a writers assignment X := T, its *readers counterpart* is X? := T, and given a writers substitution σ, its *readers counterpart* σ? is the readers substitution defined by X?σ? = Xσ. Given a reader assignment X? := T, its *writers counterpart* is X := T, and given a readers substitution σ, its *writers counterpart* σ! is the writers substitution defined by Xσ! = X?σ. The *pair completion* of a readers substitution σ is σ⋆ = σ ∪ σ!, applied to a fixed point; σ is *acyclic* if it has ~~one, and a writers substitution is acyclic if its readers counterpart is.~~ o̲n̲e̲.̲  
+A GLP *writer assignment* is a term of the form X := T, X∈𝒱, T∉𝒱, satisfying SO. Similarly, a GLP *reader assignment* is a term of the form X? := T, X?∈𝒱?, T∉𝒱, ~~satisfying~~ w̲h̲e̲r̲e̲ ̲T̲ ̲s̲a̲t̲i̲s̲f̲i̲e̲s̲ SO. A *writers (readers) substitution* σ is the substitution implied by a set of writer (reader) assignments ~~that jointly satisfy SO.~~ t̲o̲ ̲d̲i̲s̲t̲i̲n̲c̲t̲ ̲w̲r̲i̲t̲e̲r̲s̲ ̲(̲r̲e̲a̲d̲e̲r̲s̲)̲.̲ Given a writers assignment X := T, its *readers counterpart* is X? := T, and given a writers substitution σ, its *readers counterpart* σ? is the readers substitution defined by X?σ? = Xσ. Given a reader assignment X? := T, its *writers counterpart* is X := T, and given a readers substitution σ, its *writers counterpart* σ! is the writers substitution defined by Xσ! = X?σ. The *pair completion* of a readers substitution σ is σ⋆ = σ ∪ σ!, applied to a fixed point; σ is *acyclic* if it has ~~one, and a writers substitution is acyclic if its readers counterpart is.~~ o̲n̲e̲.̲  
 
 ## 28. IGLP, GLP Syntax and Operational Semantics, Definition (cGLP Transition System)  (finding 2, 9, 10, 14, 15)
 
@@ -685,7 +691,7 @@ and the goal `merge([1,2,3|Xs?],[a,b|Ys?],Zs)`. Both the goal and each clause sa
 A GLP *writer assignment* is a term of the form X := T, X∈𝒱, T∉𝒱,  
 satisfying SO.  
 Similarly, a GLP *reader assignment* is a term of the form X? := T, X?∈𝒱?, T∉𝒱,  
-satisfying SO.  
+~~satisfying~~ w̲h̲e̲r̲e̲ ̲T̲ ̲s̲a̲t̲i̲s̲f̲i̲e̲s̲ SO.  
 A *writers (readers) substitution* σ is the substitution implied by a set of writer (reader) assignments ~~that jointly satisfy SO.~~ t̲o̲ ̲d̲i̲s̲t̲i̲n̲c̲t̲ ̲w̲r̲i̲t̲e̲r̲s̲ ̲(̲r̲e̲a̲d̲e̲r̲s̲)̲.̲ Given a writer assignment X := T, its *readers counterpart* is X? := T, and given a writers substitution σ, its *readers counterpart* σ? is the readers substitution defined by X?σ? = Xσ. Dually, given a reader assignment X? := T, its *writers counterpart* is X := T, and given a readers substitution τ, its *writers counterpart* τ! is the writers substitution defined by Xτ! = X?τ. The *pair completion* of a readers substitution σ is σ⋆ = σ ∪ σ!, applied to a fixed point; σ is *acyclic* if it has one.  
 
 ## 90. TGLP, Operational Semantics, Definition (cGLP Transition System)  (finding 2, 12)
@@ -858,3 +864,39 @@ This appendix contains ~~proofs of propositions from [full version: Sections (Lo
 ~~In case (a), after the communicate transition, A' has T at position p.  The clause C (renamed apart from A') has a fresh writer Y' at position p.  The writer mgu now yields Y' := T, which succeeds.~~  
 ~~- *Reduce transition on A*: If A itself is reduced at some step k with i < k ≤ j, then an instance of A has been reduced, satisfying the proposition.~~  
 ~~Thus, if A has not been reduced by step j, the (possibly instantiated) goal A' at step j can still reduce with a fresh renaming of C.~~  
+
+
+# New items, after the review of GLP #22
+
+## 110. IGLP, Abstract, paragraph  (finding 4)
+
+The language was introduced together with concurrent (cGLP) and multiagent (maGLP) operational semantics. Here, we derive from these (i) dGLP, a deterministic counterpart of cGLP, and (ii) madGLP, a counterpart of maGLP in which deterministic agents communicate solely by asynchronous message passing, and prove them correct against their abstract counterparts. maGLP shared variable pairs spanning agents can be implemented by two local variable pairs joined by a *global link*, with correctness following from ~~disjoint substitution commutativity (a consequence of GLP's single-occurrence invariant).~~ G̲L̲P̲'̲s̲ ̲s̲i̲n̲g̲l̲e̲-̲o̲c̲c̲u̲r̲r̲e̲n̲c̲e̲ ̲i̲n̲v̲a̲r̲i̲a̲n̲t̲:̲ ̲a̲ ̲r̲e̲a̲d̲e̲r̲ ̲h̲a̲s̲ ̲o̲n̲e̲ ̲o̲c̲c̲u̲r̲r̲e̲n̲c̲e̲,̲ ̲s̲o̲ ̲i̲t̲s̲ ̲v̲a̲l̲u̲e̲ ̲g̲o̲e̲s̲ ̲t̲o̲ ̲o̲n̲e̲ ̲a̲g̲e̲n̲t̲.̲ We further prove that madGLP is grassroots. Both dGLP and madGLP serve as formal specifications for an AI-driven implementation discipline (math → informal spec → Dart) employed and described here: from dGLP, AI (Claude) developed a workstation-based GLP implementation in Dart, and from madGLP it is developing a smartphone-based multiagent one.  
+
+## 111. IGLP, Introduction, paragraph  (finding 4)
+
+GLP belongs to the family of concurrent logic languages [shapiro1989family, shapiro1983subset, ueda1986guarded, clark1986parlog, mierowsky1985fcp]; it can be understood as Flat Concurrent Prolog with SRSW added, simplifying read-only unification [levi1985readonly], with strong connections to mode and linearity analysis [ueda1994moded, ueda2001resource], linear logic and session types [girard1987linear, caires2010session, wadler2014propositions, honda2016multiparty], and futures and promises [baker1977future, pruiksma2022futures]. Our correctness framework draws on I/O automata [lynch1996forward], refinement mappings [abadi1991existence], and atomic-transaction theory [lynch1988atomic, herlihy1990linearizability], ~~using disjoint substitution commutativity (a consequence of SO)~~ m̲a̲p̲p̲i̲n̲g̲ ̲e̲a̲c̲h̲ ̲t̲r̲a̲n̲s̲i̲t̲i̲o̲n̲ ̲o̲f̲ ̲t̲h̲e̲ ̲i̲m̲p̲l̲e̲m̲e̲n̲t̲a̲t̲i̲o̲n̲ ̲t̲o̲ ̲a̲ ̲c̲o̲m̲p̲u̲t̲a̲t̲i̲o̲n̲ ̲o̲f̲ ̲t̲h̲e̲ ̲s̲p̲e̲c̲i̲f̲i̲c̲a̲t̲i̲o̲n̲ where linearizability uses linearization points. Grassroots [shapiro2023grassrootsBA, Lewis and Shapiro 2026] extends the CRDT [shapiro2011conflict] tradition with compositional Byzantine tolerance via the Blocklace [almeida2024blocklace]. We prove that an agent-deterministic, peer-to-peer, message-passing implementation correctly implements maGLP's nondeterministic shared-variable semantics. Session types establish analogous implementation-correctness results for abstract models [toninho2013higher]; we are not aware of an actual concurrent programming language implementation [armstrong2010erlang, pike2012go, matsakis2014rust, cooper2006links, clebsch2015deny, johnsen2011abs] accompanied by such a proof. AI-driven derivation of implementations from formal specifications [fowler2025sdd, mundler2025type, blinn2024typed] is an emerging discipline; we contribute a three-layer (math→spec→Dart) variant at greater scale (Section (AI Development Methodology)). See Appendix (Related Work) for fuller discussion.  
+
+## 112. IGLP, madGLP Local States and Transitions, paragraph  (finding 18)
+
+Input is the person's act at their own agent, and belongs to no class: the person is under no obligation to act, as a volition change is in [Lewis and Shapiro 2026]. What the person writes may name any agent. T̲h̲e̲ ̲p̲r̲o̲g̲r̲a̲m̲ ̲h̲a̲s̲ ̲n̲o̲ ̲c̲l̲a̲u̲s̲e̲ ̲f̲o̲r̲ ̲t̲h̲e̲ ̲g̲o̲a̲l̲ ̲`p̲e̲r̲s̲o̲n̲`,̲ ̲s̲o̲ ̲i̲t̲s̲ ̲R̲e̲d̲u̲c̲e̲ ̲m̲o̲v̲e̲s̲ ̲i̲t̲ ̲t̲o̲ ̲F̲ₚ̲,̲ ̲w̲h̲e̲r̲e̲ ̲I̲n̲p̲u̲t̲ ̲c̲h̲a̲n̲g̲e̲s̲ ̲i̲t̲,̲ ̲a̲n̲d̲ ̲π̲ ̲h̲a̲s̲ ̲i̲t̲ ̲a̲m̲o̲n̲g̲ ̲t̲h̲e̲ ̲g̲o̲a̲l̲s̲ ̲o̲f̲ ̲p̲ ̲(̲D̲e̲f̲i̲n̲i̲t̲i̲o̲n̲ ̲(̲I̲m̲p̲l̲e̲m̲e̲n̲t̲a̲t̲i̲o̲n̲ ̲M̲a̲p̲p̲i̲n̲g̲ ̲π̲)̲)̲.̲  
+
+## 113. IGLP, madGLP Remarks, Remark (Transaction Degrees)  (finding 18)
+
+**Remark (Transaction Degrees).**  
+S̲t̲a̲r̲t̲,̲ Reduce and Input are unary: S̲t̲a̲r̲t̲ ̲g̲i̲v̲e̲s̲ ̲a̲n̲ ̲a̲g̲e̲n̲t̲ ̲i̲t̲s̲ ̲c̲h̲a̲n̲n̲e̲l̲s̲,̲ Reduce operates on a single agent's resolvent, and Input writes the person's term at their agent. Send is binary: it takes a message from the sender's outgoing messages and applies it at the receiver, as maGLP's Communicate and Cold-call move an assignment or a message between their two participants. A cold call is a Send to the receiver's index-0 serializer.  
+
+## 114. IGLP, Correctness, paragraph  (finding 21)
+
+Global links implement maGLP shared variable pairs via message passing; Definition (Global Link) treats the case of a writer at p and reader at q (Section (Implementing Multiagent GLP with Deterministic Agents)), with the mirror case alongside. The implementation mapping π from ~~madGLP configurations~~ t̲h̲e̲ ̲f̲i̲n̲i̲t̲e̲ ̲r̲u̲n̲s̲ ̲o̲f̲ ̲m̲a̲d̲G̲L̲P̲ to maGLP configurations reconstructs the resolvent and readers substitution while forgetting implementation details (goal classification, global writers tables, message queues, `global_send` goals).  
+
+## 115. IGLP, Related Work, paragraph  (finding 4, 21)
+
+Our correctness framework uses simulation relations between transition systems, following the I/O automata tradition [lynch1987hierarchical, lynch1988introduction, lynch1995forward, lynch1996forward] and Abadi and Lamport's refinement-mapping theory [abadi1991existence]. We use forward simulation ~~directly (without history or prophecy variables), an implementation transition being~~ w̲i̲t̲h̲ ̲h̲i̲s̲t̲o̲r̲y̲:̲ ̲t̲h̲e̲ ̲i̲m̲p̲l̲e̲m̲e̲n̲t̲a̲t̲i̲o̲n̲ ̲m̲a̲p̲p̲i̲n̲g̲ ̲i̲s̲ ̲a̲ ̲f̲u̲n̲c̲t̲i̲o̲n̲ ̲o̲f̲ ̲t̲h̲e̲ ̲f̲i̲n̲i̲t̲e̲ ̲r̲u̲n̲ ̲o̲f̲ ̲t̲h̲e̲ ̲i̲m̲p̲l̲e̲m̲e̲n̲t̲a̲t̲i̲o̲n̲.̲ ̲A̲n̲ ̲i̲m̲p̲l̲e̲m̲e̲n̲t̲a̲t̲i̲o̲n̲ ̲t̲r̲a̲n̲s̲i̲t̲i̲o̲n̲ ̲i̲s̲ matched by a computation of the ~~specification:~~ s̲p̲e̲c̲i̲f̲i̲c̲a̲t̲i̲o̲n̲,̲ ̲a̲n̲d̲ the SO invariant provides sufficient structure. We use simulation rather than bisimulation [sangiorgi1998bisimulation] because of committed-choice clause selection: dGLP settles by its schedule the order cGLP leaves open, and so realises one of the outcomes cGLP admits and not each of them.  
+
+## 116. IGLP, Related Work, paragraph  (finding 4, 21)
+
+Our showing that shared variables spanning agents can be implemented by local variables and message passing builds on the theory of atomic transactions [lynch1988atomic, lynch1994atomic, bernstein1987concurrency] and on linearizability [herlihy1990linearizability], which defines concurrent correctness via linearization points. Our decomposition follows a different route: ~~disjoint substitution commutativity (a consequence of SO) makes the order of the implementation's transactions irrelevant to outcomes.~~ e̲a̲c̲h̲ ̲t̲r̲a̲n̲s̲a̲c̲t̲i̲o̲n̲ ̲o̲f̲ ̲t̲h̲e̲ ̲i̲m̲p̲l̲e̲m̲e̲n̲t̲a̲t̲i̲o̲n̲ ̲i̲s̲ ̲m̲a̲p̲p̲e̲d̲ ̲t̲o̲ ̲a̲ ̲c̲o̲m̲p̲u̲t̲a̲t̲i̲o̲n̲ ̲o̲f̲ ̲t̲h̲e̲ ̲s̲p̲e̲c̲i̲f̲i̲c̲a̲t̲i̲o̲n̲,̲ ̲a̲n̲d̲ ̲b̲y̲ ̲S̲O̲ ̲a̲ ̲r̲e̲a̲d̲e̲r̲ ̲h̲a̲s̲ ̲o̲n̲e̲ ̲o̲c̲c̲u̲r̲r̲e̲n̲c̲e̲,̲ ̲s̲o̲ ̲t̲h̲e̲ ̲d̲e̲l̲i̲v̲e̲r̲y̲ ̲o̲f̲ ̲i̲t̲s̲ ̲v̲a̲l̲u̲e̲ ̲i̲s̲ ̲o̲n̲e̲ ̲C̲o̲m̲m̲u̲n̲i̲c̲a̲t̲e̲.̲  
+
+## 117. IGLP, Conclusion, paragraph  (finding 4)
+
+[full version: We have presented dGLP and madGLP—deterministic operational semantics that implement cGLP and maGLP respectively—and proved them correct with respect to their abstract counterparts, madGLP for authorised runs. | short version: We have presented madGLP—a deterministic operational semantics that implements maGLP via message passing—whose correctness with respect to maGLP is established by Theorem (madGLP Correctly Implements maGLP) and proved in the full version.] ~~Disjoint substitution commutativity (from the SO invariant)[full version: enables correctness proofs that carry over directly from the single-agent to the multiagent case~~ T̲h̲e̲ ̲S̲O̲ ̲i̲n̲v̲a̲r̲i̲a̲n̲t̲[̲f̲u̲l̲l̲ ̲v̲e̲r̲s̲i̲o̲n̲:̲ ̲e̲n̲a̲b̲l̲e̲s̲ ̲b̲o̲t̲h̲ ̲c̲o̲r̲r̲e̲c̲t̲n̲e̲s̲s̲ ̲p̲r̲o̲o̲f̲s̲:̲ ̲a̲ ̲r̲e̲a̲d̲e̲r̲ ̲h̲a̲s̲ ̲o̲n̲e̲ ̲o̲c̲c̲u̲r̲r̲e̲n̲c̲e̲,̲ ̲s̲o̲ ̲i̲t̲s̲ ̲v̲a̲l̲u̲e̲ ̲i̲s̲ ̲a̲p̲p̲l̲i̲e̲d̲ ̲i̲n̲ ̲o̲n̲e̲ ̲g̲o̲a̲l̲,̲ ̲w̲h̲e̲t̲h̲e̲r̲ ̲i̲t̲s̲ ̲w̲r̲i̲t̲e̲r̲ ̲i̲s̲ ̲a̲t̲ ̲t̲h̲e̲ ̲s̲a̲m̲e̲ ̲a̲g̲e̲n̲t̲ ̲o̲r̲ ̲a̲t̲ ̲a̲n̲o̲t̲h̲e̲r̲ | short version: underlies the correctness of the multiagent, message-passing implementation]. The madGLP design—local variable pairs connected by global links—provides a clean separation between local computation and inter-agent communication, supporting both the formal correctness proofs and practical implementation.  
