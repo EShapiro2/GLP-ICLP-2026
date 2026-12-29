@@ -1,0 +1,79 @@
+diff --git a/sections/appendix-type-automaton.tex b/sections/appendix-type-automaton.tex
+index 2d67063..46fa662 100644
+--- a/sections/appendix-type-automaton.tex
++++ b/sections/appendix-type-automaton.tex
+@@ -60,20 +60,20 @@ The automaton for the dual type $T?$ has, for each transition $\delta(T, (f, n,
+ 
+ \begin{example}[Type Automaton for Stream]
+ \label{ex:stream-automaton}
+-For the type definition \verb+Stream ::= [] ; [_|Stream]+, the type automaton has:
++For the type definition \verb+Stream ::= [] ; [Integer|Stream]+, the type automaton has:
+ 
+ \medskip
+ \noindent\textbf{State \texttt{Stream}} (producer view) with transitions:
+ \begin{itemize}
+     \item $\delta(\verb|Stream|, (\verb|[]|, 0, \uparrow)) = \checkmark$
+-    \item $\delta(\verb|Stream|, (\verb|"."|, 2, 1, \uparrow)) = \verb|_|$
++    \item $\delta(\verb|Stream|, (\verb|"."|, 2, 1, \uparrow)) = \verb|Integer|$
+     \item $\delta(\verb|Stream|, (\verb|"."|, 2, 2, \uparrow)) = \verb|Stream|$
+ \end{itemize}
+ 
+ \noindent\textbf{State \texttt{Stream?}} (consumer view, dual) with transitions:
+ \begin{itemize}
+     \item $\delta(\verb|Stream?|, (\verb|[]|, 0, \downarrow)) = \checkmark$
+-    \item $\delta(\verb|Stream?|, (\verb|"."|, 2, 1, \downarrow)) = \verb|_?|$
++    \item $\delta(\verb|Stream?|, (\verb|"."|, 2, 1, \downarrow)) = \verb|Integer?|$
+     \item $\delta(\verb|Stream?|, (\verb|"."|, 2, 2, \downarrow)) = \verb|Stream?|$
+ \end{itemize}
+ 
+diff --git a/sections/parameterized-types.tex b/sections/parameterized-types.tex
+index 5a37946..46a99c9 100644
+--- a/sections/parameterized-types.tex
++++ b/sections/parameterized-types.tex
+@@ -3,7 +3,7 @@
+ \label{sec:parameterized-types}
+ %==============================================================================
+ 
+-Monomorphic \verb|Stream| (carrying elements of type~\verb|_|) cannot express that \verb|merge| preserves the element type from inputs to output; parameterised types recover this precision.
++A monomorphic stream of elements of type~\verb|Term| cannot express that \verb|merge| preserves the element type from inputs to output; parameterised types recover this precision.
+ %
+ Here, parameterised types are syntactic sugar: each use with concrete type arguments expands to a fresh monomorphic type definition before type automaton construction, after which existing well-typing and subtyping machinery apply unchanged.
+ %
+diff --git a/sections/typed-glp.tex b/sections/typed-glp.tex
+index 0576024..26fb55b 100644
+--- a/sections/typed-glp.tex
++++ b/sections/typed-glp.tex
+@@ -16,7 +16,7 @@ Stream(X) ::= [] ; [X|Stream(X)].
+ \end{verbatim}
+ implicitly defines the dual stream consumer type \verb|Stream(X)?|.  The primitive types \verb|_| and \verb|_?| are wildcards accepting any produced or consumed subtree, respectively.
+ 
+-A program declares every procedure it defines, and writes no \verb|_| or \verb|_?| in a declaration or in a type definition; the two wildcards stand only in a system builtin of \verb|self.glp| and in a catalogue signature of the GLP paper that takes any term, where the runtime accepts any term.
++A program declares every procedure it defines, and writes no \verb|_| or \verb|_?| in a declaration or in a type definition; the two wildcards stand only in \verb|self.glp|, where the runtime accepts any term: in a system builtin, in a catalogue signature of the GLP paper that takes any term, and in the declaration of a helper of such a predicate.
+ 
+ A type that is not complemented (for example \verb|Stream|) is an \emph{output type}, and its dual (for example \verb|Stream?|) is an \emph{input type}. A type that contains both produced and consumed positions is an \emph{interactive type}.  An alternative in a type definition may also be a type name~$S$, providing type union for types with disjoint top-level functors.  This disjointness is required so that a term's top functor selects its alternative deterministically.  Two alternatives with the same functor are not allowed; a stream of integers interspersed with \verb|switch| markers cannot be written as
+ \begin{verbatim}
+diff --git a/sections/well-typing.tex b/sections/well-typing.tex
+index 55c1be4..dcf0a2f 100644
+--- a/sections/well-typing.tex
++++ b/sections/well-typing.tex
+@@ -66,9 +66,9 @@ The last two rows apply when the type path ends at a wildcard; the remainder of
+ 
+ \ifsupplement
+ \begin{example}[Consistent Paths]
+-Consider the first \verb|merge| clause with type \verb|merge(Stream?,Stream?,Stream)|.  For the first argument, the type path\newline \verb|(0,↓) --> merge --(1,↓)--> Stream? --(1,↓)--> "."/2 --(1,↓)--> _?| 
++Consider the first \verb|merge| clause with type \verb|merge(Stream?,Stream?,Stream)|, for streams of integers.  For the first argument, the type path\newline \verb|(0,↓) --> merge --(1,↓)--> Stream? --(1,↓)--> "."/2 --(1,↓)--> Integer?| 
+ and term path\newline
+-\verb|(0,↓) --> merge --(1,↓)--> "."/2 --(1,↓)--> X?| are consistent: the paths are identical until position $k=4$, where the term has reader \verb|X?| and the type has \verb|_?|, which are compatible.
++\verb|(0,↓) --> merge --(1,↓)--> "."/2 --(1,↓)--> X?| are consistent: the paths are identical until position $k=4$, where the term has reader \verb|X?| and the type has \verb|Integer?|, which are compatible.
+ \end{example}
+ \fi
+ 
+@@ -157,7 +157,7 @@ The \temph{input prefix} of an input path $x$ is its prefix up to its first $\up
+ 
+ Term matching (Definition~\ref{def:term-matching}) examines a goal against a head along the input prefix: at a $\uparrow$ position the goal holds a writer, which takes the head's subterm whole, so what lies below the first mode inversion is the clause's output, which no input reaches.  Rows~1 and~2 of the table compare a path ending at a functor: the head has that functor there, or a reader.
+ 
+-For example, the input type path \verb|(0,↓) →| \verb|merge →| \verb|(1,↓) →| \verb|"."/2 →| \verb|(1,↓) →| \verb|_?| (a non-empty first stream) is accepted by the first \verb|merge| clause (whose moded head has term path \verb|(0,↓) →| \verb|merge →| \verb|(1,↓) →| \verb|"."/2 →| \verb|(1,↓) →| \verb|X?|, consistent by rows~1 and~2 of the table) and by the third clause (where \verb|X?| at position~1 matches any \verb|↓|-mode subtree).  It is not accepted by the fourth clause, whose first argument is the empty list \verb|[]| rather than \verb|"."/2|.\ifsupplement\  The input path \verb|(0,↓) →| \verb|send →| \verb|(2,↓) →| \verb|ch →| \verb|(2,↑) →| \verb|[]| of \verb|send| (Section~\ref{sec:param-procedures}) has input prefix \verb|(0,↓) →| \verb|send →| \verb|(2,↓) →| \verb|ch|, accepted by its one clause, whose moded head has \verb|ch| there and produces a list cell below.\fi
++For example, the input type path \verb|(0,↓) →| \verb|merge →| \verb|(1,↓) →| \verb|"."/2 →| \verb|(1,↓) →| \verb|Integer?| (a non-empty first stream of integers) is accepted by the first \verb|merge| clause (whose moded head has term path \verb|(0,↓) →| \verb|merge →| \verb|(1,↓) →| \verb|"."/2 →| \verb|(1,↓) →| \verb|X?|, consistent by rows~1 and~2 of the table) and by the third clause (where \verb|X?| at position~1 matches any \verb|↓|-mode subtree).  It is not accepted by the fourth clause, whose first argument is the empty list \verb|[]| rather than \verb|"."/2|.\ifsupplement\  The input path \verb|(0,↓) →| \verb|send →| \verb|(2,↓) →| \verb|ch →| \verb|(2,↑) →| \verb|[]| of \verb|send| (Section~\ref{sec:param-procedures}) has input prefix \verb|(0,↓) →| \verb|send →| \verb|(2,↓) →| \verb|ch|, accepted by its one clause, whose moded head has \verb|ch| there and produces a list cell below.\fi
+ 
+ \begin{example}[Well-typed Clause]
+ We verify the first \verb|merge| clause is well-typed:

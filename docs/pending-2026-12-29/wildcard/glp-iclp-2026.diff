@@ -1,0 +1,26 @@
+diff --git a/sections/appendix-guards.tex b/sections/appendix-guards.tex
+index 9d2b412..f993dc1 100644
+--- a/sections/appendix-guards.tex
++++ b/sections/appendix-guards.tex
+@@ -203,7 +203,7 @@ The distinction is not one of mechanism: both are ordinary GLP clauses, both may
+ 
+ Both tables list those in root scope, where every program reaches them; a system module may define others for its own use, and those belong to that module rather than to the language.
+ 
+-A program declares every procedure it defines, with no \verb|_| or \verb|_?| in a declaration or in a type definition; the two stand only in a signature of these tables that takes any term, as \verb|run/2| and \verb|..=| do.
++A program declares every procedure it defines, with no \verb|_| or \verb|_?| in a declaration or in a type definition; the two stand only in \verb|self.glp|, in a signature of these tables that takes any term, as \verb|run/2| and \verb|..=| do, and in the declaration of a helper of such a predicate.
+ 
+ \begin{center}
+ {\small
+diff --git a/sections/glp.tex b/sections/glp.tex
+index 872c01c..bdc9df9 100644
+--- a/sections/glp.tex
++++ b/sections/glp.tex
+@@ -35,7 +35,7 @@ We use set notation also when referring to multisets.
+ \label{ex:merge}
+ Consider the quintessential concurrent logic program for fairly merging two streams, written in GLP:\footnote{Moded-type definitions (\texttt{T ::= ...}) and declarations (\texttt{procedure ...}) used informally in examples are formally introduced in the Typed GLP companion paper~\cite{shapiro2026types}.}
+ \begin{verbatim}
+-Stream ::= [] ;[_|Stream].
++Stream ::= [] ; [Term|Stream].
+ 
+ procedure merge(Stream?, Stream?, Stream).
+ merge([X|Xs], Ys, [X?|Zs?]) :- merge(Ys?, Xs?, Zs).
