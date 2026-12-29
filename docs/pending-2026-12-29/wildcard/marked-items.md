@@ -16,6 +16,7 @@ These items bring the examples and the two sentences of the rule to it.
 The marks are against GLP-ICLP-2026 at 26a4b13 and Moded-Types at 95fb7ab.
 None of the 7 items is of a paragraph that File 1 or File 2 changes.
 The two diffs are in this folder.
+`List ::= [] ; [_|List].` stays in TGLP, Section Types of logic programs (`sections/logic-programs.tex`): it is a type of a logic program, and not of GLP.
 
 # The GLP paper
 
