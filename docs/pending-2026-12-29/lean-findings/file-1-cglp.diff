@@ -310,7 +310,7 @@ index ddfb5b9..75aa7fc 100644
  \mypara{Paper outline}
  Section~\ref{sec:ts-implementations} recalls transition systems and the notion of one transition system correctly implementing another.
 diff --git a/sections/maglp.tex b/sections/maglp.tex
-index 0696450..f863ba6 100644
+index 0696450..0bdb21f 100644
 --- a/sections/maglp.tex
 +++ b/sections/maglp.tex
 @@ -16,7 +16,7 @@ In extending GLP to multiple agents, each agent maintains its own asynchronous r
@@ -332,7 +332,7 @@ index 0696450..f863ba6 100644
 -    \item \textbf{Reduce $p$:} A unary transaction with participant $p$ where $c_p\rightarrow c'_p$ is a cGLP Reduce transition (Definition~\ref{def:cglp-ts}) whose GLP renaming maps the clause into $\hat\calV_p$.
 +    \item \textbf{Start $p$:} A unary transaction with participant $p$ where $c_p = s_0$ and $c'_p = (\{\verb|agent(ch(U?,V),ch(N?,O))|, \verb|person(V?,U)|, \verb|network(O?,N)|\}, \emptyset)$, where $U$, $V$, $N$ and $O$ are distinct fresh writers of $p$.
 +
-+    \item \textbf{Reduce $p$:} A unary transaction with participant $p$ where $c_p \ne s_0$ and $c_p\rightarrow c'_p$ is a cGLP Reduce transition (Definition~\ref{def:cglp-ts}) whose GLP renaming maps the variables of the clause, and of the unit clauses of its defined guards, to fresh variables of $p$, or differs from such a transition only in this: for some writers $X$ of the reduced goal, $X?$ keeps its place in the new goals and in the terms of the new assignments, and the assignment to $X?$ is pending.
++    \item \textbf{Reduce $p$:} A unary transaction with participant $p$ where $c_p \ne s_0$ and $c_p\rightarrow c'_p$ is a cGLP Reduce transition (Definition~\ref{def:cglp-ts}) whose GLP renaming maps the variables of the clause, and of the unit clauses of its defined guards, to fresh variables of $p$.
  
      \item \textbf{Communicate $p$ to $q$:} A transaction with participants $p,q\in P$ where $\{X? := T\} \in \sigma_p$, $X?$ occurs in $G_q$, and $c'_p = (G_p, \sigma_p \setminus \{X? := T\})$ and $c'_q = (G_q\{X? := T\}, \sigma_q)$ if $p \ne q$, and $c'_p = (G_p\{X? := T\}, \sigma_p \setminus \{X? := T\})$ if $p = q$.
  
@@ -359,7 +359,7 @@ index 0696450..f863ba6 100644
  \fi
  
 -Note that Communicate may be unary or binary, depending on whether $p=q$.  Communicate transfers assignments from writers to readers within an agent or between agents sharing a paired reader and writer.  Cold-call transfers a term with its variables to $q$ through the network streams established in each agent's initial configuration, enabling the creation of paired variables among previously-disconnected agents.
-+Note that Communicate and Cold-call may be unary or binary, depending on whether $p=q$. The goals \verb|person| and \verb|network| hold the runtime's ends of the two channels: the first argument of each is the stream that the program writes, which Communicate extends, and the second the tail of the stream that the program reads. A Cold-call takes any message of its list, since a network may deliver messages in any order, and a message to a term that is no agent of $P$ stays in the list.  Communicate transfers assignments from writers to readers within an agent or between agents sharing a paired reader and writer.  The two ends of a pair may come to $p$ from other agents, over two links.  Then $p$ gets the value of the reader by a Communicate, also when $p$ assigned the writer.  Cold-call transfers a term with its variables to $q$ through the network streams established in each agent's initial configuration, enabling the creation of paired variables among previously-disconnected agents.
++Note that Communicate and Cold-call may be unary or binary, depending on whether $p=q$. The goals \verb|person| and \verb|network| hold the runtime's ends of the two channels: the first argument of each is the stream that the program writes, which Communicate extends, and the second the tail of the stream that the program reads. A Cold-call takes any message of its list, since a network may deliver messages in any order, and a message to a term that is no agent of $P$ stays in the list.  Communicate transfers assignments from writers to readers within an agent or between agents sharing a paired reader and writer.  Cold-call transfers a term with its variables to $q$ through the network streams established in each agent's initial configuration, enabling the creation of paired variables among previously-disconnected agents.
  
  The worked examples below start from application-level goals such as \texttt{client1(Xs)@p} and \texttt{monitor(Xs?)@q}, reachable from the universal initial state \texttt{agent(ch(\_?,\_),\allowbreak ch(\_?,\_))} by a boot phase.
  
@@ -388,7 +388,7 @@ index 0696450..f863ba6 100644
 +Throughout a maGLP run, every variable occurs at most once in the goals of all agents and the terms of their pending assignments, taken together, where an assignment is pending until a Communicate, or the Reduce that adds it, puts its term in the place of its reader. In particular, every goal in every agent's resolvent satisfies SO.
  \end{proposition}
 diff --git a/sections/related-work.tex b/sections/related-work.tex
-index e6a5c6b..b96ac1d 100644
+index e6a5c6b..30d7b05 100644
 --- a/sections/related-work.tex
 +++ b/sections/related-work.tex
 @@ -16,10 +16,10 @@ GLP's writer/reader pairs connect to session types via the Curry-Howard correspo
@@ -396,7 +396,7 @@ index e6a5c6b..b96ac1d 100644
  
  \mypara{Transition Systems and Refinement}
 -Our correctness framework uses simulation relations between transition systems, following the I/O automata tradition~\cite{lynch1987hierarchical,lynch1988introduction,lynch1995forward,lynch1996forward} and Abadi and Lamport's refinement-mapping theory~\cite{abadi1991existence}. We use forward simulation directly (without history or prophecy variables), an implementation transition being matched by a computation of the specification: the SO invariant provides sufficient structure. We use simulation rather than bisimulation~\cite{sangiorgi1998bisimulation} because of committed-choice clause selection: dGLP settles by its schedule the order cGLP leaves open, and so realises one of the outcomes cGLP admits and not each of them.
-+Our correctness framework uses simulation relations between transition systems, following the I/O automata tradition~\cite{lynch1987hierarchical,lynch1988introduction,lynch1995forward,lynch1996forward} and Abadi and Lamport's refinement-mapping theory~\cite{abadi1991existence}. We use forward simulation, in which the implementation mapping is a function of the finite run of the implementation, so the run is the history variable, and an implementation transition is matched by a computation of the specification. We use simulation rather than bisimulation~\cite{sangiorgi1998bisimulation} because of committed-choice clause selection: dGLP settles by its schedule the order cGLP leaves open, and so realises one of the outcomes cGLP admits and not each of them.
++Our correctness framework uses simulation relations between transition systems, following the I/O automata tradition~\cite{lynch1987hierarchical,lynch1988introduction,lynch1995forward,lynch1996forward} and Abadi and Lamport's refinement-mapping theory~\cite{abadi1991existence}. We use forward simulation, in which the implementation mapping is a function of a run of the implementation and a prefix of it. So the prefix is the history variable, and the rest of the run is the prophecy variable, which madGLP needs and dGLP does not. An implementation transition is matched by a computation of the specification. We use simulation rather than bisimulation~\cite{sangiorgi1998bisimulation} because of committed-choice clause selection: dGLP settles by its schedule the order cGLP leaves open, and so realises one of the outcomes cGLP admits and not each of them.
  
  \mypara{Atomic Transactions}
 -Our showing that shared variables spanning agents can be implemented by local variables and message passing builds on the theory of atomic transactions~\cite{lynch1988atomic,lynch1994atomic,bernstein1987concurrency} and on linearizability~\cite{herlihy1990linearizability}, which defines concurrent correctness via linearization points. Our decomposition follows a different route: disjoint substitution commutativity (a consequence of SO) makes the order of the implementation's transactions irrelevant to outcomes.
@@ -405,7 +405,7 @@ index e6a5c6b..b96ac1d 100644
  \mypara{Grassroots and Monotonic Distributed Systems}
  The grassroots property---that any agent subset forms a functioning subsystem---was introduced for distributed platforms~\cite{shapiro2023grassrootsBA} via multiagent transition systems with monotonicity. The definition we use follows~\cite{lewis2026volitional}. Applications include grassroots social networks~\cite{shapiro2023gsn}, cryptocurrencies~\cite{shapiro2024gc,lewis2023grassroots}, and federated governance~\cite{halpern2024federated,shapiro2025GF}. CRDTs~\cite{shapiro2011conflict,kleppmann2022making} achieve eventual consistency via commuting updates; the Blocklace~\cite{almeida2024blocklace} demonstrates the compositionality grassroots systems require.
 diff --git a/sections/ts-implementations.tex b/sections/ts-implementations.tex
-index 41f3bf6..77a09b5 100644
+index 41f3bf6..2921a85 100644
 --- a/sections/ts-implementations.tex
 +++ b/sections/ts-implementations.tex
 @@ -18,7 +18,7 @@ A \temph{computation} is a (nonempty, finite or infinite) sequence of configurat
@@ -422,14 +422,14 @@ index 41f3bf6..77a09b5 100644
  \begin{definition}[Implementation]
  \label{def:implementation}
 -Given two transition systems $TS = (C, c_0, T, {\sim})$ (the \temph{specification}) and $TS' = (C', c'_0, T', {\sim'})$, an \temph{implementation of $TS$ by $TS'$} is a function $\tau : C' \rightarrow C$ where $\tau(c'_0) = c_0$, in which case the pair $(TS', \tau)$ is referred to as \temph{an implementation of $TS$}.
-+Given two transition systems $TS = (C, c_0, T, {\sim})$ (the \temph{specification}) and $TS' = (C', c'_0, T', {\sim'})$, an \temph{implementation of $TS$ by $TS'$} is a function $\tau$ from the finite runs of $TS'$ to $C$, where $\tau$ maps the run $c'_0$ with no transition to $c_0$, in which case the pair $(TS', \tau)$ is referred to as \temph{an implementation of $TS$}.
++Given two transition systems $TS = (C, c_0, T, {\sim})$ (the \temph{specification}) and $TS' = (C', c'_0, T', {\sim'})$, an \temph{implementation of $TS$ by $TS'$} is a function $\tau$ from the pairs of a run of $TS'$ and a finite prefix of it to $C$, where $\tau$ maps the prefix $c'_0$ with no transition to $c_0$, in which case the pair $(TS', \tau)$ is referred to as \temph{an implementation of $TS$}.
  
 -Given a computation $r' = c'_1 \rightarrow c'_2 \rightarrow \ldots$ of $TS'$, an \temph{image} of $r'$ under $\tau$ is a computation of $TS$ that is the concatenation, for $i = 1, 2, \ldots$, of a safe computation of $TS$ from $\tau(c'_i)$ to $\tau(c'_{i+1})$, empty if the two are equal, in which case the transition $c'_i \rightarrow c'_{i+1}$ is a \temph{stutter}.
-+Given a run $r' = c'_0 \rightarrow c'_1 \rightarrow \ldots$ of $TS'$, let $r'_i$ be its prefix that ends at $c'_i$. An \temph{image} of $r'$ under $\tau$ is a run of $TS$ that is the concatenation, for $i = 0, 1, \ldots$, of a safe computation of $TS$ from $\tau(r'_i)$ to $\tau(r'_{i+1})$, empty if the two are equal, in which case the transition $c'_i \rightarrow c'_{i+1}$ is a \temph{stutter}.
++Given a run $r' = c'_0 \rightarrow c'_1 \rightarrow \ldots$ of $TS'$, let $r'_i$ be its prefix that ends at $c'_i$, and let $\tau(r'_i)$ be the value of $\tau$ for $r'$ and $r'_i$. An \temph{image} of $r'$ under $\tau$ is a run of $TS$ that is the concatenation, for $i = 0, 1, \ldots$, of a safe computation of $TS$ from $\tau(r'_i)$ to $\tau(r'_{i+1})$, empty if the two are equal, in which case the transition $c'_i \rightarrow c'_{i+1}$ is a \temph{stutter}.
  \end{definition}
  
 -The implementation mapping $\tau$ (written $\sigma$ in~\cite{shapiro2021multiagent,lewis2026volitional}; we keep $\sigma$ for substitutions) need not preserve transitions: an implementation transition $c' \rightarrow d'$ may be a stutter ($\tau(c') = \tau(d')$), or several consecutive specification transitions may correspond to it. Correctness of the implementation is captured by the conditions of Definition~\ref{def:implementation-properties}, which depend in turn on the outcome function defined above.
-+The implementation mapping $\tau$ (written $\sigma$ in~\cite{shapiro2021multiagent,lewis2026volitional}, where it is a function of the last configuration of the run; we keep $\sigma$ for substitutions) need not preserve transitions: an implementation transition may be a stutter, or several consecutive specification transitions may correspond to it. Correctness of the implementation is captured by the conditions of Definition~\ref{def:implementation-properties}.
++The implementation mapping $\tau$ (written $\sigma$ in~\cite{shapiro2021multiagent,lewis2026volitional}, where it is a function of the last configuration of the prefix; we keep $\sigma$ for substitutions) need not preserve transitions: an implementation transition may be a stutter, or several consecutive specification transitions may correspond to it. Correctness of the implementation is captured by the conditions of Definition~\ref{def:implementation-properties}.
  
  \begin{definition}[Correct Implementation]
  \label{def:implementation-properties}

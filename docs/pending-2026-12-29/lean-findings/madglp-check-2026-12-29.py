@@ -1,10 +1,10 @@
 """madGLP by the definitions of File 2, with the mapping pi, checked after each transition.  By GLP T24, 2026-12-29.
 
-python3 -I madglp-check-2026-12-29.py 0 1000
-Random programs for three agents, in random schedules.  Each transition must map to transactions of maGLP that are enabled,
-the goals of maGLP must be the images of the goals of madGLP, SO must hold, and at the end no class of maGLP may be enabled.
-A value for a reader that the reduced goal has over a link waits in maGLP: B2 = [s.img(mu(t)) for t in B].
-With the original Reduce, B2 = [close(s.img(t),sg2) for t in B], 28 of 1000 runs fail, each at such a reader."""
+python3 -I madglp-check-2026-12-29.py 0 1000 ["dict(P='pq',n=50,sends=10)"]
+Random programs for agents P, in random schedules.  Each transition must map to transactions of maGLP that are enabled,
+the goals of maGLP must be the images of the goals of madGLP, SO must hold, the two ends of a pair at one agent must be
+one local pair, and at the end, after step 4 of pi for the readers that stay, no class of maGLP may be enabled.
+The Reduce of maGLP is the original one.  The join is of Lean T3 (both-ends-2026-12-29 of Lean-Grassroots)."""
 import random,sys,itertools
 sys.setrecursionlimit(20000)
 W=lambda v:('W',v); R=lambda v:('R',v); S=lambda f,*a:('S',f)+tuple(a)
@@ -122,11 +122,11 @@ def reduce_goal(g,new):
     return('susp',ws) if ws else('fail',)
 class Ag:
     def __init__(s):
-        s.A=[(0,S('agent0'))];s.S=[];s.F=[];s.W={};s.U={};s.M=[];s.H={'hold':{},'heldreq':{},'heldasg':{},'gone':set()};s.D=set();s.started=False;s.ng=1;s.ni=1;s.cc=0
+        s.A=[(0,S('agent0'))];s.S=[];s.F=[];s.W={};s.U={};s.M=[];s.H={'hold':{},'heldreq':{},'heldasg':{},'gone':set(),'endheld':set(),'kept':{}};s.D=set();s.started=False;s.ng=1;s.ni=1;s.cc=0
 class Mad:
     def __init__(s,P,rng):
         s.P=P;s.a={p:Ag() for p in P};s.rng=rng;s.nv=0;s.nu={};s.owner={}
-        s.alpha={};s.asg={}      # assignments of r' : reader -> term
+        s.asg={}      # assignments of r' : reader -> term
         s.namev={}               # name -> variable it was allocated for (polarity, pair)
         s.log=[]; s.isgoalwriter=None
         # maGLP
@@ -139,14 +139,11 @@ class Mad:
         def f(x):
             if x[0]=='N': x=s.namev[x]
             if x[0]=='W': return W(s.nu[x[1]])
-            v=s.nu[x[1]]
-            while v in s.alpha: v=s.alpha[v]
-            return R(v)
+            return R(s.nu[x[1]])
         return mp(t,f)
     def record(s,v,t):
         X=s.nu[v];T=s.img(t);assert X not in s.asg,('twice',X)
         s.asg[X]=T
-        if T[0]=='R': s.alpha[X]=T[1]
         s.acyc()
         return X,T
     def acyc(s):
@@ -181,19 +178,26 @@ class Mad:
             if x[0]=='W':
                 if x[1] in a.U:
                     o,k,_=a.U.pop(x[1]);s.dropgs(p,x[1]);n=('N','w',o,k)
-                    if o==p: a.W[k]=(a.W[k][0],q)
+                    assert o!=p
                     s.stat('fwdW')
                     return n
-                i=a.ni;a.ni+=1;a.W[i]=(x[1],q);n=('N','w',p,i);s.namev[n]=x;return n
+                i=next((un(g[3])[3] for _,g in a.A+[y for y,_ in a.S] if g[1]=='global_send' and s.namev[un(g[3])]==R(x[1])),None)
+                if i is None: i=a.ni;a.ni+=1
+                else: s.stat('sameIndex')
+                assert i not in a.W;a.W[i]=(x[1],q);n=('N','w',p,i);s.namev[n]=x;return n
             for k0,e in a.W.items():
                 if e[0]==x[1] and len(e)==3:
                     del a.W[k0];n=('N','r',e[1],e[2]);a.H['gone'].add(n);s.stat('fwdR')
+                    a.H['endheld'].discard(n);a.H['kept'].pop(n,None)
                     if e[1]==p:
                         a.H['hold'].setdefault(n,[])
                         if q not in a.H['hold'][n]: a.H['hold'][n].append(q)
                         s.resend(p,n,q);s.stat('fwdOwn')
                     return n
-            i=a.ni;a.ni+=1;n=('N','r',p,i);s.namev[n]=x
+            i=next((k for k,e in a.W.items() if k and len(e)==2 and e[0]==x[1]),None)
+            if i is None: i=a.ni;a.ni+=1
+            else: s.stat('sameIndex')
+            n=('N','r',p,i);s.namev[n]=x
             s.spawn(p,S('global_send',x,n2(n),S(q)));return n
         return mp(T,f)
     def resend(s,p,n,q):
@@ -219,14 +223,34 @@ class Mad:
         a=s.a[q];rep=[]
         def f(x):
             if x[0]!='N': return x
-            _,k,o,i=x;v=s.new(q);s.nu[v]=s.nu[s.namev[x][1]]
+            _,k,o,i=x
+            if k=='w':
+                if o==q: s.stat('joinHomeW');return W(a.W.pop(i)[0])
+                j=s.entry(a,x)
+                if j is not None:
+                    v=a.W.pop(j)[0];n=('N','r',o,i);s.unhold(a,n);a.H['gone'].add(n);s.gones(q,o,i);s.stat('joinW');return W(v)
+            else:
+                g=next((g for _,g in a.A+[y for y,_ in a.S] if g[1]=='global_send' and un(g[3])==(x if o==q else ('N','w',o,i)) and g[2][0]=='R'),None)
+                if g:
+                    s.dropgs(q,g[2][1])
+                    if o==q: s.stat('joinHomeR');return g[2]
+                    y=next(v for v,e in a.U.items() if (e[0],e[1])==(o,i));del a.U[y]
+                    a.H['gone'].add(x);s.gones(q,o,i);s.stat('joinR' if g[2][1]==y else 'joinRval');return g[2]
+            v=s.new(q);s.nu[v]=s.nu[s.namev[x][1]]
             if k=='w':
                 a.U[v]=(o,i,snd);s.spawn(q,S('global_send',R(v),n2(x),S(o)));return W(v)
-            j=a.ni;a.ni+=1;a.W[j]=(v,o,i);a.H['gone'].discard(x)
+            j=a.ni;a.ni+=1;a.W[j]=(v,o,i)
+            if snd==o and x in a.H['gone']: a.M.append(dict(k='req',n=x,to=o,und=True,held=False,pend=False));s.stat('reqAgain')
+            a.H['gone'].discard(x)
             if snd!=o:
-                a.M.append(dict(k='req',n=x,to=o,und=True,held=True,pend=False));rep.append((q,x,snd));a.H.setdefault('endheld',set()).add(x)
+                a.M.append(dict(k='req',n=x,to=o,und=True,held=True,pend=False));rep.append((q,x,snd));a.H['endheld'].add(x)
             return R(v)
         r=mp(t,f);return r,rep
+    def unhold(s,a,n):
+        """the end n is joined or forwarded: its request, if it is not sent, and an assignment kept for it go"""
+        a.M=[m for m in a.M if not(m['k']=='req' and m['n']==n)];a.H['endheld'].discard(n);a.H['kept'].pop(n,None)
+    def gones(s,q,o,i):
+        for c in 'wr': s.a[q].M.append(dict(k='gone',n=('N',c,o,i),t=None,to=o,und=True,held=False,pend=False))
     def stat(s,k): s.stats[k]=s.stats.get(k,0)+1
     # ---- transitions
     def enabled(s):
@@ -307,7 +331,7 @@ class Mad:
         for v in sg2:
             close(sg2[v],sg2,(v,))
         tau={v:close(sg2[s.nu[v]],sg2) for v in gw if v in sg}
-        B2=[s.img(mu(t)) for t in B]
+        B2=[close(s.img(t),sg2) for t in B]
         del s.G[p][i];nb=[];auth=[]
         for t,t2 in zip(B,B2):
             if t[1]=='auth': auth.append(mu(t)[2]);continue
@@ -316,7 +340,7 @@ class Mad:
         s.apply(p,sg,nb)
         for v,t in vals.items():
             x,T=s.record(v,t);s.sig[p][x]=T
-            assert T==s.img(t)
+            assert T==tau[v],('assignment',T,tau[v])
         reps=[]
         for L in auth: reps+=s.authorise(p,un(L))
         return reps
@@ -333,8 +357,12 @@ class Mad:
             return s.applyval(p,n,snd,t)
         for m in a.M:
             if m['k'] in('req','val') and m['held'] and m['n']==n:
-                m['held']=False;a.H.get('endheld',set()).discard(n);return []
-        assert 0,('nothing held',p,n)
+                m['held']=False
+                if m['k']=='req' and n in a.H['endheld']:
+                    a.H['endheld'].discard(n)
+                    if n in a.H['kept']: s.stat('keptapplied');return s.applyval(p,n,*a.H['kept'].pop(n))
+                return []
+        s.stat('nothingHeld');return []
     def applyval(s,q,n,snd,t):
         b=s.a[q]
         if n[1]=='w': j=n[3]
@@ -355,15 +383,22 @@ class Mad:
                 if t[2]==im: s.G[p][i]=g[:2]+(lst(pre,t[3]),)+g[3:];break
                 pre.append(t[2]);t=t[3]
             N=b.W[0][0];u,rep=s.localize(q,p,m['t']);N1=s.new(q);b.W[0]=(N1,)
-            c=cons(u,R(N1));x,T=s.record(N,c);assert T==cons(im,R(N1));s.sig[q][x]=T;s.apply(q,{N:c});s.netw(q,s.nu[N],N1);return rep
+            c=cons(u,R(N1));x,T=s.record(N,cons(m['t'],R(N1)));assert T==cons(im,R(N1));s.sig[q][x]=T;s.apply(q,{N:c});s.netw(q,s.nu[N],N1);return rep
         n=m['n']
+        if k=='gone':
+            if n[1]=='w':
+                if len(b.W.get(n[3],()))==2: del b.W[n[3]];s.stat('goneW')
+            else:
+                g=next((g for _,g in b.A+[y for y,_ in b.S] if g[1]=='global_send' and un(g[3])==n),None)
+                if g: assert g[2][0]=='R';s.dropgs(q,g[2][1]);s.stat('goneR')
+            return []
         if k=='val':
             if n[1]=='w':
                 if b.W[n[3]][1]!=p: b.H['heldasg'][n]=(p,m['t']);s.stat('heldW');return [(q,n,p)]
                 return s.applyval(q,n,p,m['t'])
             if s.entry(b,n) is None: s.stat('stale');return []
-            if n in b.H.get('endheld',()):
-                s.stat('endheld');b.H['early']=b.H.get('early',{});m['und']=True;return []   # waits
+            if n in b.H['endheld']:
+                s.stat('kept');b.H['kept'].setdefault(n,(p,m['t']));return []
             return s.applyval(q,n,p,m['t'])
         if k=='req':
             s.stat('req')
@@ -403,7 +438,7 @@ class Mad:
                 for i in gs:
                     def rec(c,t):
                         nonlocal n
-                        if t[0]=='R' and (t[1] in s.alpha or c[0]=='S'):
+                        if t[0]=='R' and t!=s.img(c):
                             own=[r for r in s.P if t[1] in s.sig[r]];assert len(own)==1,('not pending',t,c)
                             T=s.sig[own[0]].pop(t[1]);n+=1;s.stat('comm' if own[0]==q else 'commpq');return T
                         if t[0]=='S' and c[0]=='S':
@@ -413,6 +448,12 @@ class Mad:
             if not n: break
         for q in s.P:
             for i,g in s.goals(q).items(): assert s.img(g)==s.G[q][i],(q,i,s.img(g),s.G[q][i])
+        # the two ends of a pair at one agent are one local pair
+        for q in s.P:
+            H={}
+            for i,g in s.goals(q).items():
+                for x in walk(g):
+                    if x[0]!='N': assert H.setdefault(s.nu[x[1]],x[1])==x[1],('two pairs',q,x)
         # SO of maGLP
         seen=set()
         for q in s.P:
@@ -425,7 +466,15 @@ class Mad:
                 for y in walk(sg.pop(x[1])):
                     assert y not in seen,('SO',y);seen.add(y);todo+=[y] if y[0]=='R' else []
     def live_end(s):
-        """no class of maGLP is enabled in the image of a run that has ended"""
+        """step 4 for a run that has ended, and then no class of maGLP is enabled in its image"""
+        def f(x):
+            while x[0]=='R':
+                own=[r for r in s.P if x[1] in s.sig[r]]
+                if not own or s.sig[own[0]][x[1]][0]!='R': break
+                x=s.sig[own[0]].pop(x[1]);s.stat('step4')
+            return x
+        for q in s.P:
+            for i in s.G[q]: s.G[q][i]=mp(s.G[q][i],f)
         for q in s.P:
             for i,g in s.G[q].items():
                 if g[1] not in('person','network'):

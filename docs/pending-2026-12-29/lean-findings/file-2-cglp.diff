@@ -1,5 +1,25 @@
+diff --git a/sections/appendix-implementation-notes.tex b/sections/appendix-implementation-notes.tex
+index e56721a..8f4194b 100644
+--- a/sections/appendix-implementation-notes.tex
++++ b/sections/appendix-implementation-notes.tex
+@@ -73,13 +73,13 @@ The runtime relies on this contract: an agent's identity is its public key, and
+ A payload is one assignment message in the canonical encoding (\S\ref{app:cf-terms}); a cold-call is an assignment to the index-0 serializer, distinguished by its global name, not by a message kind. The runtime signs with the agent's key pair, which it holds, for the signature kernels; the signed content is \S\ref{app:cf-handshake}.
+ 
+ \mypara{Global-name indices}
+-Each agent allocates global-name indices from one counter shared by Globalize and Localize, starting at 1 --- index~0 is the serializer (Definition~\ref{def:index-0-serializer}). A removed entry's index is never reused, and a name carries the incarnation it was allocated in (Definition~\ref{def:incarnation}), so a global name denotes one link for the whole run, across every crash.
++Each agent allocates global-name indices from one counter shared by Globalize and Localize, starting at 1 --- index~0 is the serializer (Definition~\ref{def:index-0-serializer}). The names of the two ends of a pair have one index (Definition~\ref{def:globalize}), and no other pair has it. A name carries the incarnation it was allocated in (Definition~\ref{def:incarnation}), so a global name denotes one end of one pair for the whole run, across every crash.
+ 
+ \mypara{Early messages}
+ Delivery is unordered, so an assignment to $\_r(p,i)$ may arrive before the message whose localization creates its global writers table entry. The Send transaction applies an assignment only where the entry exists (Definition~\ref{def:madglp-send}); the runtime holds such an early assignment, keyed by its global name, and applies it when localization creates the entry. A value for a reader name whose value the agent has applied already is a repeat, not an early assignment, and is dropped; to tell the two apart the agent keeps the set of reader names it has applied. The record lives for the agent's life: the sender's one counter numbers every name it allocates, and the receiver applies only some of them, so no prefix of the indices need fill and no representation of the set is bounded; bounding the record needs the sender's or the layer's help, and is left open. The agent replies $\texttt{gone}$ to a value for an end it lost or retired (\S\ref{app:requests-acks}). It keeps the set of names of the link ends it retired, so that it can distinguish such a value from an early assignment. It recognises a value for an end lost in a crash by the incarnation the value is addressed to. A value addressed to no incarnation, its sender having known none of its receiver, is held as early also at an end lost in a crash.
+ 
+ \mypara{Link release}
+-A reader-name value is retained by its sender, pending, until its acknowledgement arrives (\S\ref{app:requests-acks}); a request re-addresses the pending value to the reader's current holder. Traffic for a closed link --- a late value, request, or acknowledgement --- is dropped; indices are never reused, so the drop is failsafe. Traffic for a lost or retired end is answered $\texttt{gone}$ (\S\ref{app:requests-acks}), and a link end whose other end is known to be in a retired incarnation is retired (Definition~\ref{def:retire}): its entry or its record and goal are released as a refused link's are (\S\ref{app:held-links}), and its messages are dropped.
++A reader-name value is retained by its sender, pending, until its acknowledgement arrives (\S\ref{app:requests-acks}); a request re-addresses the pending value to the reader's current holder. Traffic for a closed link --- a late value, request, or acknowledgement --- is dropped; an index is of one pair, so the drop is failsafe. Traffic for a lost or retired end is answered $\texttt{gone}$ (\S\ref{app:requests-acks}), and a link end whose other end is known to be in a retired incarnation is retired (Definition~\ref{def:retire}): its entry or its record and goal are released as a refused link's are (\S\ref{app:held-links}), and its messages are dropped.
+ 
+ \mypara{Held links}
+ A link end whose other end is at an agent the runtime did not exchange the name with is held and reported (\S\ref{app:held-links}). The test is structural --- the anchor named in the global name, or the agent an entry was exported to, against the agent that sent the traffic --- and the runtime does not consult the layer's reachability or trust state for it. A held outgoing message stays in $M_p$ marked held; a held incoming assignment is retained keyed by its global name, as an early assignment is. \texttt{authorise\_link/2} releases it, or drops the link.
 diff --git a/sections/appendix-madglp-trace.tex b/sections/appendix-madglp-trace.tex
-index 1de65fe..0fccbd0 100644
+index 1de65fe..9184758 100644
 --- a/sections/appendix-madglp-trace.tex
 +++ b/sections/appendix-madglp-trace.tex
 @@ -2,7 +2,7 @@
@@ -31,8 +51,325 @@ index 1de65fe..0fccbd0 100644
  \hline
  \multicolumn{2}{|c|}{\textbf{Shared Pairs}: $(\mathsf{V}@q, \mathsf{V?}@p)$, $(\mathsf{Xs2}@p, \mathsf{Xs2?}@q)$} \\
  \hline
+@@ -463,9 +463,9 @@ Bob globalizes $X_b$ (a writer) for Charlie.
+ \hline
+ Variable & $X_b$ (writer) \\
+ \hline
+-Global name & $\_w(b, 2)$ \\
++Global name & $\_w(b, 1)$ \\
+ \hline
+-Entry at Bob & $(X_b, c)$ at index 2 \\
++Entry at Bob & $(X_b, c)$ at index 1 \\
+ \hline
+ Spawned goal & (none---incoming link) \\
+ \hline
+@@ -476,7 +476,7 @@ Spawned goal & (none---incoming link) \\
+ \begin{center}
+ \begin{tabular}{|l|l|}
+ \hline
+-Global name & $\_w(b, 2)$ \\
++Global name & $\_w(b, 1)$ \\
+ \hline
+ New pair & $(X_c, X_c?)$ \\
+ \hline
+@@ -484,9 +484,9 @@ In term & $X_c$ (writer) \\
+ \hline
+ Entry at Charlie & (none---outgoing link) \\
+ \hline
+-Record at Charlie & $(X_c, b, 2, b)$ \\
++Record at Charlie & $(X_c, b, 1, b)$ \\
+ \hline
+-Spawned goal & \texttt{global\_send}$(X_c?, \_w(b,2), b)$ \\
++Spawned goal & \texttt{global\_send}$(X_c?, \_w(b,1), b)$ \\
+ \hline
+ \end{tabular}
+ \end{center}
+@@ -501,7 +501,7 @@ Spawned goal & \texttt{global\_send}$(X_c?, \_w(b,2), b)$ \\
+ \multicolumn{3}{|c|}{\textbf{Resolvents (including global\_send goals)}} \\
+ \hline
+ $X_a, X_a?$ & $X_b, X_b?$, & $X_c, X_c?$, \\
+-& \texttt{global\_send}$(X_b?, \_r(b,1), a)$ & \texttt{global\_send}$(X_c?, \_w(b,2), b)$ \\
++& \texttt{global\_send}$(X_b?, \_r(b,1), a)$ & \texttt{global\_send}$(X_c?, \_w(b,1), b)$ \\
+ \hline
+ \multicolumn{3}{|c|}{\textbf{Global Writers Tables}} \\
+ \hline
+@@ -514,7 +514,7 @@ $k$ & entry \\
+ \begin{tabular}{cc}
+ $i$ & entry \\
+ \hline
+-2 & $(X_b, c)$
++1 & $(X_b, c)$
+ \end{tabular}
+ &
+ (empty)
+@@ -523,7 +523,7 @@ $i$ & entry \\
+ \end{tabular}
+ \end{center}
+ 
+-Bob globalized writer $X_b$ as $\_w(b,2)$, creating entry $(X_b, c)$ at index~2 (Definition~\ref{def:globalize}, case~1). Bob will receive the assignment on this link. Charlie localized $\_w(b,2)$, placing writer $X_c$ in his term, recording $(X_c, b, 2, b)$, and spawning \texttt{global\_send}$(X_c?, \_w(b,2), b)$ (Definition~\ref{def:localize}, case~1). Charlie can assign $X_c$.
++Bob globalized writer $X_b$ as $\_w(b,1)$, creating entry $(X_b, c)$ at index~1, the index of $\_r(b,1)$, since $X_b?$ has it (Definition~\ref{def:globalize}, case~1). Bob will receive the assignment on this link. Charlie localized $\_w(b,1)$, placing writer $X_c$ in his term, recording $(X_c, b, 1, b)$, and spawning \texttt{global\_send}$(X_c?, \_w(b,1), b)$ (Definition~\ref{def:localize}, case~1). Charlie can assign $X_c$.
+ 
+ \paragraph{Global Link Summary after Stage 2:}
+ \begin{center}
+@@ -533,7 +533,7 @@ Bob globalized writer $X_b$ as $\_w(b,2)$, creating entry $(X_b, c)$ at index~2
+ \hline
+ $\_r(b,1)$ & Alice & $(X_a, b, 1)$ & Bob \\
+ \hline
+-$\_w(b,2)$ & Bob (index 2) & $(X_b, c)$ & Charlie \\
++$\_w(b,1)$ & Bob (index 1) & $(X_b, c)$ & Charlie \\
+ \hline
+ \end{tabular}
+ \end{center}
+@@ -562,18 +562,18 @@ $X_a, X_a?$ & $X_b, X_b?$, & (goal completed) \\
+ \hline
+ \multicolumn{3}{|c|}{\textbf{Pending Messages}} \\
+ \hline
+-\multicolumn{3}{|c|}{$(\_w(b,2) := T^\uparrow,\ b)$ from Charlie} \\
++\multicolumn{3}{|c|}{$(\_w(b,1) := T^\uparrow,\ b)$ from Charlie} \\
+ \hline
+ \end{tabular}
+ \end{center}
+ 
+-The \texttt{global\_send}$(X_c?, \_w(b,2), b)$ goal fired because $X_c?$ became known. It sent message $(\_w(b,2) := T^\uparrow, b)$.
++The \texttt{global\_send}$(X_c?, \_w(b,1), b)$ goal fired because $X_c?$ became known. It sent message $(\_w(b,1) := T^\uparrow, b)$.
+ 
+ %------------------------------------------------------------------------------
+ \mypara{Stage 4: Send Charlie to Bob}
+ %------------------------------------------------------------------------------
+ 
+-Bob receives message $(\_w(b,2) := T^\uparrow)$. He finds entry $(X_b, c)$ at index 2 and assigns $X_b := T^\downarrow$.
++Bob receives message $(\_w(b,1) := T^\uparrow)$. He finds entry $(X_b, c)$ at index 1 and assigns $X_b := T^\downarrow$.
+ 
+ This makes $X_b?$ known, which triggers the \texttt{global\_send}$(X_b?, \_r(b,1), a)$ goal.
+ 
+@@ -610,7 +610,7 @@ $k$ & entry \\
+ \end{tabular}
+ \end{center}
+ 
+-Entry at index 2 at Bob was removed after the assignment; a writer-name value is not acknowledged---its anchor entry is fixed. The \texttt{global\_send} goal fired and sent message $(\_r(b,1) := T^\uparrow, a)$.
++Entry at index 1 at Bob was removed after the assignment; a writer-name value is not acknowledged---its anchor entry is fixed. The \texttt{global\_send} goal fired and sent message $(\_r(b,1) := T^\uparrow, a)$.
+ 
+ %------------------------------------------------------------------------------
+ \mypara{Stage 5: Send Bob to Alice}
+@@ -638,7 +638,7 @@ $X_a := T$, $X_a? := T$ & $X_b := T$, $X_b? := T$ & $X_c := T$, $X_c? := T$ \\
+ 
+ All entries have been removed. The value $T$ has flowed from Charlie through Bob to Alice; Alice acknowledges $\_r(b,1)$, releasing Bob's pending value and closing the link.
+ 
+-\paragraph{Summary:} Bob acted as a relay. Charlie assigned his writer $X_c$, the value flowed to Bob via the $\_w(b,2)$ link, Bob's local pair $(X_b, X_b?)$ received it, and the \texttt{global\_send} goal watching $X_b?$ forwarded it to Alice via the $\_r(b,1)$ link. Alice's reader $X_a?$ now has the value $T$.
++\paragraph{Summary:} Bob acted as a relay. Charlie assigned his writer $X_c$, the value flowed to Bob via the $\_w(b,1)$ link, Bob's local pair $(X_b, X_b?)$ received it, and the \texttt{global\_send} goal watching $X_b?$ forwarded it to Alice via the $\_r(b,1)$ link. Alice's reader $X_a?$ now has the value $T$.
+ 
+ \paragraph{The stream continues directly:} Suppose $T = [\mathtt{hello}|\mathsf{Rest?}]$ with $\mathsf{Rest}$ a fresh pair at Charlie. Charlie's value to Bob carries $\_r(c,1)$; Bob localizes it with entry $(\mathsf{Rest_b}, c, 1)$ and no request---the sender is the anchor. Forwarding the value to Alice, Bob globalizes the imported reader $\mathsf{Rest_b?}$: the original name $\_r(c,1)$ is emitted and Bob's entry removed (Definition~\ref{def:globalize}). Alice localizes $\_r(c,1)$ from sender Bob $\ne c$, so she sends $\texttt{req}(\_r(c,1))$ to Charlie, who records her as the holder. The next element flows Charlie$\to$Alice directly: the introducer relays one value and drops out.
+ 
+@@ -648,7 +648,7 @@ All entries have been removed. The value $T$ has flowed from Charlie through Bob
+ \label{app:both-ends-same}
+ %==============================================================================
+ 
+-This example demonstrates the edge case where Bob sends both writer $X$ and reader $X?$ to Alice in the same term $[X, X?]$. Bob's local pair acts as a relay: when Alice assigns her writer $Y_a$ (from the writer global name $\_w(b,1)$), the value flows through Bob back to Alice's reader $Z_a?$ (from the reader global name $\_r(b,2)$).
++This example shows the join. Bob sends Alice the writer $X$ and the reader $X?$ in one term $[X, X?]$. The two have names of one index, so Alice's runtime makes one pair for them, as in maGLP.
+ 
+ %------------------------------------------------------------------------------
+ \mypara{Stage 0: Initial State}
+@@ -686,37 +686,20 @@ Bob globalizes term $[X_b, X_b?]$ for Alice. Both the writer and reader are proc
+ \hline
+ \textbf{Variable} & \textbf{$X_b$ (writer)} & \textbf{$X_b?$ (reader)} \\
+ \hline
+-Global name & $\_w(b, 1)$ & $\_r(b, 2)$ \\
++Global name & $\_w(b, 1)$ & $\_r(b, 1)$ \\
+ \hline
+ Entry at Bob & $(X_b, a)$ at index 1 & (none---outgoing) \\
+ \hline
+-Spawned goal & (none---incoming) & \texttt{global\_send}$(X_b?, \_r(b,2), a)$ \\
++Spawned goal & (none---incoming) & \texttt{global\_send}$(X_b?, \_r(b,1), a)$ \\
+ \hline
+ \end{tabular}
+ \end{center}
+ 
+-\paragraph{Globalized term:} $[\_w(b,1), \_r(b,2)]$
++\paragraph{Globalized term:} $[\_w(b,1), \_r(b,1)]$
+ 
+-\paragraph{Localization at Alice:}
+-\begin{center}
+-\begin{tabular}{|l|l|l|}
+-\hline
+-\textbf{Global name} & \textbf{$\_w(b, 1)$} & \textbf{$\_r(b, 2)$} \\
+-\hline
+-New pair & $(Y_a, Y_a?)$ & $(Z_a, Z_a?)$ \\
+-\hline
+-In term & $Y_a$ (writer) & $Z_a?$ (reader) \\
+-\hline
+-Entry at Alice & (none---outgoing) & $(Z_a, b, 2)$ \\
+-\hline
+-Record at Alice & $(Y_a, b, 1, b)$ & (none) \\
+-\hline
+-Spawned goal & \texttt{global\_send}$(Y_a?, \_w(b,1), b)$ & (none---incoming) \\
+-\hline
+-\end{tabular}
+-\end{center}
++\paragraph{Localization at Alice:} Alice first localizes $\_w(b,1)$. She has no entry for $\_r(b,1)$, so she creates the pair $(Y_a, Y_a?)$, the record $(Y_a, b, 1, b)$ and the goal \texttt{global\_send}$(Y_a?, \_w(b,1), b)$, and puts $Y_a$ in the term (Definition~\ref{def:localize}, case~1). Then she localizes $\_r(b,1)$. She has the \texttt{global\_send} goal for $\_w(b,1)$, so she joins the two ends: she puts $Y_a?$ in the term, removes the goal and the record, and adds two messages to Bob.
+ 
+-\paragraph{Localized term:} $[Y_a, Z_a?]$
++\paragraph{Localized term:} $[Y_a, Y_a?]$
+ 
+ \begin{center}
+ \begin{tabular}{|c|c|}
+@@ -727,60 +710,11 @@ Spawned goal & \texttt{global\_send}$(Y_a?, \_w(b,1), b)$ & (none---incoming) \\
+ \hline
+ \multicolumn{2}{|c|}{\textbf{Resolvents (including global\_send goals)}} \\
+ \hline
+-$Y_a, Y_a?, Z_a, Z_a?$, & $X_b, X_b?$, \\
+-\texttt{global\_send}$(Y_a?, \_w(b,1), b)$ & \texttt{global\_send}$(X_b?, \_r(b,2), a)$ \\
++$Y_a, Y_a?$ & \texttt{global\_send}$(X_b?, \_r(b,1), a)$ \\
+ \hline
+ \multicolumn{2}{|c|}{\textbf{Global Writers Tables}} \\
+ \hline
+-\begin{tabular}{cc}
+-$k$ & entry \\
+-\hline
+-1 & $(Z_a, b, 2)$
+-\end{tabular}
+-&
+-\begin{tabular}{cc}
+-$i$ & entry \\
+-\hline
+-1 & $(X_b, a)$
+-\end{tabular}
+-\\
+-\hline
+-\end{tabular}
+-\end{center}
+-
+-Alice's term is $[Y_a, Z_a?]$: she has writer $Y_a$ (can assign values) and reader $Z_a?$ (will receive values). These are two \emph{independent} pairs at Alice---she doesn't know they're connected through Bob.
+-
+-Writer $X_b$ was globalized as $\_w(b,1)$ with entry $(X_b, a)$ at Bob (Definition~\ref{def:globalize}, case~1); Alice localized it as writer $Y_a$ with the record $(Y_a, b, 1, b)$ and a \texttt{global\_send} goal (Definition~\ref{def:localize}, case~1). Reader $X_b?$ was globalized as $\_r(b,2)$ with \texttt{global\_send} at Bob (Definition~\ref{def:globalize}, case~2); Alice localized it as reader $Z_a?$ with entry $(Z_a, b, 2)$ (Definition~\ref{def:localize}, case~2).
+-
+-%------------------------------------------------------------------------------
+-\mypara{Stage 2: Alice Assigns $Y_a := T$}
+-%------------------------------------------------------------------------------
+-
+-Alice assigns $Y_a := T$. This makes $Y_a?$ known, triggering her \texttt{global\_send} goal.
+-
+-\begin{center}
+-\begin{tabular}{|c|c|}
+-\hline
+-\multicolumn{2}{|c|}{\textbf{madGLP State after Alice's assignment}} \\
+-\hline
+-\textbf{Agent $a$ (Alice)} & \textbf{Agent $b$ (Bob)} \\
+-\hline
+-\multicolumn{2}{|c|}{\textbf{Resolvents}} \\
+-\hline
+-$Z_a, Z_a?$ & $X_b, X_b?$, \\
+-(goal completed) & \texttt{global\_send}$(X_b?, \_r(b,2), a)$ \\
+-\hline
+-\multicolumn{2}{|c|}{\textbf{Assignments}} \\
+-\hline
+-$Y_a := T$, $Y_a? := T$ & (none) \\
+-\hline
+-\multicolumn{2}{|c|}{\textbf{Global Writers Tables}} \\
+-\hline
+-\begin{tabular}{cc}
+-$k$ & entry \\
+-\hline
+-1 & $(Z_a, b, 2)$
+-\end{tabular}
++(empty)
+ &
+ \begin{tabular}{cc}
+ $i$ & entry \\
+@@ -789,85 +723,23 @@ $i$ & entry \\
+ \end{tabular}
+ \\
+ \hline
+-\multicolumn{2}{|c|}{\textbf{Pending Messages}} \\
++\multicolumn{2}{|c|}{\textbf{Outgoing Messages}} \\
+ \hline
+-\multicolumn{2}{|c|}{$(\_w(b,1) := T^\uparrow,\ b)$ from Alice} \\
++\multicolumn{2}{|c|}{$(\texttt{gone}(\_w(b,1)),\ b)$ and $(\texttt{gone}(\_r(b,1)),\ b)$ from Alice} \\
+ \hline
+ \end{tabular}
+ \end{center}
+ 
+-The \texttt{global\_send} goal sent message $(\_w(b,1) := T^\uparrow, b)$.
+-
+ %------------------------------------------------------------------------------
+-\mypara{Stage 3: Send Alice to Bob}
++\mypara{Stage 2: Send Alice to Bob, Twice}
+ %------------------------------------------------------------------------------
+ 
+-Bob receives message $(\_w(b,1) := T^\uparrow)$. He finds entry $(X_b, a)$ at index 1 and assigns $X_b := T^\downarrow$.
+-
+-This makes $X_b?$ known, triggering his \texttt{global\_send}$(X_b?, \_r(b,2), a)$ goal.
+-
+-\begin{center}
+-\begin{tabular}{|c|c|}
+-\hline
+-\multicolumn{2}{|c|}{\textbf{madGLP State after Bob receives}} \\
+-\hline
+-\textbf{Agent $a$ (Alice)} & \textbf{Agent $b$ (Bob)} \\
+-\hline
+-\multicolumn{2}{|c|}{\textbf{Resolvents}} \\
+-\hline
+-$Z_a, Z_a?$ & (goal completed) \\
+-\hline
+-\multicolumn{2}{|c|}{\textbf{Assignments}} \\
+-\hline
+-$Y_a := T$, $Y_a? := T$ & $X_b := T$, $X_b? := T$ \\
+-\hline
+-\multicolumn{2}{|c|}{\textbf{Global Writers Tables}} \\
+-\hline
+-\begin{tabular}{cc}
+-$k$ & entry \\
+-\hline
+-1 & $(Z_a, b, 2)$
+-\end{tabular}
+-&
+-(empty)
+-\\
+-\hline
+-\multicolumn{2}{|c|}{\textbf{Pending Messages}} \\
+-\hline
+-\multicolumn{2}{|c|}{$(\_r(b,2) := T^\uparrow,\ a)$ from Bob} \\
+-\hline
+-\end{tabular}
+-\end{center}
+-
+-Entry at index 1 at Bob was removed after the assignment. The \texttt{global\_send} goal fired and sent message $(\_r(b,2) := T^\uparrow, a)$.
++Bob receives $\texttt{gone}(\_w(b,1))$ and removes his entry at index~1. He receives $\texttt{gone}(\_r(b,1))$ and removes his \texttt{global\_send} goal. The link is closed at both agents.
+ 
+ %------------------------------------------------------------------------------
+-\mypara{Stage 4: Send Bob to Alice}
++\mypara{Stage 3: Alice Assigns $Y_a := T$}
+ %------------------------------------------------------------------------------
+ 
+-Alice receives message $(\_r(b,2) := T^\uparrow)$. She searches for entry with remote agent $b$ and remote index $2$, finds $(Z_a, b, 2)$, and assigns $Z_a := T^\downarrow$.
+-
+-\begin{center}
+-\begin{tabular}{|c|c|}
+-\hline
+-\multicolumn{2}{|c|}{\textbf{Final madGLP State}} \\
+-\hline
+-\textbf{Agent $a$ (Alice)} & \textbf{Agent $b$ (Bob)} \\
+-\hline
+-\multicolumn{2}{|c|}{\textbf{Assignments}} \\
+-\hline
+-$Y_a := T$, $Y_a? := T$ & $X_b := T$, $X_b? := T$ \\
+-$Z_a := T$, $Z_a? := T$ & \\
+-\hline
+-\multicolumn{2}{|c|}{\textbf{Global Writers Tables}} \\
+-\hline
+-(empty) & (empty) \\
+-\hline
+-\end{tabular}
+-\end{center}
+-
+-All entries have been removed. Bob's value to Alice, carried by the reader name $\_r(b,2)$, is acknowledged by Alice; Alice's value to Bob, carried by the writer name $\_w(b,1)$, needs no acknowledgement.
+-
+-\paragraph{Summary:} Alice received term $[Y_a, Z_a?]$ with two independent pairs. When she assigned $Y_a := T$, the value flowed to Bob via the $\_w(b,1)$ link. Bob's local pair received it, and his \texttt{global\_send} goal forwarded it back to Alice via the $\_r(b,2)$ link. Now both $Y_a?$ and $Z_a?$ equal $T$---the two pairs at Alice are semantically linked through Bob's relay, even though Alice sees them as independent.
++The Reduce that assigns $Y_a := T$ replaces $Y_a?$ by $T$ in the goals of Alice, as in dGLP. No message is sent.
+ 
+-This correctly implements the maGLP semantics: in maGLP, Alice would have received $[X, X?]$ where both variables refer to the same shared pair. Assigning the writer makes the value available to the reader. In madGLP, this is achieved through Bob's relay.
++\paragraph{Summary:} In maGLP Alice receives $[X, X?]$, and a goal of hers that has both uses the value of $X$ at once (Definition~\ref{def:cglp-ts}). In madGLP Alice has the pair $(Y_a, Y_a?)$, and so does the same. If Bob sends $X$ and $X?$ in two messages, or other agents forward them to Alice, she joins them when the second comes.
 diff --git a/sections/grassroots.tex b/sections/grassroots.tex
-index bb7c856..5024774 100644
+index bb7c856..8a7be93 100644
 --- a/sections/grassroots.tex
 +++ b/sections/grassroots.tex
 @@ -3,10 +3,10 @@
@@ -59,7 +396,7 @@ index bb7c856..5024774 100644
 +\emph{Transactions-based with input}: Let $R$ be the Start, Reduce and Send transactions of Definition~\ref{def:madglp-ts} over every finite set of agents, $I$ its Input transactions, and $\sim$ its equivalence. Distinct transactions have disjoint closures (Section~\ref{sec:multiagent-ts}): two over the same participants differ on them. For two over different participants, consider the agents that each changes. A Start, a Reduce and an Input change one agent $p$. A Send from $p$ to $q$ changes $p$, and it changes no agent but $p$ and $q$. So the closures of two transactions can have a transition in common only if both change $p$ and nobody else, one is a Send from $p$ to some $q \ne p$ that changes nothing at $q$, and the other is a transaction of $p$ alone or a Send from $p$ to a third agent. The Send to $q$ changes nothing of $p$ but a message in $M_p$ addressed to $q$, which it removes or marks pending. A Start, a Reduce or an Input of $p$ changes the resolvent of $p$. A Send from $p$ to a third agent, or to $p$, removes or marks a message addressed to that agent. A transaction among agents of $P$ between configurations of $S(P)^P$ is over $S(P)$, so $\calF(P)$ is $(S(P)^P, \{s_0\}^P, R(P){\uparrow}P \cup I(P){\uparrow}P, {\sim}{\uparrow}P)$, and $\calF$ is the protocol over $R$, $S$, $\sim$ and input $I$.
  
 -\emph{Contained}: Let $t \in R$ have participants $Q \subseteq P$ and source in $S(P)^Q$. Every agent occurring in the target of $t$ occurs in its source or in $M$. Reduce $p$ replaces a goal by the body of a clause of $M$ renamed apart, instantiated by a writer mgu whose terms are subterms of the goal and the clause; a \texttt{'\_send'} it reduces globalizes a term of the goal, allocating names anchored at $p$ and entries recording the agent the goal addresses, and adds to $M_p$ a message addressed to that agent. Send $p$ to $q$ removes a message from $M_p$ and applies it at $q$: localization creates entries and records naming the anchors the message carries and $p$, and adds requests addressed to those anchors and an acknowledgement addressed to $p$; a request records $p$ and re-addresses a pending value to $p$; an acknowledgement records $p$. As $M$ names no agent, the target is in $S(P)^Q$, and $t \in R(P)$.
-+\emph{Contained}: Let $t \in R$ have participants $Q \subseteq P$ and source in $S(P)^Q$. Every agent occurring in the target of $t$ occurs in its source or in $M$, or is a participant. Start $p$ puts goals in which no agent occurs. Reduce $p$ replaces a goal by the body of a clause of $M$ renamed apart, instantiated by a writer mgu whose terms are subterms of the goal and the clause. A \texttt{'\_send'} that it executes globalizes a term of the goal, and allocates names anchored at $p$ and entries that record the agent the goal addresses. It adds to $M_p$ a message addressed to that agent and to each recorded holder. The other body kernels take the agents that they record from the goal, from $H_p$ or from a held message. Send $p$ to $q$ removes a message from $M_p$ and applies it at $q$. Localization creates entries and records that name $p$ and the anchors in the message, and adds requests addressed to those anchors and an acknowledgement addressed to $p$. A request records $p$ and re-addresses a pending value to $p$, and an acknowledgement records $p$. A message that $q$ holds is put in $H_q$ with its sender $p$. A report names the anchor of the link and $p$. $E_q$ gets the incarnation of $p$. As $M$ names no agent, the target is in $S(P)^Q$, and $t \in R(P)$.
++\emph{Contained}: Let $t \in R$ have participants $Q \subseteq P$ and source in $S(P)^Q$. Every agent occurring in the target of $t$ occurs in its source or in $M$, or is a participant. Start $p$ puts goals in which no agent occurs. Reduce $p$ replaces a goal by the body of a clause of $M$ renamed apart, instantiated by a writer mgu whose terms are subterms of the goal and the clause. A \texttt{'\_send'} that it executes globalizes a term of the goal, and allocates names anchored at $p$ and entries that record the agent the goal addresses. It adds to $M_p$ a message addressed to that agent and to each recorded holder. The other body kernels take the agents that they record from the goal, from $H_p$ or from a held message. Send $p$ to $q$ removes a message from $M_p$ and applies it at $q$. Localization creates entries and records that name $p$ and the anchors in the message, and adds requests and messages $\texttt{gone}$ addressed to those anchors, and an acknowledgement addressed to $p$. A request records $p$ and re-addresses a pending value to $p$, and an acknowledgement records $p$. A message that $q$ holds is put in $H_q$ with its sender $p$. A report names the anchor of the link and $p$. $E_q$ gets the incarnation of $p$. As $M$ names no agent, the target is in $S(P)^Q$, and $t \in R(P)$.
  
  \emph{Obliviousness condition}: A class whose transactions have participants spanning both $P$ and $P'$ is one of Send transactions from some $p \in P$ to some $q \in P'$, or the reverse. In an interleaving of correct runs of $\calF(P)$ and $\calF(P')$, the state of $p$ is a state of the run of $\calF(P)$, in $S(P)$, so no message in $M_p$ is addressed to $q$, and Send $p$ to $q$ is not enabled; likewise the reverse. The condition of Proposition~\ref{prop:tb-oblivious} is satisfied.
  
@@ -69,13 +406,13 @@ index bb7c856..5024774 100644
  
  \else
 diff --git a/sections/madglp-correctness.tex b/sections/madglp-correctness.tex
-index d11f979..0a09574 100644
+index d11f979..6d1bd46 100644
 --- a/sections/madglp-correctness.tex
 +++ b/sections/madglp-correctness.tex
 @@ -1,19 +1,19 @@
  \mypara{Correctness}
 -Global links implement maGLP shared variable pairs via message passing; Definition~\ref{def:global-link-detail} treats the case of a writer at $p$ and reader at $q$ (Section~\ref{subsec:madglp}), with the mirror case alongside. The implementation mapping $\pi$ from madGLP configurations to maGLP configurations reconstructs the resolvent and readers substitution while forgetting implementation details (goal classification, global writers tables, message queues, \texttt{global\_send} goals).
-+Global links implement maGLP shared variable pairs via message passing; Definition~\ref{def:global-link-detail} treats the case of a writer at $p$ and reader at $q$ (Section~\ref{subsec:madglp}), with the mirror case alongside. The implementation mapping $\pi$ from the finite runs of madGLP to maGLP configurations reconstructs the resolvent and readers substitution while forgetting implementation details (goal classification, global writers tables, message queues, \texttt{global\_send} goals).
++Global links implement maGLP shared variable pairs via message passing; Definition~\ref{def:global-link-detail} treats the case of a writer at $p$ and reader at $q$ (Section~\ref{subsec:madglp}), with the mirror case alongside. The implementation mapping $\pi$ from the runs of madGLP and their finite prefixes to maGLP configurations reconstructs the resolvent and readers substitution while forgetting implementation details (goal classification, global writers tables, message queues, \texttt{global\_send} goals).
  
 -The agent-deterministic, message-passing execution takes only steps that maGLP's nondeterministic shared-variable semantics admits, and every step it requires: each of its runs has an image that is a correct maGLP run, and so gives one of the outcomes maGLP admits.\ifappendix\else{} The full proof appears in \arxivref.\fi
 +The agent-deterministic, message-passing execution takes only steps that maGLP's nondeterministic shared-variable semantics admits, and every step it requires: a correct run of it, authorised and acyclic, of a program without waiting guards (\appref{rem:authorised-runs}{\arxivref}), has an image that is a correct maGLP run, and so, if it is finite, has one of the outcomes maGLP admits. When the runtime holds a forwarded link it reports it to the program in the network input stream, and the maGLP that madGLP implements has these reports (\appref{def:maglp-reports}{\arxivref}).\ifappendix\else{} The full proof appears in \arxivref.\fi
@@ -98,10 +435,10 @@ index d11f979..0a09574 100644
  \begin{proof}
  Follows from Theorem~\ref{thm:madglp-implements-maglp} together with Lemma~\ref{lem:globalize-localize}\ifappendix\ and Lemma~\ref{lem:both-ends}\fi.
 diff --git a/sections/madglp-spec.tex b/sections/madglp-spec.tex
-index eaa19b3..5545bb8 100644
+index eaa19b3..03f374b 100644
 --- a/sections/madglp-spec.tex
 +++ b/sections/madglp-spec.tex
-@@ -68,7 +68,7 @@ global_send(T, G, Q) :- known(T?) | '_send'(T?, G?, Q?).
+@@ -68,12 +68,12 @@ global_send(T, G, Q) :- known(T?) | '_send'(T?, G?, Q?).
  \end{verbatim}
  \end{definition}
  
@@ -110,11 +447,22 @@ index eaa19b3..5545bb8 100644
  
  \ifappendix
  \begin{remark}[Forwarding via global\_send]
-@@ -118,9 +118,9 @@ The layer functions behind these predicates are the networking layer's, specifie
- Four message kinds cross agent boundaries: a \emph{value} $G := T^\uparrow$, a \emph{request} $\texttt{req}(G)$ and an \emph{acknowledgement} $\texttt{ack}(G)$, these two carrying reader names only, and $\texttt{gone}(G)$, which answers traffic for an end its receiver lost or retired (below).
+ \label{rem:forwarding-global-send}
+-When an agent exports both ends of a variable pair (e.g., sending $[X, X?]$ to another agent, or $X$ to one agent and $X?$ to another), the Globalize operation spawns a \texttt{global\_send} goal for the exported reader. If a value arrives on one global link and is assigned to a local writer $X$, then $X?$ becomes known, triggering any \texttt{global\_send} goal watching $X?$. This automatically forwards the value without requiring special forwarding logic in the Send transaction.
++When an agent exports both ends of a variable pair to two agents, $X$ to one and $X?$ to another, the Globalize operation spawns a \texttt{global\_send} goal for the exported reader. If a value arrives on one global link and is assigned to a local writer $X$, then $X?$ becomes known, triggering any \texttt{global\_send} goal watching $X?$. This automatically forwards the value without requiring special forwarding logic in the Send transaction.
+ \end{remark}
+ \fi
+ 
+@@ -115,12 +115,12 @@ The layer functions behind these predicates are the networking layer's, specifie
+ \label{app:requests-acks}
+ %------------------------------------------------------------------------------
+ 
+-Four message kinds cross agent boundaries: a \emph{value} $G := T^\uparrow$, a \emph{request} $\texttt{req}(G)$ and an \emph{acknowledgement} $\texttt{ack}(G)$, these two carrying reader names only, and $\texttt{gone}(G)$, which answers traffic for an end its receiver lost or retired (below).
++Four message kinds cross agent boundaries: a \emph{value} $G := T^\uparrow$, a \emph{request} $\texttt{req}(G)$ and an \emph{acknowledgement} $\texttt{ack}(G)$, these two carrying reader names only, and $\texttt{gone}(G)$, which answers traffic for an end its receiver lost or retired (below), and tells the anchor of a join (Definition~\ref{def:localize}).
  \begin{itemize}
- \item A request is sent by an agent that localizes a forwarded reader name (Definition~\ref{def:localize}): the anchor did not itself export the name to that agent, and the request is how the anchor learns the reader's current holder.
+-\item A request is sent by an agent that localizes a forwarded reader name (Definition~\ref{def:localize}): the anchor did not itself export the name to that agent, and the request is how the anchor learns the reader's current holder.
 -\item On receiving $\texttt{req}(\_r(p, i))$ from requester $s$, the anchor $p$ records $s$ among the link's holders; if the value is pending, $p$ addresses it to $s$ as well. Delivery is unordered, so when a reader is forwarded twice the two holders' requests reach $p$ in either order and $p$ cannot tell the current holder from the past one: it sends the value to each, a past holder discards it (below), and the current holder acknowledges. A request repeating a (link, requester) pair already recorded --- the link held, authorised or closed --- is dropped.
++\item A request is sent by an agent that localizes a forwarded reader name (Definition~\ref{def:localize}): the anchor did not itself export the name to that agent, and the request is how the anchor learns the reader's current holder. An agent that has the name from its anchor, and has forwarded it before, sends a request too: the value may have come to it before the name, and it has dropped the value then.
 +\item On receiving $\texttt{req}(\_r(p, i))$ from requester $s$, the anchor $p$ records $s$ among the link's holders; if the value is pending, $p$ addresses it to $s$ as well, and if it is not yet produced, $p$ sends it to each recorded holder once it is. Delivery is unordered, so when a reader is forwarded twice the two holders' requests reach $p$ in either order and $p$ cannot tell the current holder from the past one: it sends the value to each, a past holder discards it (below), and the current holder acknowledges. A request of a requester already recorded for the link is not reported again. If the requester is a recorded holder and the value is pending, $p$ sends it the value again: the requester may have forwarded the reader, dropped the value, and then received the reader back. A request for a closed link is dropped.
  \item On receiving a value $\_r(p, i) := T^\uparrow$, the holder assigns the entry's writer, removes the entry, and acknowledges to the sender. Writer-name values are not acknowledged---a writer-name value always finds its fixed anchor entry---and neither are serializer values, the index-0 entry being permanent. A forwarded writer needs no request either: $\_w(o,k)$ names its destination, so the value reaches the anchor's entry from whichever agent holds the name.
 -\item On receiving $\texttt{ack}(\_r(p, i))$ from $s$, the anchor records $s$ as the holder of every link whose own reader name occurs in the acknowledged value---$s$ localized them---and re-addresses their pending values to $s$; it then removes the acknowledged value: the link is closed.
@@ -153,24 +501,32 @@ index eaa19b3..5545bb8 100644
  \begin{verbatim}
  send_to_net([msg(Q, T) | In]) :- ground(Q?) |
      '_send'(msg(Q?, T?), '_w'(Q?, 0, 0), Q?), send_to_net(In?).
-@@ -180,9 +180,9 @@ The many-to-one serializer mechanism at index 0 implements an efficient multiway
+@@ -180,15 +180,15 @@ The many-to-one serializer mechanism at index 0 implements an efficient multiway
  \label{app:held-links}
  %------------------------------------------------------------------------------
  
 -An agent \emph{exchanges} a global name with the agent it sends that name to, or receives it from. A link end at agent $p$ is \emph{held} when the agent at its other end is not the one $p$ exchanged the name with. While a link is held, $p$ delivers nothing on it and applies no assignment delivered on it. A held outgoing message remains in $M_p$, marked \emph{held}, and a held incoming assignment is retained keyed by its global name. A request from a requester already recorded for the link, and an assignment for a link already holding one, are dropped, so each party is reported once; a request from a further requester --- the reader forwarded again --- is held and reported once the program has answered the report before it, so that \texttt{authorise\_link} answers one report at a time, the anchor's program asked once for each party that comes to hold the end; a request whose link closes before its turn is dropped unreported.
-+An agent \emph{exchanges} a global name with the agent it sends that name to, or receives it from. A link end at agent $p$ is \emph{held} when the agent at its other end is not the one $p$ exchanged the name with. While a link is held, $p$ delivers nothing on it and applies no assignment delivered on it. A held outgoing message remains in $M_p$, marked \emph{held}, and a held incoming assignment is retained keyed by its global name. A request from a requester already recorded for the link is not reported again (\S\ref{app:requests-acks}), and an assignment for a link already holding one is dropped, so each party is reported once; a request from a further requester --- the reader forwarded again --- is held and reported once the program has answered the report before it, so that \texttt{authorise\_link} answers one report at a time, the anchor's program asked once for each party that comes to hold the end; a request whose link closes before its turn is dropped unreported.
++An agent \emph{exchanges} a global name with the agent it sends that name to, or receives it from. A link end at agent $p$ is \emph{held} when the agent at its other end is not the one $p$ exchanged the name with. While a link is held, $p$ delivers nothing on it and applies no assignment delivered on it. A held outgoing message remains in $M_p$, marked \emph{held}, and a held incoming assignment is retained keyed by its global name. If $p$ forwards a reader while it retains an assignment for it, $p$ discards the assignment, since the anchor sends the value to the new holder. A request from a requester already recorded for the link is not reported again (\S\ref{app:requests-acks}), and an assignment for a link already holding one is dropped, so each party is reported once; a request from a further requester --- the reader forwarded again --- is held and reported once the program has answered the report before it, so that \texttt{authorise\_link} answers one report at a time, the anchor's program asked once for each party that comes to hold the end; a request whose link closes before its turn is dropped unreported.
  
 -A held link is \emph{reported} to the program, and the runtime acts on it only once the program answers. The report is $\texttt{pending\_link}(G, S)$, with $G$ the link's global name in its ground presentation (\S\ref{app:global-variable-names}) and $S$ the agent the name or the traffic came from; it is appended to $p$'s network input stream through the index-0 serializer entry (Definition~\ref{def:index-0-serializer}), within the transaction that would otherwise have acted. $G$ names the anchor and $S$ the agent $p$ exchanged the end with, so the program has both and the runtime retains nothing further. The report is appended last in that transaction, after anything the transaction itself appends, so a link is reported only once the term carrying it can be read. The report records the module of the goal it reaches, and the record is released with the held link.
 +A held link is \emph{reported} to the program, and the runtime acts on it only once the program answers. The report is $\texttt{pending\_link}(G, S)$, with $G$ the link's global name in its ground presentation (\S\ref{app:global-variable-names}) and $S$ the agent the name or the traffic came from; it is appended to $p$'s network input stream through the index-0 serializer entry (Definition~\ref{def:index-0-serializer}), within the transaction that would otherwise have acted. That transaction assigns $N_p := [\texttt{pending\_link}(G, S) \mid N'_p?]$, with $N'_p$ a new writer of $p$ that takes the place of $N_p$ in the entry, and applies the assignment to the goals of $p$ as a Send does (Definition~\ref{def:madglp-send}). $G$ names the anchor and $S$ the agent $p$ exchanged the end with, so the program has both and the runtime retains nothing further. The report is appended last in that transaction, after anything the transaction itself appends, so a link is reported only once the term carrying it can be read. The report records the module of the goal it reaches, and the record is released with the held link.
  
  Four cases arise:
  \begin{enumerate}
+-\item At the holder of a forwarded reader, the request of Definition~\ref{def:localize} is held. A request is created exactly when the name was forwarded, so every request a holder creates is held.
++\item At the holder of a forwarded reader, the request of Definition~\ref{def:localize} is held. The request of a holder that has the name from its anchor is not held.
+ \item At the holder of a forwarded writer, the value its \texttt{global\_send} goal produces is held.
+-\item At the anchor, an arriving request is held. The agent the anchor exported the name to sends no request, so every request the anchor receives is held.
++\item At the anchor, an arriving request is held, unless its requester is a recorded holder of the link (\S\ref{app:requests-acks}).
+ \item At the anchor, an assignment arriving from an agent it did not export the name to is held.
+ \end{enumerate}
+ 
 @@ -201,14 +201,14 @@ authorise_link(L, A) :- known(A?) | '_authorise_link'(L?, A?).
  \end{verbatim}
  \end{definition}
  
 -On \texttt{authorise}, the builtin \texttt{'\_authorise\_link'} releases what was held: an outgoing message becomes undelivered, and a retained assignment is applied. On \texttt{refuse} it drops the link: the held message is removed from $M_p$, a retained assignment is discarded, and the link's entry, record, and \texttt{global\_send} goal at $p$ are released. A refusal is accepted in every case, the program refusing for reasons the runtime does not see.
-+On \texttt{authorise}, the builtin \texttt{'\_authorise\_link'} releases what was held: an outgoing message becomes undelivered, and a retained assignment is applied, and acknowledged, as in its Send (Definition~\ref{def:madglp-send}). On \texttt{refuse} it drops the link: the held message is removed from $M_p$, a retained assignment is discarded, and the link's entry, record, and \texttt{global\_send} goal at $p$ are released. A refusal is accepted in every case, the program refusing for reasons the runtime does not see.
++On \texttt{authorise}, the builtin \texttt{'\_authorise\_link'} releases what was held: an outgoing message becomes undelivered, and a retained assignment is applied, and acknowledged, as in its Send (Definition~\ref{def:madglp-send}). On \texttt{refuse} it drops the link: the held message is removed from $M_p$, a retained assignment is discarded, and the link's entry, record, and \texttt{global\_send} goal at $p$ are released. A refusal is accepted in every case, the program refusing for reasons the runtime does not see. If the end was joined after its report, there is nothing to release or drop, and the answer has no effect.
  
  A global name is a ground term (\S\ref{app:global-variable-names}), so a program can write one it was never given, and a term arriving from another agent can carry one: the name is not a secret and cannot be made one. A kernel taking a global name from the program therefore acts only on a name the runtime reported to that goal's module, and does nothing otherwise. \texttt{authorise\_link/2} is the only such kernel at present; any later one inherits the rule. The check matters once an agent runs a module it adopted from another (\S\ref{app:program-shipment}): adopted code shares the runtime, and without it could answer for links reported to its host.
  
@@ -182,7 +538,7 @@ index eaa19b3..5545bb8 100644
  \end{remark}
  
  %------------------------------------------------------------------------------
-@@ -219,13 +219,15 @@ A refusal drops a link, and the retirement of an agent (Definition~\ref{def:reti
+@@ -219,17 +219,19 @@ A refusal drops a link, and the retirement of an agent (Definition~\ref{def:reti
  Each madGLP agent executes its local resolvent with FIFO scheduling, tracking three kinds of goals: \emph{active} (ready to reduce), \emph{suspended} (waiting on readers), and \emph{failed}. A reduction succeeds, suspends on a set $W$ of readers, or fails (Definition~\ref{def:reduction-suspend-fail}); when a reader in $W$ is later instantiated, the suspended goal is reactivated (Definition~\ref{def:reactivation-set}).
  
  \begin{definition}[madGLP Local State]\label{def:madglp-local-state}
@@ -199,6 +555,11 @@ index eaa19b3..5545bb8 100644
  \end{enumerate}
  \end{definition}
  
+-An agent is in one incarnation at a time. A global name carries the incarnation its anchor was in when it allocated the name, so the name's incarnation is fixed. A message carries the incarnation its sender is in when it sends it, and is addressed to the incarnation of its receiver that its sender knows (below). Agent $q$ drops a message from $p$ that carries an incarnation below $E_q(p)$, a message of an earlier incarnation of $p$ (Definition~\ref{def:madglp-send}). When $q$ applies a message from $p$, $E_q(p)$ becomes the incarnation the message carries, which is thus never below the incarnation $E_q(p)$ held before. Each link end at $q$ records an incarnation of the agent at the other end of the link. An end whose other end is at the anchor records the incarnation in the name. An end at the anchor records the incarnation of the holder that the anchor's message exporting the name was addressed to, if it was addressed to one. Otherwise it records the incarnation carried by the first request, acknowledgement or value from the holder, and no incarnation until one arrives. A message on a link is addressed to the incarnation of its receiver that its sender's end of the link records. A $\texttt{gone}$ is addressed to the incarnation carried by the message it replies to, and a cold call from $p$ to $q$ is addressed to $E_p(q)$. A message whose sender knows no incarnation of its receiver is addressed to no incarnation.
++An agent is in one incarnation at a time. A global name carries the incarnation its anchor was in when it allocated the name, so the name's incarnation is fixed. A message carries the incarnation its sender is in when it sends it, and is addressed to the incarnation of its receiver that its sender knows (below). Agent $q$ drops a message from $p$ that carries an incarnation below $E_q(p)$, a message of an earlier incarnation of $p$ (Definition~\ref{def:madglp-send}). When $q$ applies a message from $p$, $E_q(p)$ becomes the incarnation the message carries, which is thus never below the incarnation $E_q(p)$ held before. Each link end at $q$ records an incarnation of the agent at the other end of the link. An end whose other end is at the anchor records the incarnation in the name. An end at the anchor records the incarnation of the holder that the anchor's message exporting the name was addressed to, if it was addressed to one. Otherwise it records the incarnation carried by the first request, acknowledgement or value from the holder, and no incarnation until one arrives. A message on a link is addressed to the incarnation of its receiver that its sender's end of the link records. A $\texttt{gone}$ is addressed to the incarnation carried by the message it replies to, or, after a join, to the one in the name, and a cold call from $p$ to $q$ is addressed to $E_p(q)$. A message whose sender knows no incarnation of its receiver is addressed to no incarnation.
+ 
+ \begin{definition}[Retire]\label{def:retire}
+ Agent $q$ \temph{retires} its end of a link by removing from $W_q$ the entry of the link, or from $U_q$ its record and from $R_q$ the \texttt{global\_send} goal of the link, and from $M_q$ every message of the link.
 @@ -244,18 +246,25 @@ Agent $q$ \temph{retires agent} $p$ by retiring every link end whose other end i
  A program of agent $q$ retires an agent with the system predicate \texttt{retire/1}: \texttt{retire(peer($P$))} retires $P$ at $q$, and takes $P$, and any address recorded for it, off the layer's known peers. Agent $q$ then drops every message from $P$ (Definition~\ref{def:madglp-send}), until its program calls \texttt{declare(peer($P$))}, which takes $P$ out of $B_q$; the link ends retired stay retired. A program retires an agent to which it no longer listens, as when the agent's person has replaced the agent's key.
  
@@ -247,7 +608,7 @@ index eaa19b3..5545bb8 100644
  
  \begin{definition}[madGLP Send Transaction]\label{def:madglp-send}
 -The binary Send transaction from agent $p$ to agent $q$ is enabled when $(m, q) \in M_p$ is undelivered and not held (\S\ref{app:held-links}). It removes $(m, q)$ from $M_p$---a reader-name value instead remains in $M_p$, marked \temph{pending}, until acknowledged (\S\ref{app:requests-acks})---and, unless $q$ drops $m$ (below), applies $m$ at $q$, with exactly one of the following holding:
-+The binary Send transaction from agent $p$ to agent $q$ is enabled when $(m, q) \in M_p$ is undelivered and not held (\S\ref{app:held-links}), $s_q \ne s_0$, and $m$ is not \temph{early}. A value for a reader name is early while $q$ has had no entry for the name. The network may bring it before, and the runtime of $q$ then holds it until the entry is created (Early messages, \S\ref{app:in-networking}). The transaction removes $(m, q)$ from $M_p$---a reader-name value instead remains in $M_p$, marked \temph{pending}, until acknowledged (\S\ref{app:requests-acks})---and, unless $q$ drops $m$ (below), applies $m$ at $q$. If $p = q$ the transaction is unary, and both changes are made to one state, that of the sender first. Localization puts the goals that it spawns at the back of $A'_q$, and adds its entries, records and requests to $W'_q$, $U'_q$ and $M'_q$ (Definition~\ref{def:localize}). Exactly one of the following holds:
++The binary Send transaction from agent $p$ to agent $q$ is enabled when $(m, q) \in M_p$ is undelivered and not held (\S\ref{app:held-links}), $s_q \ne s_0$, and $m$ is not \temph{early}. A value for a reader name is early while $q$ has had no entry for the name. The network may bring it before, and the runtime of $q$ then holds it until the entry is created (Early messages, \S\ref{app:in-networking}). The transaction removes $(m, q)$ from $M_p$---a reader-name value instead remains in $M_p$, marked \temph{pending}, until acknowledged (\S\ref{app:requests-acks})---and, unless $q$ drops $m$ (below), applies $m$ at $q$. If $p = q$ the transaction is unary, and both changes are made to one state, that of the sender first. Localization puts the goals that it spawns at the back of $A'_q$, and changes $W'_q$, $U'_q$ and $M'_q$ (Definition~\ref{def:localize}). A join also removes a \texttt{global\_send} goal from the goals of $q$. Exactly one of the following holds:
  \begin{enumerate}
 -\item \textbf{Serializer ($m = (\_w(q, 0) := [T^\uparrow \mid \_w(q,0)])$ under serial $i$ of $p$'s incarnation $e$):} $q$ holds the entry $(N_q, D_q)$ at index~0 in $W_q$.  If $(p, e, i) \in D_q$, $m$ is a repeat: nothing changes at $q$.  Otherwise let $N'_q$ be a fresh local writer, $\hat\sigma = \{N_q := [T_q^\downarrow \mid N'_q?]\}$, and $R = \mathrm{reactivate}(S_q, \hat\sigma?)$.  Then:
 +\item \textbf{Serializer ($m = (\_w(q, 0) := [T^\uparrow \mid \_w(q,0)])$ under serial $i$ of $p$'s incarnation $e$):} $q$ holds the entry $(N_q, D_q)$ at index~0 in $W_q$.  If $(p, e, i) \in D_q$, $m$ is a repeat: nothing changes at $q$.  Otherwise let $N'_q$ be a new writer of $q$, $\hat\sigma = \{N_q := [T_q^\downarrow \mid N'_q?]\}$, and $R$ the sequence of the goals of $\mathrm{reactivate}(S_q, \hat\sigma?)$.  Then:
@@ -277,7 +638,7 @@ index eaa19b3..5545bb8 100644
  \item \textbf{Gone ($m = \texttt{gone}(G)$):} $q$ retires its end of the link $G$, where it has one (Definition~\ref{def:retire}): the entry, or the record and the \texttt{global\_send} goal, and the messages of the link in $M_q$. Nothing else changes at $q$.
  \end{enumerate}
 -In every case $E'_q(p)$ is the incarnation $m$ carries, and $q$ retires (Definition~\ref{def:retire}) every link end whose other end is at $p$ and whose recorded incarnation of $p$ is below it. Agent $q$ drops $m$, and nothing changes at $q$, in two cases. One is $p \in B_q$, $q$ having retired $p$ (Definition~\ref{def:retire-agent}). The other is that $m$ carries an incarnation below $E_q(p)$, $m$ being a message of an earlier incarnation of $p$. Agent $q$ applies no value, request or acknowledgement addressed to an earlier incarnation of $q$: it adds $(\texttt{gone}(G), p)$ to $M'_q$ for the name $G$ of the message, and nothing else changes at $q$.
-+In every case $E'_q(p)$ is the incarnation $m$ carries, and $q$ retires (Definition~\ref{def:retire}) every link end whose other end is at $p$ and whose recorded incarnation of $p$ is below it. Agent $q$ drops $m$, and nothing changes at $q$, in three cases. One is $p \in B_q$, $q$ having retired $p$ (Definition~\ref{def:retire-agent}). One is that $m$ is a value for a reader name whose entry $q$ has removed, having applied the value or forwarded the reader (\S\ref{app:requests-acks}). The third is that $m$ carries an incarnation below $E_q(p)$, $m$ being a message of an earlier incarnation of $p$. Agent $q$ applies no value, request or acknowledgement addressed to an earlier incarnation of $q$: it adds $(\texttt{gone}(G), p)$ to $M'_q$ for the name $G$ of the message, and nothing else changes at $q$.
++In every case $E'_q(p)$ is the incarnation $m$ carries, and $q$ retires (Definition~\ref{def:retire}) every link end whose other end is at $p$ and whose recorded incarnation of $p$ is below it. Agent $q$ drops $m$, and nothing changes at $q$, in three cases. One is $p \in B_q$, $q$ having retired $p$ (Definition~\ref{def:retire-agent}). One is that $m$ is a value for a reader name for which $q$ had an entry before and has none now, having applied the value or forwarded the reader (\S\ref{app:requests-acks}). The third is that $m$ carries an incarnation below $E_q(p)$, $m$ being a message of an earlier incarnation of $p$. Agent $q$ applies no value, request or acknowledgement addressed to an earlier incarnation of $q$: it adds $(\texttt{gone}(G), p)$ to $M'_q$ for the name $G$ of the message, and nothing else changes at $q$.
  \end{definition}
  
  \begin{remark}[Message Delivery]
@@ -315,7 +676,7 @@ index eaa19b3..5545bb8 100644
  \end{remark}
  
  \begin{remark}[Correspondence to maGLP]
-@@ -379,8 +388,9 @@ madGLP is deterministic at the agent level: given a local state, exactly one Red
+@@ -379,15 +388,16 @@ madGLP is deterministic at the agent level: given a local state, exactly one Red
  The maGLP transactions are implemented in madGLP as follows:
  \begin{itemize}
  \item \textbf{Communicate:} The maGLP binary Communicate transaction, which atomically transfers an assignment from one agent's writer to another agent's reader, is implemented by the sequence: Reduce (assigns writer, triggering \texttt{global\_send}) $\rightarrow$ Send $p$ to $q$ (applies the assignment at $q$).
@@ -326,7 +687,66 @@ index eaa19b3..5545bb8 100644
  \end{itemize}
  The correctness of this implementation is proved below.
  \end{remark}
-@@ -501,72 +511,155 @@ The assignment to $Y_q$ flows through $p$'s local pair to $Z_q?$. The same analy
+ 
+ \begin{remark}[Global Writers Table Lifecycle]
+ \label{rem:global-writers-lifecycle}
+-An entry is added to the global writers table when a global link is established with the agent as the receiver: either when globalizing a writer (expecting an incoming assignment from the remote agent that received the writer) or when localizing a reader global name (expecting an incoming assignment from the globalizer). The entry is removed when the assignment arrives and the writer is assigned. The table tracks only those writers awaiting incoming assignments from remote agents. An imported-writer record has the mirror lifecycle: added when a writer global name is localized, removed when the value is sent, or when the writer is re-exported and its name forwarded.
++An entry is added to the global writers table when a global link is established with the agent as the receiver: either when globalizing a writer (expecting an incoming assignment from the remote agent that received the writer) or when localizing a reader global name (expecting an incoming assignment from the globalizer). The entry is removed when the assignment arrives and the writer is assigned. The table tracks only those writers awaiting incoming assignments from remote agents. An imported-writer record has the mirror lifecycle: added when a writer global name is localized, removed when the value is sent, or when the writer is re-exported and its name forwarded. A join (Definition~\ref{def:localize}) removes the entry or the record at the agent that joins the two ends, and then the entry at the anchor.
+ \end{remark}
+ 
+ \begin{remark}[Message Routing]
+@@ -435,7 +445,7 @@ The engine follows the sequential abstract machine of Flat Concurrent Prolog~\ci
+ %------------------------------------------------------------------------------
+ 
+ \begin{lemma}[Globalize-Localize Correspondence]\label{lem:globalize-localize}
+-Let $T$ be a term with variables at agent $p$, let $T_p^\uparrow$ be its globalization by $p$ for remote agent $q$, and let $T_q^\downarrow$ be the localization by $q$. Then:
++Let $T$ be a term with variables at agent $p$, let $T_p^\uparrow$ be its globalization by $p$ for remote agent $q$, and let $T_q^\downarrow$ be the localization by $q$. If $q$ has no end of the pairs of $T$ before, and $T$ has one end of each, then:
+ \begin{enumerate}
+ \item For each writer $Y$ in $T$: globalization creates entry $(Y, q)$ at index $i$ in $p$'s global writers table; localization creates fresh pair $(Y_q, Y_q?)$ at $q$ and spawns $\texttt{global\_send}(Y_q?, \_w(p,i), p)$. These form a global link implementing shared pair $(Y, Y?)$.
+ 
+@@ -465,108 +475,190 @@ For (5): By the writer-forwarding case of Definition~\ref{def:globalize} and cas
+ 
+ \ifappendix
+ \begin{lemma}[Both Ends Exported]\label{lem:both-ends}
+-When agent $p$ globalizes term $T$ containing both $X$ and $X?$ for agent $q$, the resulting madGLP configuration correctly implements the maGLP semantics where both ends of the pair are available to $q$.
++Let agent $p$ export both ends of a pair $(X, X?)$ of its own, and let both names come to one agent $q$ before $X$ is assigned. Then $q$ has one local pair in the places of the two names, and after the messages of $q$ neither $p$ nor $q$ has an entry, a record or a \texttt{global\_send} goal for them.
+ \end{lemma}
+ 
+ \begin{proof}
+-Globalization of $T = [\ldots, X, \ldots, X?, \ldots]$ at $p$ for $q$ proceeds as follows:
+-\begin{itemize}
+-\item For writer $X$: entry $(X, q)$ at index 1, no spawn, term gets $\_w(p,1)$
+-\item For reader $X?$: spawns $\texttt{global\_send}(X?, \_r(p,2), q)$, no entry, term gets $\_r(p,2)$
+-\end{itemize}
+-
+-Localization at $q$ creates:
++By Definition~\ref{def:globalize} the names are $\_w(p,i)$ and $\_r(p,i)$, with one index $i$, in whichever order $p$ exports the two ends. $p$ has an entry for $X$ at index $i$, and the goal \texttt{global\_send} of $X?$ for $\_r(p,i)$. A forwarded name stays as it is. Let $q \ne p$.
+ \begin{itemize}
+-\item For $\_w(p,1)$: pair $(Y_q, Y_q?)$, record $(Y_q, p, 1, p)$, spawns $\texttt{global\_send}(Y_q?, \_w(p,1), p)$, term gets $Y_q$ (writer)
+-\item For $\_r(p,2)$: pair $(Z_q, Z_q?)$, entry $(Z_q, p, 2)$, term gets $Z_q?$ (reader)
++\item \emph{$\_w(p,i)$ comes first.} $q$ creates the pair $(Y_q, Y_q?)$, a record, and the goal $\texttt{global\_send}(Y_q?, \_w(p,i), p)$. $X$ is not assigned, so neither is $Y_q$, and the goal has the reader $Y_q?$ when $\_r(p,i)$ comes. By case~(\ib) of Definition~\ref{def:localize}, $q$ puts $Y_q?$ in the place of $\_r(p,i)$, and removes the goal and the record.
++\item \emph{$\_r(p,i)$ comes first.} $q$ creates the pair $(Z_q, Z_q?)$ and the entry $(Z_q, p, i)$. No value comes to it, since $X$ is not assigned. By case~(\ia), $q$ puts $Z_q$ in the place of $\_w(p,i)$, and removes the entry.
+ \end{itemize}
++At the two messages $\texttt{gone}$ of $q$, $p$ removes its entry and its goal. If $q = p$, the first name to come to $p$ is replaced by $X$ or by $X?$, by its entry or its goal, and so is the second, and nothing is left.
+ 
+-The term at $q$ is $[\ldots, Y_q, \ldots, Z_q?, \ldots]$ with two independent pairs. Agent $q$ does not know they are connected---that connection exists only through $p$'s local pair $(X, X?)$.
+-
+-When $q$ assigns $Y_q := T$:
+-\begin{enumerate}
+-\item $Y_q?$ becomes known
+-\item $\texttt{global\_send}(Y_q?, \_w(p,1), p)$ fires, sends $\_w(p,1) := T^\uparrow$ to $p$
+-\item Send $q$ to $p$ finds entry $(X, q)$ at index 1 at $p$ and assigns $X := T^\downarrow$
+-\item $X?$ becomes known at $p$
+-\item $\texttt{global\_send}(X?, \_r(p,2), q)$ fires, sends $\_r(p,2) := T^\uparrow$ to $q$
+-\item Send $p$ to $q$ finds entry $(Z_q, p, 2)$ at $q$ and assigns $Z_q := T^\downarrow$
+-\item $Z_q?$ becomes known at $q$
+-\end{enumerate}
+-
+-The assignment to $Y_q$ flows through $p$'s local pair to $Z_q?$. The same analysis applies when $X$ and $X?$ are sent to different agents.
++If $X$ goes to one agent and $X?$ to another, the value of $X$ goes through the pair of $p$. It comes to the entry of $p$, so $X?$ becomes known at $p$. Then the goal \texttt{global\_send} of $p$ sends the value on.
+ \end{proof}
+ 
+ \fi
  
  \mypara{The Implementation Mapping}
  
@@ -345,11 +765,11 @@ index eaa19b3..5545bb8 100644
 +A run with no Report is a run of maGLP. The term of a Report has one variable, which is fresh, so Proposition~\ref{lem:maglp-so-preservation} holds of maGLP with reports, by the same proof.
 +
 +\begin{definition}[maGLP Pair, Image, Acyclic]\label{def:maglp-pair}
-+Let $r'$ be a finite madGLP run. Every variable pair of $r'$ has a \temph{maGLP pair}: the pair that Localize creates for a global name has the maGLP pair of the variable that the name replaced when it was allocated, and every other pair is its own maGLP pair.
++Let $r'$ be a madGLP run. Every variable pair of $r'$ has a \temph{maGLP pair}. The pair that Localize creates for a global name has the maGLP pair of the variable that the name replaced when it was allocated. Every other pair is its own maGLP pair.
 +
-+The \temph{assignments} of $r'$ are defined together with images, by induction on the length of $r'$. They are the assignments $\{X? := T\}$ that the transactions of $r'$ make in three cases: a Reduce assigns a writer of the goal that it reduces; an Input assigns a writer of the person; a cold call or a report assigns the writer of the entry at index~0. $X$ is the writer of the maGLP pair of the assigned writer, and $T$ is the image of its value after $\mu$.
++The \temph{image} of a writer is the writer of its maGLP pair, and the image of a reader is the reader of its maGLP pair. The image of a global name is the image of the variable that it replaced when it was allocated. The image of a term or a goal has the image of each variable and global name in its place.
 +
-+The \temph{image} of a writer is the writer of its maGLP pair. The image of a reader is the reader $X?$ of its maGLP pair, if $r'$ has no assignment of a reader to $X?$, and otherwise the last of the readers $X?, X_1?, X_2?, \ldots$, where $r'$ assigns each the next. The image of a global name is the image of the variable that it replaced when it was allocated. The image of a term or a goal has the image of each variable and global name in its place.
++The \temph{assignments} of $r'$ are the assignments $\{X? := T\}$ that the transactions of $r'$ make in three cases: a Reduce assigns a writer of the goal that it reduces; an Input assigns a writer of the person; a cold call or a report assigns the writer of the entry at index~0. $X$ is the writer of the maGLP pair of the assigned writer. $T$ is the image of its value after $\mu$, where a cold call in the value is taken as it was sent, with its global names.
 +
 +A madGLP run is \temph{acyclic} if its assignments are, and so is the image of the writer mgu of each of its Reduce transactions.
  \end{definition}
@@ -360,18 +780,23 @@ index eaa19b3..5545bb8 100644
 -The implementation mapping $\pi$ from madGLP configurations to maGLP configurations is defined as follows. For each agent $p$:
 -$$\pi_p(R_p, W_p, U_p, M_p) = (G_p, \sigma_p)$$
 -where $G_p$ is the reconstructed resolvent (Definition~\ref{def:reconstructed-resolvent}) with \texttt{global\_send} goals removed and each local variable replaced by its corresponding maGLP variable according to the variable correspondence (Definition~\ref{def:global-link-detail})---the two local pairs of a global link map to one maGLP variable, a variable of the link's anchor (Definition~\ref{def:agent-variables}), as its global name is keyed by that agent---and $\sigma_p$ is the reconstructed readers substitution (Definition~\ref{def:reconstructed-sigma}).
-+Let $r'$ be a finite acyclic madGLP run. The \temph{goals of $p$ in $r'$} are the active, the suspended and the failed goals of $p$ in the last configuration of $r'$, without the \texttt{global\_send} goals, and with \texttt{network}$(S, N_p)$ in place of the goal \texttt{send\_to\_net}. $N_p$ is the writer of the entry at index~0. $S$ is the list of the cold calls in $M_p$, each the term \texttt{msg}$(q,T)$ with its global names, in the order of their serials; its tail is the argument of \texttt{send\_to\_net}, or \texttt{[]} once that goal has ended.
++Let $r'_i$ be a finite prefix of a madGLP run $r'$ that is acyclic. The \temph{goals of $p$ in $r'_i$} are the active, the suspended and the failed goals of $p$ in the last configuration of $r'_i$, without the \texttt{global\_send} goals, and with \texttt{network}$(S, N_p)$ in place of the goal \texttt{send\_to\_net}. $N_p$ is the writer of the entry at index~0. $S$ is the list of the cold calls in $M_p$, each the term \texttt{msg}$(q,T)$ with its global names, in the order of their serials; its tail is the argument of \texttt{send\_to\_net}, or \texttt{[]} once that goal has ended.
  
 -The global mapping $\pi: C' \rightarrow C$ applies this construction to each agent's local state.
-+The implementation mapping $\pi$ maps $r'$ to a configuration of maGLP with reports, by induction on the length of $r'$. The run with no transition is mapped to $c_0$. Let $r'$ be $r''$ followed by the transition $t$. Then $\pi(r')$ is the last configuration of the following computation from $\pi(r'')$:
++Let a goal of $p$ in $r'_i$ have a reader or a reader name in a place. It \temph{stays} if the goal with this identifier has it in this place in every longer prefix of $r'$ too.
++
++The implementation mapping $\pi$ maps $r'$ and $r'_i$ to a configuration $\pi(r'_i)$ of maGLP with reports, by induction on $i$. The prefix with no transition is mapped to $c_0$. Let $r'_{i+1}$ be $r'_i$ followed by the transition $t$. Then $\pi(r'_{i+1})$ is the last configuration of the following computation from $\pi(r'_i)$:
 +\begin{enumerate}
-+\item If $t$ is a Start $p$: the Start $p$ with the same variables. If $t$ is a Reduce of a goal $A$ of $p$ with a clause $C$, and $A$ is no \texttt{global\_send} or \texttt{send\_to\_net} goal: the Reduce $p$ of the goal with the identifier of $A$, with the same renamed clause. In it a reader $X?$ keeps its place if $A$ has in this place a reader that is not the local pair of the writer that $t$ assigns. If $t$ is an Input $p$ that assigns $X := T$: the Input $p$ that assigns $T$ to the image of $X$. If $t$ is the Send of a cold call from $p$ to $q$ that $q$ does not drop: the Cold-call $p$ to $q$ of its image, with the same fresh writer.
++\item If $t$ is a Start $p$: the Start $p$ with the same variables. If $t$ is a Reduce of a goal $A$ of $p$ with a clause $C$, and $A$ is no \texttt{global\_send} or \texttt{send\_to\_net} goal: the Reduce $p$ of the goal with the identifier of $A$, with the same renamed clause. If $t$ is an Input $p$ that assigns $X := T$: the Input $p$ that assigns $T$ to the image of $X$. If $t$ is the Send of a cold call from $p$ to $q$ that $q$ does not drop: the Cold-call $p$ to $q$ of its image, with the same fresh writer.
 +\item For each report that $t$ makes at an agent $p$: the Report $p$ of the same $L$ and $Q$, with the same fresh writer.
-+\item As long as there are such: the Communicate $s$ to $q$ of an assignment $\{X? := T\} \in \sigma_s$, where $X?$ occurs in a goal of $q$. Either $T$ is a reader, or the goal of $q$ in $r'$ with the same identifier has in the place of $X?$ a term that is neither a variable nor a global name.
++\item As long as there are such: the Communicate to a goal of an agent $q$ of the assignment to a reader $X?$ in the goal, where the goal of $q$ in $r'_{i+1}$ with the same identifier has in the place of $X?$ a term that does not stay and whose image is not $X?$.
++\item As long as there are such: the Communicate to a goal of an agent $q$ of an assignment $\{X? := T\}$ where $T$ is a reader, $X?$ is in the goal, and the goal of $q$ in $r'_{i+1}$ with the same identifier has in the place of $X?$ a reader or reader name that stays.
 +\end{enumerate}
  \end{definition}
  
-+Step~3 communicates a reader at once, since \texttt{global\_send} waits until the value is known, and madGLP sends no reader that is assigned to a writer. It communicates any other value when madGLP applies it: in a Reduce, in an Input, in a Send, or, for a held assignment, in the Reduce that authorises it.
++Step~3 makes a Communicate when madGLP puts another term in the place of a reader: in a Reduce, in an Input, in a Send, or, for a held assignment, in the Reduce that authorises it. If the value of a reader $X?$ of $q$ is a reader $Z?$ of another agent, madGLP puts nothing in the place of $X?$ until $Z?$ has a value, since \texttt{global\_send} waits until the value is known. So the Communicate of $\{X? := Z?\}$ waits too. If it did not, a goal of $q$ with the writer $Z$ could have $Z?$ in maGLP in the place of $X?$, and a Reduce of the goal would use the value of $Z$ in maGLP and not in madGLP.
++
++If $Z?$ never has a value, the Communicate of $\{X? := Z?\}$ is not to wait for ever, since its class stays enabled as long as $X?$ stays in the goal. Step~4 makes it, as soon as the reader is in a goal that it does not leave. The prefix of the run does not show this, so $\pi$ depends on the rest of the run too.
 +
  The mapping $\pi$ forgets:
  \begin{itemize}
@@ -391,88 +816,100 @@ index eaa19b3..5545bb8 100644
 -\begin{proposition}[Reduce Implementation]\label{prop:reduce-implementation}
 -The madGLP Reduce transaction for agent $p$ projects via $\pi$ to a maGLP Reduce transaction for $p$ followed by the Communicate $p$ to $p$ transactions of the values it applies to the goals holding their readers.
 -\end{proposition}
-+A term $u$ \temph{unfolds} to a term $v$ in $r'$ if $v$ results from $u$ by replacing, zero or more times, an occurrence of a reader by the term that an assignment of $r'$ assigns to it. So the reader of the maGLP pair of a local reader unfolds to the image of the local reader. The value of a global name is the term that its \texttt{global\_send} goal has as its first argument, and then the term that a message or a held assignment has for the name.
++A term $u$ \temph{unfolds} to a term $v$ in $r'$ if $v$ results from $u$ by replacing, zero or more times, an occurrence of a reader by the term that an assignment of $r'$ assigns to it. The value of a global name is the term that its \texttt{global\_send} goal has as its first argument, and then the term that a message or a held assignment has for the name.
 +
 +\begin{lemma}[Images]\label{lem:madglp-images}
-+Let $r'$ be a finite acyclic madGLP run. Then every transaction that Definition~\ref{def:madglp-pi-full} names is enabled where it is taken, so $\pi(r')$ is defined, and:
++Let $r'$ be an acyclic madGLP run, and $r'_i$ a finite prefix of it. Then every transaction that Definition~\ref{def:madglp-pi-full} names is enabled where it is taken, so $\pi(r'_i)$ is defined, and, where terms unfold in $r'_i$:
 +\begin{enumerate}
-+\item The goals of each agent $p$ in $\pi(r')$ are the images of the goals of $p$ in $r'$, with the same identifiers.
-+\item If $r'$ assigns a local writer $V$ a value $t$, and $V$ is not a variable of the clause of that Reduce, then the reader of the maGLP pair of $V$ unfolds to the image of $t$. If $t$ is the value of a global name, then the reader of the maGLP pair of the name unfolds to the image of $t$.
++\item The goals of each agent $p$ in $\pi(r'_i)$ are the images of the goals of $p$ in $r'_i$, with the same identifiers, but for the readers that stay: in the place of a reader or reader name that stays, the goal has a reader to which its image unfolds.
++\item If $r'_i$ assigns a local writer $V$ a value $t$, and $V$ is not a variable of the clause of that Reduce, then the image of $V?$ unfolds to the image of $t$. If $t$ is the value of a global name, then the reader of the maGLP pair of the name unfolds to the image of $t$.
++\item If the goals of $p$ in $r'_i$ have a writer $V$ and a reader $V'?$ with one maGLP pair, and $V$ is not assigned, then $V' = V$.
 +\end{enumerate}
 +\end{lemma}
  
  \begin{proof}
 -madGLP Reduce selects the head of the active queue and attempts reduction with the first applicable clause. If reduction succeeds with $(B, \hat\sigma)$, the body takes the head writers' values and the goal writers' values are applied to the local goals holding their readers, which maGLP's Reduce and its Communicate $p$ to $p$ do; a goal writer whose reader is at another agent has its value sent by a \texttt{global\_send} goal (Proposition~\ref{prop:communicate-implementation}). $\pi$ maps the result to the result. If Suspend or Fail, the goal is reclassified but remains in $G_p = \pi(R_p)$.
 -\end{proof}
-+By induction on the length of $r'$. If $r'$ has no transition, every agent has the goal of $s_0$ in both. Let $r'$ be $r''$ followed by $t$, and let the lemma hold of $r''$.
++By induction on $i$. The prefix with no transition has the goal of $s_0$ for every agent, and so has $c_0$. Let $r'_{i+1}$ be $r'_i$ followed by $t$, and let the lemma hold of $r'_i$. A variable and a global name have the same image in every prefix.
  
 -\begin{proposition}[Input Implementation]\label{prop:input-implementation}
 -The madGLP Input transaction for agent $p$ projects via $\pi$ to a maGLP Input transaction for $p$ followed by the Communicate $p$ to $p$ of its assignment.
 -\end{proposition}
-+\emph{Claim 2.} What unfolds in $r''$ to a term unfolds in $r'$ to it, and to its image in $r'$, which differs by assignments of readers of $r'$. So we show the claim for what $t$ adds.
++\emph{Claim 2.} What unfolds in $r'_i$ to a term unfolds in $r'_{i+1}$ to it. So we show the claim for what $t$ adds.
 +\begin{itemize}
-+\item \emph{A Reduce of a goal $A$ assigns a writer of $A$, an Input assigns a writer of the person, or a cold call or a report assigns the writer at index~0.} The assignment is one of $r'$, and its term is the image of the value. So the claim holds by one replacement.
-+\item \emph{A \texttt{global\_send} goal is new.} Globalize spawns it for a reader $Y?$ and the name that replaces $Y?$, and Localize for the reader of the pair that it creates for a writer name. In both the reader and the name have one maGLP pair, whose reader unfolds to the image of $Y?$.
-+\item \emph{$\mu$ changes the first argument of a \texttt{global\_send} goal.} It replaces readers $V?$ by values that $r'$ assigns to $V$. By the claim for $V$, the reader of the maGLP pair of $V$ unfolds to the image of the value. It unfolds first to the image of $V?$, which is the reader in the place of $V?$ in the image of the argument. So the reader of the name unfolds to the image of the new argument.
-+\item \emph{A Send, or a Reduce that authorises a link, assigns the writer $V$ of an entry a value $t$ of a name $G$.} Globalize created the entry when $G$ replaced $V$, or Localize created $V$ for $G$; so $V$ and $G$ have one maGLP pair. The value was first globalized and then localized. Globalize replaces a variable by a name with the image of the variable: a new name, or the name for which Localize created the pair of the variable. Localize replaces a name by a variable of a pair with the maGLP pair of the name. So the image of $t$ is the image of the value that the sender had, and the claim for $G$ gives the claim for $V$.
++\item \emph{A Reduce of a goal $A$ assigns a writer of $A$, an Input assigns a writer of the person, or a report assigns the writer at index~0.} The assignment is one of $r'$, and its term is the image of the value. So the claim holds by one replacement.
++\item \emph{A cold call assigns the writer at index~0.} The assignment has the image of the message as it was sent, and Localize replaces its names. A name and what replaces it have one image, or, by a join, the reader of the name is replaced by $V?$, which is the first argument of a \texttt{global\_send} goal for the other end. The reader of the name is the reader of the maGLP pair of this goal, so by the claim it unfolds to the image of $V?$.
++\item \emph{A \texttt{global\_send} goal is new.} Globalize spawns it for a reader $Y?$ and the name that replaces $Y?$, and Localize for the reader of the pair that it creates for a writer name. In both the reader and the name have one maGLP pair.
++\item \emph{$\mu$ changes the first argument of a \texttt{global\_send} goal.} It replaces readers $V?$ by values that $r'$ assigns to $V$. By the claim for $V$, the image of $V?$ unfolds to the image of the value. The reader of the maGLP pair of the name unfolds to the image of the argument before $t$, and so to its image after $t$.
++\item \emph{A Send, or a Reduce that authorises a link, assigns the writer $V$ of an entry a value $t$ of a name $G$.} Globalize created the entry when $G$ replaced $V$, or Localize created $V$ for $G$; so $V$ and $G$ have one maGLP pair. The value was first globalized and then localized. Globalize replaces a variable by a name with the image of the variable: a new name, or the name for which Localize created the pair of the variable. Localize replaces a name by a variable of a pair with the maGLP pair of the name, or by a join as for a cold call. So the image of the value that the sender had unfolds to the image of $t$, and the claim for $G$ gives the claim for $V$.
 +\end{itemize}
  
 -\begin{proof}
 -madGLP Input assigns the person's writer $X := T$ and applies $\hat\sigma?$ to $p$'s goals, reactivating those suspended on $X?$; maGLP Input adds $\{X? := T\}$ to $\sigma_p$ and Communicate $p$ to $p$ applies it to $G_p$. $\pi$ maps the result to the result.
 -\end{proof}
-+\emph{The first two steps of $\pi$.} We show that the transactions of steps~1 and~2 are enabled. We show that after them the goals in maGLP are the images of the goals in $r'$, with two exceptions: the images are those of $r''$, and readers that $t$ replaced by $\mu$ are still in their places.
++\emph{Claim 3.} Let $(X, X?)$ be a maGLP pair and let $r'_i$ have no assignment to $X?$. The \emph{end} $X$ of the pair is the one occurrence of a writer or a writer name with the image $X$, in the goals, the messages and the held assignments of the agents. The end $X?$ is the one occurrence of a reader or a reader name with the image $X?$ there, where the first argument of a \texttt{global\_send} goal is not counted if Globalize or Localize spawned the goal for this reader. The copies of a value for a reader name count as one message until one of them is applied, and as none after that, since one agent has the entry for the name. We show that at each time there is one local pair $(H, H?)$ of one agent $a$, the \emph{home} of the pair, such that:
 +\begin{itemize}
-+\item \emph{Start.} The two put the same goals, with $N_p$ of the entry at index~0 in the goal \texttt{network}.
-+\item \emph{Reduce of $A$ with $C$, $A$ no \texttt{global\_send} or \texttt{send\_to\_net} goal.} By claim~1 for $r''$, the image of $A$ is a goal of $\pi(r'')$. It has a writer in the place of each writer of $A$ and a reader in the place of each reader. By SO no variable occurs twice in $A$, or twice in its image (Proposition~\ref{lem:maglp-so-preservation}). So with each clause the reductions of the two both succeed, both suspend or both fail, and $C$ is the first clause with which the reduction of the image succeeds. The writer mgu is acyclic, and so are the assignments, since $r'$ is acyclic. The variables of the renamed clause are new in $r'$, so they are fresh in maGLP. So maGLP has the Reduce. The new goals in maGLP have the values of the head writers applied, as $\mu$ applies them. Let $t$ assign a writer $V$ of $A$ with the image $X$. If $A$ has the reader $V?$, then $\mu$ replaces it, and the Reduce in maGLP replaces $X?$. If $A$ has another reader with the image $X?$, whose value comes over a link, then $\mu$ leaves it, and $X?$ keeps its place in maGLP. The assignments that it adds to $\sigma_p$ are those that $t$ adds to the assignments of $r'$. The goals of body kernels are in the resolvent of neither.
-+\item \emph{Suspend and Fail} move a goal of $p$ from the queue to $S_p$ or to $F_p$, and it stays a goal of $p$.
-+\item \emph{Reduce of a \texttt{global\_send} goal.} The goals of $p$ stay as they are.
-+\item \emph{Reduce of \texttt{send\_to\_net}.} It moves the first message of its argument to $M_p$, under a serial larger than those of the cold calls in $M_p$, and replaces the variables of the message by names with the same images. So the image of \texttt{network}$(S,N_p)$ stays as it is.
-+\item \emph{Input.} $X$ occurs in the goal \texttt{person} of $p$ in $r''$, and so its image occurs in the image of this goal. The two transactions replace it by the same term, and add the same assignment.
-+\item \emph{Send of a cold call $m$ from $p$ to $q$.} The image of $m$ is in the list $S$ of the image of the goal \texttt{network} of $p$. The messages before it are in $M_p$, so \texttt{send\_to\_net} passed them, and by its guard their first arguments are ground. $s_q \ne s_0$, so $q$ has a goal \texttt{network}. So maGLP has the Cold-call. The two transactions remove $m$ from the goal of $p$, and replace $N_q$ by the same fresh writer in the goal of $q$.
-+\item \emph{A report} replaces $N_p$ by the same fresh writer in both.
-+\item \emph{Every other Send} leaves the goals of the sender as they are, and changes those of the receiver by $\mu$ and by its reports.
++\item The end $X$ is $H$, or it is \emph{away}: it is a name $\_w(a,j)$, or a local writer with the record for this name, at an agent that is not $a$. If it is away, $a$ has the entry of $H$ at index $j$.
++\item The end $X?$ is $H?$, or it is away: it is a name $\_r(a,j)$, or a local reader whose writer has the entry for this name, at an agent that is not $a$. If it is away, $a$ has the goal \texttt{global\_send} of $H?$ for $\_r(a,j)$.
++\item If both ends are away, they have one index $j$, and they are not local variables of one agent.
 +\end{itemize}
++A new pair is its own home. $\mu$ moves an end from place to place within an agent. Globalize gives an end that is at home a name of the home, with the index of the other end if this is away, and otherwise with a new index. So the names $\_w(a,j)$ and $\_r(a,j)$ are of one pair. It gives an end that is away the name that it had. Localize makes an end that comes to another agent than $a$ a local variable with a record or an entry for its name. If the other end is a local variable of the same agent $b$, then $b$ has the entry or the goal for the name with the same index. The argument of the goal is its first reader, since $X$ is not assigned. So $b$ joins the two ends in one local pair, and this pair is the home from then on. If an end comes to $a$, then $a$ has the entry or the goal for it, and the join puts $H$ or $H?$ in the place of its name. A join may also put the argument $V?$ of a goal in the place of a name of another pair, whose writer was assigned $V?$. This moves the end $V?$ within an agent. The messages $\texttt{gone}$ of a join remove at the old home the entry and the goal of a pair that has no end there. No other transition changes an end.
  
 -\begin{proposition}[Communicate Implementation]\label{prop:communicate-implementation}
 -maGLP's binary Communicate transaction from $p$ to $q$ is correctly implemented by madGLP's mechanism: a \texttt{global\_send} goal fires (via Reduce) at the writer-owner, then Send $p$ to $q$ applies the assignment at the reader-owner.
 -\end{proposition}
-+\emph{Step~3.} After steps~1 and~2 consider a place of a goal of $q$ in $r'$ that has a term $u$, and has in maGLP a reader $X?$ that is not the image of $u$. Then either $\mu$ replaced a reader by $u$ in $t$, or $u$ is a reader whose image changed by an assignment of $t$. In both $X?$ unfolds to the image of $u$, in the first case by claim~2. So $r'$ has an assignment $\{X? := T\}$, and $T$ unfolds to the image of $u$.
++Let the goals of $p$ have $V$ and $V'?$ as in the claim, and let $X$ be the image of $V$. $X?$ has no assignment, since $V$ is not assigned and $X$ has one occurrence. $V$ and $V'?$ are the two ends. Both are local variables of $p$, so they are not both away. If one of them were away and the other not, then $p$ would not be $a$, by the first, and would be $a$, by the second. So $V = H$ and $V'? = H?$.
  
 -\begin{proof}
 -maGLP Communicate$(p,q)$ transfers assignment $\{X? := T\}$ from $\sigma_p$ to $G_q$. In madGLP: (1) the writer-owner's Reduce assigns the local writer; (2) a subsequent Reduce fires the \texttt{global\_send} goal watching the paired reader, adding message $(G := T^\uparrow)$ to the outbox; (3) Send $p$ to $q$ takes the message from $M_p$, and at the reader's current holder finds the entry in its global writers table, localizes, applies the assignment, and acknowledges, closing the link. If the reader was forwarded, the holder's request precedes or redirects the send (\S\ref{app:requests-acks}); a value reaching a past holder is dropped and the pending value is redirected to the current one. By Lemma~\ref{lem:globalize-localize}, $\pi$ maps the result to the maGLP Communicate result.
-+This assignment is in some $\sigma_s$. The transaction that made it added it to $\sigma_s$ of its agent $s$. A Communicate takes it out when it replaces $X?$ in a goal. By Proposition~\ref{lem:maglp-so-preservation} this is the one occurrence of $X?$ in the goals and in the terms of the pending assignments, and by properness $X?$ occurs in none after it. As $X?$ occurs in a goal, the assignment is still in $\sigma_s$.
++\emph{The first two steps of $\pi$.} We show that the transactions of steps~1 and~2 are enabled. We show that after them the goals in maGLP are as in claim~1, but that readers and reader names that $t$ replaced are still in their places.
++\begin{itemize}
++\item \emph{Start.} The two put the same goals, with $N_p$ of the entry at index~0 in the goal \texttt{network}.
++\item \emph{Reduce of $A$ with $C$, $A$ no \texttt{global\_send} or \texttt{send\_to\_net} goal.} $A$ is in no later configuration, so no reader of it stays. By claim~1 the image of $A$ is a goal of $\pi(r'_i)$. It has a writer in the place of each writer of $A$ and a reader in the place of each reader. By SO no variable occurs twice in $A$, or twice in its image (Proposition~\ref{lem:maglp-so-preservation}). So with each clause the reductions of the two both succeed, both suspend or both fail, and $C$ is the first clause with which the reduction of the image succeeds. The writer mgu is acyclic, and so are the assignments, since $r'$ is acyclic. The variables of the renamed clause are new in $r'$, so they are fresh in maGLP. So maGLP has the Reduce. The new goals in maGLP have the values of the head writers applied, as $\mu$ applies them. Let $t$ assign a writer $V$ of $A$ with the image $X$. If $A$ has a reader with the image $X?$, it is $V?$, by claim~3. $\mu$ replaces $V?$, and the Reduce in maGLP replaces $X?$. The assignments that it adds to $\sigma_p$ are those that $t$ adds to the assignments of $r'$. The goals of body kernels are in the resolvent of neither.
++\item \emph{Suspend and Fail} move a goal of $p$ from the queue to $S_p$ or to $F_p$, and it stays a goal of $p$.
++\item \emph{Reduce of a \texttt{global\_send} goal.} The goals of $p$ stay as they are.
++\item \emph{Reduce of \texttt{send\_to\_net}.} It moves the first message of its argument to $M_p$, under a serial larger than those of the cold calls in $M_p$, and replaces the variables of the message by names with the same images. So the image of \texttt{network}$(S,N_p)$ stays as it is.
++\item \emph{Input.} $X$ occurs in the goal \texttt{person} of $p$ in $r'_i$, and so its image occurs in this goal in $\pi(r'_i)$. The two transactions replace it by the same term, and add the same assignment.
++\item \emph{Send of a cold call $m$ from $p$ to $q$.} The names in $m$ leave the goal \texttt{network} of $p$, so none of them stays. So the image of $m$ is in the list $S$ of this goal in $\pi(r'_i)$. The messages before it are in $M_p$, so \texttt{send\_to\_net} passed them, and by its guard their first arguments are ground. $s_q \ne s_0$, so $q$ has a goal \texttt{network}. So maGLP has the Cold-call. The two transactions remove $m$ from the goal of $p$, and replace $N_q$ by the same fresh writer in the goal of $q$.
++\item \emph{A report} replaces $N_p$ by the same fresh writer in both.
++\item \emph{Every other Send} leaves the goals of the sender as they are, and changes those of the receiver by $\mu$ and by its reports.
++\end{itemize}
 +
-+So Communicate $s$ to $q$ of $\{X? := T\}$ is enabled. It is one of step~3: if $T$ is not a reader, neither is the image of $u$, so $u$ is neither a variable nor a global name. It puts $T$ in the place of $X?$, and $T$ unfolds to the image of $u$. The assignments are acyclic, so after finitely many such Communicates each place has the image of its term.
++\emph{Step~3.} After steps~1 and~2 consider a place of a goal of $q$ in $r'_{i+1}$ that has a term $u$. If $t$ left $u$ in the goal, claim~1 holds of this place: if $u$ stayed before, it stays now. Otherwise $t$ put $u$ in the place of a reader or a reader name that did not stay, or in the place of a part of its value. maGLP has in the place of this reader its image, and this unfolds to the image of what $t$ put there, by claim~2. A Communicate of step~3 keeps this so.
 +
-+Step~3 takes no other Communicate. Where the reader $X?$ in maGLP is the image of the term $u$ in its place in $r'$, $u$ is a reader or a global name, and by the definition of an image $r'$ assigns no reader to $X?$. So claim~1 holds, and step~3 ends.
++Let the place have in maGLP a reader $X?$ that unfolds to the image of $u$ and is not this image. Then $r'$ has an assignment $\{X? := T\}$, and $T$ unfolds to the image of $u$. This assignment is in some $\sigma_s$. The transaction that made it added it to $\sigma_s$ of its agent $s$. A Communicate takes it out when it replaces $X?$ in a goal. By Proposition~\ref{lem:maglp-so-preservation} this is the one occurrence of $X?$ in the goals and in the terms of the pending assignments, and after it $X?$ occurs in none. As $X?$ occurs in a goal, the assignment is still in $\sigma_s$. So Communicate $s$ to $q$ of $\{X? := T\}$ is enabled. It puts $T$ in the place of $X?$, and $T$ unfolds to the image of $u$. The assignments are acyclic, so after finitely many such Communicates each place whose term does not stay has the image of its term.
++
++If $u$ stays, step~3 does nothing in its place. The place has a reader $X?$ that unfolds to the image of $u$, or one to which the image of $u$ unfolds.
++
++\emph{Step~4.} The place of a reader $u$ that stays has a reader. A Communicate of step~4 is enabled, as in step~3, and puts a reader in the place. The assignments are acyclic, so step~4 ends. Then the reader in the place has no assignment to a reader. A reader has at most one assignment, so the readers to which $X?$ unfolds are in one sequence, and the reader in the place is the last. If it was $X?$ that unfolds to the image of $u$, the image of $u$ is in this sequence. So the image of $u$ unfolds to the reader in the place, and claim~1 holds.
  \end{proof}
  
 -\begin{proposition}[Cold-call Implementation]\label{prop:cold-call-implementation}
 -maGLP's binary Cold-call transaction from $p$ to $q$ is correctly implemented by madGLP's Send transaction via the index-0 serializer.
 -\end{proposition}
-+So a Reduce of a \texttt{global\_send} or a \texttt{send\_to\_net} goal, a Suspend, a Fail, and a Send that applies no value, are stutters, except for the reports that they make. A Reduce, an Input or a Send that applies a value projects to a computation with one Communicate for each reader that it replaces, and one for each assignment made to a reader of the value before the value was sent.
++So a Reduce of a \texttt{global\_send} or a \texttt{send\_to\_net} goal, a Suspend, a Fail, and a Send that applies no value, are stutters, except for the reports that they make and for step~4. A Reduce, an Input or a Send that applies a value projects to a computation. It has one Communicate for each reader that the transition replaces, and one for each assignment that was made to a reader of the value before the value was sent.
 +
 +\begin{lemma}[Delivery]\label{lem:madglp-delivery}
-+Let $r'$ be a correct authorised acyclic madGLP run, and $V?$ a local reader that occurs in a goal of agent $q$, no \texttt{global\_send} goal, in every configuration of a suffix of $r'$. Then no finite prefix of $r'$ has an assignment to the image of $V?$ in it.
++Let $r'$ be a correct authorised acyclic madGLP run, and $V?$ a local reader that occurs in a goal of agent $q$, no \texttt{global\_send} goal, in every configuration of a suffix of $r'$. Then in no finite prefix of $r'$ does the image of $V?$ unfold to a term that is not a reader.
 +\end{lemma}
  
  \begin{proof}
 -maGLP Cold-call$(p,q)$ transfers \texttt{msg}$(q,X)$ from $p$'s network output stream to $q$'s network input stream, establishing shared variable pairs. In madGLP: $p$ globalizes \texttt{msg}$(q,X)$ (Remark~\ref{rem:network-output-processing}); Send $p$ to $q$ delivers the serializer message, which $q$ localizes and appends to its network input stream; global links for the variables of $X$ are established. By Lemma~\ref{lem:globalize-localize}, $\pi$ maps the result to the maGLP Cold-call result.
-+Assume that a prefix has one. By the definition of an image, its term is not a reader. It is an assignment of every longer prefix, and the image of $V?$ stays the same. Consider a configuration after this prefix and in the suffix.
++Assume that it does in a prefix. Then it does in every longer prefix. Consider a configuration after this prefix and in the suffix. The readers to which the image of $V?$ unfolds are in one sequence, and the last of them has an assignment to a term that is not a reader.
 +
-+\emph{Who holds a writer.} Let $(X, X?)$ be a maGLP pair. At first the local writer $X$ \emph{holds} $X$. When Globalize replaces a local writer that holds $X$ by a global name, the name holds $X$. When Localize replaces a global name that holds $X$ by a local writer, that writer holds $X$. A message is localized by one agent: a cold call, or a value for a writer name, by its one receiver, and a value for a reader name by the one agent that has the entry for the name. So one local writer or one global name holds $X$, until a Reduce, an Input, a cold call or a report assigns the local writer that holds it. Then $r'$ has an assignment to $X?$, and nothing holds $X$.
++\emph{Who holds a writer.} Let $(X, X?)$ be a maGLP pair. At first the local writer $X$ \emph{holds} $X$. When Globalize replaces a local writer that holds $X$ by a global name, the name holds $X$. When Localize replaces a global name that holds $X$ by a local writer, also by a join, that writer holds $X$. A message is localized by one agent: a cold call, or a value for a writer name, by its one receiver, and a value for a reader name by the one agent that has the entry for the name. So one local writer or one global name holds $X$, until a Reduce, an Input, a cold call or a report assigns the local writer that holds it. Then $r'$ has an assignment to $X?$, and nothing holds $X$.
 +
-+A local writer $V$ of the maGLP pair $(X, X?)$ that does not hold $X$ and is not assigned has an entry in the global writers table of its agent, at an index above~0, as long as $V?$ occurs in a goal. Globalize creates the entry when it replaces $V$ by a new name, and Localize creates it when it creates $V$ for a reader name. The entry is removed when $V$ is assigned, or when $V?$ is exported and so occurs in no goal. When Globalize replaces $V$ by the name that it came with, it removes the \texttt{global\_send} goal of $V?$, which has the one occurrence of $V?$.
++Let $V$ be a local writer of the maGLP pair $(X, X?)$ that does not hold $X$ and is not assigned. As long as $V?$ occurs in a goal, $V$ has an entry in the global writers table of its agent, at an index above~0. A pair whose two ends were joined at another agent is an exception, until its entry and goal are removed. Globalize creates the entry when it replaces $V$ by a new name, and Localize creates it when it creates $V$ for a reader name. The entry is removed when $V$ is assigned, or when $V?$ is exported and so occurs in no goal. A join removes it too: it puts $V$ in the place of a name, and then $V$ holds $X$. When Globalize replaces $V$ by the name that it came with, it removes the \texttt{global\_send} goal of $V?$, which has the one occurrence of $V?$.
 +
-+\emph{The route.} Let $V_0 = V$. $V_0$ is not assigned, since its assignment replaces $V_0?$ in the goals of $q$. $V_0$ does not hold the writer of its maGLP pair: otherwise $r'$ would have no assignment to the reader of this pair, the image of $V_0?$ would be this reader, and it would have no assignment. So $V_0$ has an entry for a global name $G_1$. The other end of the link $G_1$ is one of the following.
++\emph{The route.} Let $V_0 = V$. $V_0$ is not assigned, since its assignment replaces $V_0?$ in the goals of $q$. $V_0$ does not hold the writer of its maGLP pair: otherwise the image of $V_0?$, which is the reader of this pair, would have no assignment, and would unfold to itself only. $V_0?$ is in a goal that is no \texttt{global\_send} goal, so its pair is not the exception. So $V_0$ has an entry for a global name $G_1$. The other end of the link $G_1$ is one of the following.
 +\begin{enumerate}
-+\item A \texttt{global\_send} goal for $G_1$ whose first argument is a reader $V_1?$. By Lemma~\ref{lem:madglp-images}, $V_1?$ has the image of $V_0?$.
++\item A \texttt{global\_send} goal for $G_1$ whose first argument is a reader $V_1?$. By Lemma~\ref{lem:madglp-images}, the image of $V_0?$ unfolds to the image of $V_1?$. So the image of $V_1?$ unfolds to a term that is not a reader.
 +\item The value of $G_1$, a term $u$ that is not a variable: in the \texttt{global\_send} goal, in a message, or in a held assignment.
 +\item $G_1$ is a writer name in a message that is not yet localized. It holds the writer of its maGLP pair, so, as above, the image of $V_0?$ has no assignment. This case does not occur.
 +\end{enumerate}
-+In the first case the same holds of $V_1?$, which gives $G_2$ and the next end, and so on. The \emph{route} $V_0, G_1, V_1, G_2, \ldots$ has no pair twice. Each $V_i?$ with $i > 0$ has its one occurrence in the \texttt{global\_send} goal of $G_i$, and $V_{i-1}$ is the one writer with an entry for $G_i$; so if $V_i = V_j$ with $0 < i < j$, then $V_{i-1} = V_{j-1}$. And $V_0 \ne V_j$ for $j > 0$, since $V_0?$ occurs in no \texttt{global\_send} goal. So the route is finite, and it ends in a value $u$ of $G_n$.
++In the first case the same holds of $V_1?$, which gives $G_2$ and the next end, and so on. The pair of $V_1?$ is not the exception, since the agent of $V_0$ has the entry for $G_1$, and no agent has one for the reader name of an exception. The \emph{route} $V_0, G_1, V_1, G_2, \ldots$ has no pair twice. Each $V_i?$ with $i > 0$ has its one occurrence in the \texttt{global\_send} goal of $G_i$, and $V_{i-1}$ is the one writer with an entry for $G_i$. So if $V_i = V_j$ with $0 < i < j$, then $V_{i-1} = V_{j-1}$. And $V_0 \ne V_j$ for $j > 0$, since $V_0?$ occurs in no \texttt{global\_send} goal. So the route is finite, and it ends in a value $u$ of $G_n$.
 +
-+\emph{The route stays.} The entry of $V_i$ is removed when $V_i$ is assigned or $V_i?$ is exported. $V_0?$ stays in its goal, and for $i > 0$ the argument of a \texttt{global\_send} goal is sent when it is no reader. So the entries and the goals of the route stay until $V_{n-1}$ is assigned $u$. We show below that it is. This makes the value of $G_{n-1}$ a term that is not a variable, so the route is shorter by one. After $n$ such assignments $V_0$ is assigned, and $V?$ is replaced in the goals of $q$: a contradiction.
++\emph{The route stays.} The entry of $V_i$ is removed when $V_i$ is assigned, when $V_i?$ is exported, or by a join. A join takes an entry, or a \texttt{global\_send} goal. The entry is that of a writer name in the message, whose pair has no assignment, so its writer is no $V_i$. The goal is for a name $\_r(a,j)$ in the message, or for the name $\_w(a,j)$ of the same index. No agent has an entry for $\_r(a,j)$, so the route does not have this name. The entry for $\_w(a,j)$ at $a$ has the writer whose reader is in the goal for $\_r(a,j)$, so the route does not have $\_w(a,j)$ either. The messages $\texttt{gone}$ of a join remove the entry for $\_w(a,j)$ and the goal for $\_r(a,j)$, which are not of the route, by the same argument. $V_0?$ stays in its goal, and for $i > 0$ the argument of a \texttt{global\_send} goal is sent when it is no reader. So the entries and the goals of the route stay until $V_{n-1}$ is assigned $u$. We show below that it is. This makes the value of $G_{n-1}$ a term that is not a variable, so the route is shorter by one. After $n$ such assignments $V_0$ is assigned, and $V?$ is replaced in the goals of $q$: a contradiction.
 +
 +\emph{The value is applied.} Let $G = G_n$, and let $b$ be the agent that has the entry for $G$, which stays. The Reduce of the goal at the head of an active queue is enabled until it is taken, and goals join a queue at its back. So every active goal of an agent is reduced, suspended or failed after finitely many Reduces of the agent.
 +\begin{itemize}
@@ -480,7 +917,7 @@ index eaa19b3..5545bb8 100644
 +\item \emph{$G = \_w(b, i)$.} The message is addressed to $b$. If the writer was forwarded, the message is held, and it is released, since $r'$ is authorised. Then its Send is enabled, and stays so until it is taken. $b$ applies the value to the writer of its entry, at once or, if the assignment is held, when it is authorised.
 +\item \emph{$G = \_r(a, i)$.} The value is pending at the anchor $a$ until its acknowledgement, which $b$ alone sends, when it applies the value. We show that the value is addressed to $b$ and that this Send stays enabled until $b$ applies the value. Consider the message with which $b$ last received the name $G$.
 +  \begin{itemize}
-+  \item It came from $a$, and is not a value for a reader name addressed to several agents. Then $b$ is the destination of the \texttt{global\_send} goal of $G$, or $a$ forwarded its own name, and recorded $b$ as a holder and addressed a pending value to $b$ (Definition~\ref{def:globalize}).
++  \item It came from $a$, and is not a value for a reader name addressed to several agents. Then $b$ is the destination of the \texttt{global\_send} goal of $G$, or $a$ forwarded its own name, and recorded $b$ as a holder and addressed a pending value to $b$ (Definition~\ref{def:globalize}). In both cases $b$ may have had the name before. Then $b$ may have dropped the copy before the name came, and it made a request to $a$, which is not held at $b$. Its Send is taken, and a copy addressed to $b$ is then undelivered, as in the third case below.
 +  \item It came from $a$ and is a value for a reader name. $b$ applied it, and acknowledged it. Its Send to $a$ is taken, and $a$ then records $b$ as a holder of $G$, and addresses a pending value of $G$ to $b$, undelivered.
 +  \item It came from another agent. $b$ made a request to $a$, which is held at $b$, reported and released. Its Send is taken. If $b$ is not a recorded holder of $G$, the request is held at $a$, reported after the requests before it, and authorised. Then $a$ records $b$, and addresses a pending value to $b$, undelivered. If $b$ is a recorded holder, the copy addressed to $b$ becomes undelivered.
 +  \end{itemize}
@@ -496,21 +933,21 @@ index eaa19b3..5545bb8 100644
  \begin{proof}
 -Each agent's madGLP execution is deterministic at the local level (FIFO scheduling). For any correct madGLP run $r'$, every madGLP Reduce that becomes enabled is eventually taken. Each such Reduce projects via $\pi$ to a maGLP Reduce followed by its local Communicates (Proposition~\ref{prop:reduce-implementation}). A produced value stays pending at its producer until acknowledged; the current holder's entry exists from its localization, and the producer learns the holder from its own export, from the holder's request when the name was forwarded (the Send of the request being live), or from the acknowledgement of the enclosing value when that value was redirected (Definition~\ref{def:madglp-send}); the Send of the value to that holder is then enabled, taken, and acknowledged---so every maGLP Communicate class that stays enabled is eventually taken. A madGLP Input projects to a maGLP Input followed by its local Communicate (Proposition~\ref{prop:input-implementation}), the Input in no class in either. The concatenation of these computations is an image of $r'$ under $\pi$ and, since $r'$ is correct, every equivalence class that stays enabled in it is eventually taken: it is a correct maGLP run.
 -\end{proof}
-+Let $r'$ be a correct authorised acyclic madGLP run of a program without waiting guards. By Lemma~\ref{lem:madglp-images}, each of its transitions projects to a safe computation from the image of the prefix before it to the image of the prefix after it. The concatenation of these is an image $r$ of $r'$. We show that $r$ is live. Assume that a class is enabled in every configuration of a suffix of $r$, and that no member of the class occurs in the suffix.
++Let $r'$ be a correct authorised acyclic madGLP run of a program without waiting guards. By Lemma~\ref{lem:madglp-images}, each of its transitions projects to a safe computation from $\pi$ of the prefix before it to $\pi$ of the prefix after it. The concatenation of these is an image $r$ of $r'$. We show that $r$ is live. Assume that a class is enabled in every configuration of a suffix of $r$, and that no member of the class occurs in the suffix.
 +
 +\emph{Start $p$.} The agent $p$ is in $s_0$ in the suffix of $r$, and so in a suffix of $r'$. Its Start is enabled there, and is taken.
 +
-+\emph{Reduce $p$ of a goal $A$ with a clause $C$.} $A$ is a goal of $p$ throughout the suffix, since a Reduce with another clause removes it, and after it the class is not enabled. By Lemma~\ref{lem:madglp-images}, madGLP has a goal of $p$ with the identifier of $A$ whose image is $A$, so with each clause the reductions of the two both succeed, both suspend or both fail. As in the proof of Lemma~\ref{lem:dglp-live}:
++\emph{Reduce $p$ of a goal $A$ with a clause $C$.} $A$ is a goal of $p$ throughout the suffix, since a Reduce with another clause removes it, and after it the class is not enabled. By Lemma~\ref{lem:madglp-images}, madGLP has a goal of $p$ with the identifier of $A$ whose image is $A$, but for the readers in the places of readers that stay. So with each clause the reductions of the two both succeed, both suspend or both fail. As in the proof of Lemma~\ref{lem:dglp-live}:
 +\begin{itemize}
 +\item If it is in $F_p$, no clause succeeds later. The goal \texttt{person}, which Input changes, has no clause.
 +\item If it is in $S_p$ with the suspension set $W$, no clause succeeds while no reader of $W$ is assigned, and when one is assigned the goal is moved to $A_p$.
 +\item If it is in $A_p$, it comes to the head after finitely many Reduces of $p$, each of which is taken. The class is enabled then, so the Reduce of madGLP is with $C$, and it projects to a member of the class.
 +\end{itemize}
  
-+\emph{Communicate $s$ to $q$ of $\{X? := T\}$ to a goal $A$.} $X?$ occurs in $A$ in the suffix. $T$ is not a reader, by step~3 of Definition~\ref{def:madglp-pi-full}. By Lemma~\ref{lem:madglp-images}, the goal of $q$ in $r'$ with the identifier of $A$ has in the place of $X?$ a variable or a global name with the image $X?$.
++\emph{Communicate $s$ to $q$ of $\{X? := T\}$ to a goal $A$.} $X?$ occurs in $A$ in the suffix, in one place. If $A$ is the goal \texttt{network}, finitely many messages are before that of $X?$ in its list, so from some configuration on the place is the same. By Lemma~\ref{lem:madglp-images}, the goal of $q$ in $r'$ with the identifier of $A$ has in this place a reader or a reader name $u$.
 +\begin{itemize}
-+\item If it is a global name, it is in a cold call in $M_q$. The run is authorised, so the cold call is to an agent of $P$, which starts. So the Send of the cold call is taken, and then $X?$ occurs in no goal of $q$ until a Communicate puts it there. Hence the class is not enabled throughout the suffix.
-+\item If it is a local reader $V?$, it stays in the goal, or a Reduce of \texttt{send\_to\_net} moves it to a cold call in $M_q$, which is the case above. If it stays, Lemma~\ref{lem:madglp-delivery} contradicts the assignment $\{X? := T\}$.
++\item \emph{$u$ stays, from some configuration on.} If $T$ is a reader, step~4 of $\pi$ makes the Communicate. If $T$ is not a reader, let $u$ be a local reader. Its image unfolds to $X?$, and so to $T$, which contradicts Lemma~\ref{lem:madglp-delivery}. Let $u$ be a global name. Then it is in a cold call in $M_q$. The run is authorised, so the cold call is to an agent of $P$, which starts. So the Send of the cold call is taken, and $u$ does not stay.
++\item \emph{No reader or reader name stays in the place.} By step~3 of $\pi$, $X?$ is the image of each of them. If one local reader is replaced in the place by another, the image of the first unfolds to the image of the second by an assignment to $X?$, and the assignments are acyclic, so the images differ. A Reduce of \texttt{send\_to\_net} replaces a local reader by a name, and the Send of the cold call is then taken, as above. After it $X?$ does not occur in $A$, so the class is not enabled.
 +\end{itemize}
 +
 +\emph{Cold-call $p$ to $q$ of a message.} The message is in the list $S$ of the goal \texttt{network} of $p$, and the first arguments of the messages before it are ground. If it is in the argument of \texttt{send\_to\_net}, this goal does not suspend on a message before it. So it is reduced once for each of them and for this message, which is then in $M_p$. Its Send is enabled, since $q$ has a goal \texttt{network} and a cold call is not held. So the Send is taken, and it projects to a member of the class.
@@ -518,21 +955,64 @@ index eaa19b3..5545bb8 100644
 +Each case contradicts the assumption. Input and Report are in no class. So $r$ is a correct run of maGLP with reports.
 +\end{proof}
 diff --git a/sections/madglp.tex b/sections/madglp.tex
-index a22e9ff..ca8b815 100644
+index a22e9ff..1de4b8d 100644
 --- a/sections/madglp.tex
 +++ b/sections/madglp.tex
-@@ -29,8 +29,8 @@ Given agent $p$, remote agent $q$, and term $T$, the \temph{globalization by $p$
+@@ -27,11 +27,12 @@ When $X_p$ is assigned a term $T$ at agent $p$, the value becomes available via
+ \begin{definition}[Globalize]\label{def:globalize}
+ Given agent $p$, remote agent $q$, and term $T$, the \temph{globalization by $p$}, written $T_p^\uparrow$, may update the global writers table $W'_p$ and the imported-writer records $U'_p$, and spawn or remove goals in $p$'s resolvent, as follows. For each variable $Y$ occurring in $T$:
  \begin{enumerate}
- \item If $Y$ is a writer: allocate the next index $i$, create entry $(Y, q)$ at index $i$ in $W'_p$, and replace $Y$ in $T_p^\uparrow$ with $\_w(p, i)$.
- \item If $Y?$ is a reader: allocate the next index $i$, replace $Y?$ in $T_p^\uparrow$ with $\_r(p, i)$, and spawn goal $\texttt{global\_send}(Y?, \_r(p,i), q)$ into $p$'s resolvent.
+-\item If $Y$ is a writer: allocate the next index $i$, create entry $(Y, q)$ at index $i$ in $W'_p$, and replace $Y$ in $T_p^\uparrow$ with $\_w(p, i)$.
+-\item If $Y?$ is a reader: allocate the next index $i$, replace $Y?$ in $T_p^\uparrow$ with $\_r(p, i)$, and spawn goal $\texttt{global\_send}(Y?, \_r(p,i), q)$ into $p$'s resolvent.
 -\item If $Y?$ is the reader of an imported pair---its paired writer carries a global writers table entry $(Y, o, k)$ with anchor $o$---then instead replace $Y?$ with the original name $\_r(o, k)$ and remove the entry: the name is \temph{forwarded}, and no goal is spawned.
--\item If $Y$ is the writer of an imported pair---$U_p$ has the record $(Y, o, k, s)$ with anchor $o$---then instead replace $Y$ in $T_p^\uparrow$ with the original name $\_w(o, k)$, remove the record and the \texttt{global\_send} goal watching $Y?$, and create no entry: the name is \temph{forwarded}, and $p$ leaves the link. Single occurrence puts this case out of reach once the value has been sent: an assigned writer has no further occurrence to export.
-+\item If $Y?$ is the reader of an imported pair---its paired writer carries a global writers table entry $(Y, o, k)$ with anchor $o$---then instead replace $Y?$ with the original name $\_r(o, k)$ and remove the entry: the name is \temph{forwarded}, and no goal is spawned. If $o = p$, then $p$ records $q$ among the holders of the link. If the value of the link is pending in $M_p$, then $p$ adds to $M_p$ a copy of it addressed to $q$ (\appref{app:requests-acks}{\arxivref}). Agent $q$ has the name from its anchor, and sends no request.
-+\item If $Y$ is the writer of an imported pair---$U_p$ has the record $(Y, o, k, s)$ with anchor $o$---then instead replace $Y$ in $T_p^\uparrow$ with the original name $\_w(o, k)$, remove the record and the \texttt{global\_send} goal watching $Y?$, and create no entry: the name is \temph{forwarded}, and $p$ leaves the link. If $o = p$, then $q$ replaces the agent in $p$'s entry at index $k$. Single occurrence puts this case out of reach once the value has been sent: an assigned writer has no further occurrence to export.
++\item If $Y$ is a writer: create entry $(Y, q)$ at index $i$ in $W'_p$, and replace $Y$ in $T_p^\uparrow$ with $\_w(p, i)$. If $p$ has a \texttt{global\_send} goal that Globalize spawned for $Y?$ and a name $\_r(p, j)$, then $i = j$. Otherwise $i$ is the next index.
++\item If $Y?$ is a reader: replace $Y?$ in $T_p^\uparrow$ with $\_r(p, i)$, and spawn goal $\texttt{global\_send}(Y?, \_r(p,i), q)$ into $p$'s resolvent. If $p$ has an entry $(Y, q')$ at an index $j > 0$, then $i = j$. Otherwise $i$ is the next index.
++\item If $Y?$ is the reader of an imported pair---its paired writer carries a global writers table entry $(Y, o, k)$ with anchor $o$---then instead replace $Y?$ with the original name $\_r(o, k)$ and remove the entry: the name is \temph{forwarded}, and no goal is spawned. If $o = p$, then $p$ records $q$ among the holders of the link. If the value of the link is pending in $M_p$, then $p$ adds to $M_p$ a copy of it addressed to $q$ (\appref{app:requests-acks}{\arxivref}). Agent $q$ has the name from its anchor, and sends no request unless it has forwarded the name before (Definition~\ref{def:localize}).
+ \item If $Y$ is the writer of an imported pair---$U_p$ has the record $(Y, o, k, s)$ with anchor $o$---then instead replace $Y$ in $T_p^\uparrow$ with the original name $\_w(o, k)$, remove the record and the \texttt{global\_send} goal watching $Y?$, and create no entry: the name is \temph{forwarded}, and $p$ leaves the link. Single occurrence puts this case out of reach once the value has been sent: an assigned writer has no further occurrence to export.
  \end{enumerate}
++So the names of the two ends of a pair that $p$ has exported have one index.
  \end{definition}
  
-@@ -77,7 +77,7 @@ The alternative we developed first and eliminated is variable migration---moving
+ Globalize and Localize follow a uniform principle: a global writers table entry is created at the agent that will receive an assignment on the link, and a \texttt{global\_send} goal is spawned at the agent that will send an assignment. Every global link has exactly one entry on one end and exactly one \texttt{global\_send} goal on the other. An imported end is marked---a reader by its entry, a writer by its record---so re-exporting it forwards the original name instead of anchoring a new link at the exporter.
+@@ -40,11 +41,17 @@ Globalize and Localize follow a uniform principle: a global writers table entry
+ Given agent $q$, remote agent $p$, and globalized term $T_p^\uparrow$, the \temph{localization by $q$}, written $T_q^\downarrow$, may update the global writers table $W'_q$ and the imported-writer records $U'_q$, and spawn goals into $q$'s resolvent, as follows. For each global name in $T_p^\uparrow$:
+ \begin{enumerate}
+ \item If $\_w(p, i)$: create fresh local pair $(Y_q, Y_q?)$, replace $\_w(p, i)$ with $Y_q$ (the writer) in $T_q^\downarrow$, add the record $(Y_q, p, i, s)$ to $U'_q$ with $s$ the sending agent, and spawn goal $\texttt{global\_send}(Y_q?, \_w(p,i), p)$ into $q$'s resolvent.\ifappendix{} If the sending agent is not $p$, the name was forwarded, and the value that goal produces is held (\Cref{app:held-links}).\fi
+-\item If $\_r(p, i)$: create fresh local pair $(Z_q, Z_q?)$, allocate the next index $k$ in $W'_q$, add entry $(Z_q, p, i)$, and replace $\_r(p, i)$ with $Z_q?$ (the reader) in $T_q^\downarrow$. If the sending agent is not $p$, the name was forwarded, and $q$ adds the request $(\texttt{req}(\_r(p,i)), p)$ to its outgoing messages---the request is how the anchor $p$ learns the reader's current holder.\ifappendix{} The request is held (\Cref{app:held-links}).\fi
++\item If $\_r(p, i)$: create fresh local pair $(Z_q, Z_q?)$, allocate the next index $k$ in $W'_q$, add entry $(Z_q, p, i)$, and replace $\_r(p, i)$ with $Z_q?$ (the reader) in $T_q^\downarrow$. If the sending agent is not $p$, the name was forwarded, and $q$ adds the request $(\texttt{req}(\_r(p,i)), p)$ to its outgoing messages---the request is how the anchor $p$ learns the reader's current holder.\ifappendix{} The request is held (\Cref{app:held-links}).\fi{} If the sending agent is $p$, and $q$ has forwarded the name before, then $q$ adds the same request, since the value may have come to $q$ before the name, and $q$ has dropped it then.\ifappendix{} This request is not held.\fi
+ \end{enumerate}
++If the other end of the link's pair is at $q$, then in place of these two cases $q$ \temph{joins} the two ends, and creates no pair:
++\begin{enumerate}
++\item[(\ia)] If $\_w(p, i)$, and $q$ has the entry $(Z, p, i)$, or $q = p$ and $p$ has an entry $(Z, s)$ at index $i$: replace $\_w(p, i)$ with $Z$ in $T_q^\downarrow$, and remove the entry.
++\item[(\ib)] If $\_r(p, i)$, and $q$ has the goal $\texttt{global\_send}(V?, \_w(p,i), p)$, or $q = p$ and $p$ has a goal $\texttt{global\_send}(V?, \_r(p,i), s)$, for a reader $V?$: replace $\_r(p, i)$ with $V?$ in $T_q^\downarrow$, and remove the goal and the record of the link, if there is one.
++\end{enumerate}
++If $q \ne p$, the link is then closed at $q$. Agent $q$ removes from its outgoing messages the request for $\_r(p,i)$, if it is there, and adds $(\texttt{gone}(\_w(p,i)), p)$ and $(\texttt{gone}(\_r(p,i)), p)$, at which $p$ removes its entry and its goal\ifappendix{} (\Cref{app:requests-acks})\fi.
+ \end{definition}
+ 
+-This design keeps all variables in the resolvent, enabling correct behaviour even when both ends of a variable pair are exported to the same or different agents. A re-exported reader or writer travels under its original name, so a link keeps one anchor however far its end moves.
++This design keeps all variables in the resolvent, enabling correct behaviour even when both ends of a variable pair are exported to different agents. When both come to one agent, the join gives it a pair, as in maGLP, so a goal that has a writer and its reader uses the value at once. A re-exported reader or writer travels under its original name, so a link keeps one anchor however far its end moves.
+ 
+ \input{sections/fig-madglp-example}
+ 
+@@ -57,7 +64,7 @@ A \temph{global link} between agents $p$ and $q$ implements a maGLP shared varia
+ The maGLP writer $X$ corresponds to $X_p$ and the reader $X?$ to $X_q?$; the inner ends $X_p?$ and $X_q$ have no maGLP counterpart. The mirror case, with writer held by $q$ and reader by $p$, has a local pair $(Y_p, Y_p?)$ and entry $(Y_p, q)$ at $p$, and a local pair $(Y_q, Y_q?)$, the record $(Y_q, p, i, p)$ in $U_q$, and spawned goal $\texttt{global\_send}(Y_q?, \_w(p,i), p)$ at $q$.
+ \end{definition}
+ 
+-A delivered value addressed by a reader name is retained by its sender as \emph{pending} until acknowledged: the receiver, upon assigning the entry's writer, sends an acknowledgement, which releases the pending value and closes the link, and records the acknowledging holder as the holder of every link whose reader name the value carried; a request for a pending value redirects it to the requester. Writer-name and serializer values are not acknowledged---their entries are fixed. Traffic matching no entry or pending value is stale (indices are never reused) and is dropped, unless it reaches an end its receiver lost in a crash or retired, which the receiver answers (\appref{app:requests-acks}{\arxivref}).
++A delivered value addressed by a reader name is retained by its sender as \emph{pending} until acknowledged: the receiver, upon assigning the entry's writer, sends an acknowledgement, which releases the pending value and closes the link, and records the acknowledging holder as the holder of every link whose reader name the value carried; a request for a pending value redirects it to the requester. Writer-name and serializer values are not acknowledged---their entries are fixed. Traffic matching no entry or pending value is stale (an index is of one pair) and is dropped, unless it reaches an end its receiver lost in a crash or retired, which the receiver answers (\appref{app:requests-acks}{\arxivref}).
+ 
+ \ifappendix
+ \mypara{Held Links}
+@@ -69,7 +76,7 @@ Global links parallel the encodings of synchronous into asynchronous communicati
+ \ifappendix
+ \begin{remark}[Global-Link Design and Cost]
+ \label{rem:global-link-design}
+-The alternative we developed first and eliminated is variable migration---moving one end of a shared pair to the other end's agent---whose defects are recorded in \Cref{app:dev-history}. A global link costs one \texttt{global\_send} goal at one end and one global writers table entry at the other; the goal and entry are released when the value is acknowledged. Message traffic per reader-name assignment is the value and its acknowledgement, plus one request after a re-export; a writer-name assignment is one message, however far the writer has been forwarded.
++The alternative we developed first and eliminated is variable migration---moving one end of a shared pair to the other end's agent---whose defects are recorded in \Cref{app:dev-history}. A global link costs one \texttt{global\_send} goal at one end and one global writers table entry at the other; the goal and entry are released when the value is acknowledged. Message traffic per reader-name assignment is the value and its acknowledgement, plus one request after a re-export; a writer-name assignment is one message, however far the writer has been forwarded. A join is two messages, and no value is sent then.
+ \end{remark}
+ \fi
+ 
+@@ -77,7 +84,7 @@ The alternative we developed first and eliminated is variable migration---moving
  %
  Each madGLP agent executes its local resolvent with FIFO scheduling, tracking three kinds of goals: \emph{active} (ready to reduce), \emph{suspended} (waiting on readers), and \emph{failed}. A reduction succeeds, suspends on a set $W$ of readers, or fails (Definition~\ref{def:reduction-suspend-fail}); when a reader in $W$ is later instantiated, the suspended goal is reactivated (Definition~\ref{def:reactivation-set}).
  

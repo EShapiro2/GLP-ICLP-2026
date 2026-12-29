@@ -1,3 +1,5 @@
+"""Two goals t(Y, Y?, Z) and e of agent q, to which agent p sends Y and Y? over two links: the example of the head of File 1.
+It counts the answers of 400 random runs: yes, no, or none when the two came in the other order.  By GLP T24, 2026-12-29."""
 import sys; sys.path.insert(0,__import__('os').path.dirname(__file__))
 import random,importlib; M=importlib.import_module('madglp-check-2026-12-29')
 def add(l):
