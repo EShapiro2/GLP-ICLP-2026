@@ -16,6 +16,8 @@ A paragraph that is rewritten is shown whole, first deleted and then inserted.
 The items rest on File 1, so CGLP takes the two files together.
 Item 67 takes the place of item 71 of File 1.
 
+**Lean has nothing of madGLP.**  Its definitions and proofs, items 1 to 74, were checked by hand and by random runs.  Lean has the result of item 75.
+
 **What changes**
 
 1. madGLP *joins* the two ends of a pair that meet at an agent: items 1 to 5, 8, 9, 17, 20, 26, 33 to 36, 73 and 74.
