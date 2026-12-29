@@ -18,7 +18,7 @@ Each item names the finding of Lean T3 that it repairs, 1 to 25, and the section
 2. The three papers have one Reduce: items 2, 41 and 78.
 3. dGLP applies a value until none is left to apply, in the body and in the goals that wait: item 54.
 4. maGLP has the runtime's ends of the two channels as two goals, `person` and `network`: item 11.
-5. The Reduce of maGLP differs from the Reduce of cGLP: items 11, 12, 64 and 65.
+5. The Reduce of maGLP differs from the Reduce of cGLP: items 11, 12, 64 and 67.
    - For some writers X of the goal, X? keeps its place, and its assignment is pending until a Communicate.
    - Example: `t(a, W, U?) :- e(W?, U).  e(a, yes).  e(_, no).`, and the goal `t(Y, Y?, Z)` of an agent q, to which another agent sent Y and Y? over two links.
    - cGLP and dGLP have the answer `yes` only.  maGLP has also `no`, since q may reduce the goal of `e` before the value of Y? comes back to q.

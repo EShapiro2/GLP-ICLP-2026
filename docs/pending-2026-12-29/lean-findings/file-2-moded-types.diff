@@ -1,0 +1,55 @@
+diff --git a/sections/glp-semantics.tex b/sections/glp-semantics.tex
+index 92d3ffc..43301c2 100644
+--- a/sections/glp-semantics.tex
++++ b/sections/glp-semantics.tex
+@@ -108,7 +108,49 @@ Theorem~\ref{thm:soundness} holds with ``well-typed'' replaced by ``well-typed w
+ 
+ \ifproofs
+ \begin{proof}
+-Definition~\ref{def:well-typed-clause-subtyping} says, in the terms of Lemma~\ref{lem:well-typing-preservation}(3), that in every variable pair of a clause the writer's type is a subtype of the dual of the reader's: for a body--body pair and a head--head pair by its clause~(a), both occurrences of a head--head pair being pending, and for a head--body pair by its clause~(b), the head occurrence being pending.  The lemma holds with (3) so weakened: Transfer then places a term conforming below a type $S'$ at a position of state $S$ or $S?$ with $S' <: S$, and conformance carries over by Definition~\ref{def:subtyping}---on produced structure the subtype's functors are contained in the supertype's (condition~1), and at each mode inversion the containment reverses (condition~2), which is the reversal the dual position makes (Remark~\ref{rem:subtyping-variance}).  The theorem follows as before.
++Let $\rho:(G_0,\emptyset)\to\cdots\to(G_n,\sigma_n)$ be a proper run of a program that is well-typed with subtyping, from a well-typed initial goal $G_0$, whose variable pairs satisfy condition~(a) of Definition~\ref{def:well-typed-clause-subtyping} for a body.  The type of a variable occurrence is as in the proof of Lemma~\ref{lem:well-typing-preservation}, the complement of the state its position reaches exactly where it is pending.  With this, conditions (a) and (b) of the definition are one: in every variable pair, the type of $X$ is a subtype of the dual of the type of $X?$.  The types of a program have no wildcard (Section~\ref{sec:typed-glp}).
++
++We say that $\sigma_i$ \emph{assigns} $X$ and $X?$ if $\{X?:=T\}\in\sigma_i$ for some $T$.  The assignment is \emph{uncommunicated} until a Communicate, or the Reduce that adds it, puts $T$ in the place of $X?$.  By the proof of Proposition~\ref{prop:so-preservation}, two claims hold for every $i\le n$.  Every variable occurs at most once in the goals $G_i$ and the terms of the uncommunicated assignments of $\sigma_i$, taken together.  No writer that $\sigma_i$ assigns occurs there, and no reader whose assignment has been communicated.
++
++Let a term $T$ be placed at a position of an input state $S$.  $T$ \emph{fits} $S$ if every path of $T$ conforms there, no variable of $T$ is pending, and every functor and constant of $T$ is at a consumed position.
++
++\emph{Transfer.}  Let $T$ fit $S$, and let $S'<:S$.  Then $T$ fits $S'$, and the type of each variable of $T$ at $S'$ is a subtype of its type at $S$.  Let $S=A?$ and $S'=B?$, so $A<:B$.  The path from the root of $T$ to a functor, a constant or a reader has consumed positions only, so it is on a simple prefix of $A$.  By condition~1 of Definition~\ref{def:subtyping}, $B$ accepts this prefix, so the path conforms at $S'$ too.  At a reader, let $A$ reach the type $A_1$ and $B$ the type $B_1$.  The simple prefixes of $A_1$ continue one of $A$, so $A_1<:B_1$, and the types of the reader are $B_1?<:A_1?$.  A writer of $T$ is not pending, so it is at a produced position, a mode inversion point of $A$.  By condition~2 its types are $B_1<:A_1$.
++
++\emph{Invariant.}  For every $i\le n$ there is a function $\Delta$ from the variables that have occurred in the run up to $(G_i,\sigma_i)$, and their paired variables, to types.  It maps a writer to an output type and a reader to an input type, and:
++\begin{enumerate}
++\item[(\ia)] $\Delta(X)<:\Delta(X?)?$ for every writer $X$;
++\item[(\ib)] every path of $G_i$ conforms to $D$, no variable of $G_i$ is pending, $G_i$ satisfies condition~4 of Definition~\ref{def:well-typed-clause}, and the type of each variable $V$ of $G_i$ is $\Delta(V)$;
++\item[(\ic)] for every uncommunicated $\{X?:=T\}\in\sigma_i$, $T$ fits $\Delta(X)?$, and the type there of each variable $V$ of $T$ is $\Delta(V)$; and
++\item[(\id)] every path of $G_0$ conforms to $D$ and no variable of $G_0$ is pending.  For every $\{X?:=T\}\in\sigma_i$, $T$ fits $\Delta(X)?$, and $T$ fits $\Delta(X?)$ if the assignment has been communicated.  In $G_0$ and in these places of $T$ the type $S$ of each occurrence of a variable is \emph{between}: $\Delta(X)<:S<:\Delta(X?)?$ for a writer $X$, and $\Delta(X?)<:S<:\Delta(X)?$ for a reader $X?$.
++\end{enumerate}
++
++\emph{Base} ($i=0$).  $\Delta(V)$ is the type of the one occurrence of $V$ in $G_0$, and the dual of the type of its paired variable if $V$ does not occur in $G_0$.  Condition~(a) is (\ia).
++
++\emph{Replacement.}  Let the invariant hold, and let $Y?$ be a reader with an uncommunicated assignment $\{Y?:=T\}$ that occurs in $G_i$ or in the term of another uncommunicated assignment.  Put $T$ in the place of $Y?$, so that the assignment is communicated.  Then the invariant holds, with $\Delta'$ in place of $\Delta$.  The place of $Y?$ has the state $\Delta(Y?)$, by (\ib) or (\ic), and $\Delta(Y?)<:\Delta(Y)?$ by (\ia).  So by Transfer $T$ fits $\Delta(Y?)$.  Let $\Delta'(V)$ be the type of $V$ there for each variable $V$ of $T$, and $\Delta(V)$ for every other $V$.  So $\Delta'(V)<:\Delta(V)$ for every $V$.  With this (\ia) holds, and a type that is between with $\Delta$ is between with $\Delta'$.  Each variable of $T$ has one occurrence in the goals and the terms of the uncommunicated assignments, so (\ib) and (\ic) hold of the types.  No writer that $\sigma_i$ assigns is a variable of $T$, nor is $Y?$, nor a reader whose assignment has been communicated, so $\Delta'$ and $\Delta$ are the same for them.  So (\id) holds, by (\ic) for $T$ at $\Delta(Y)?$ and by the choice of $\Delta'$ for $T$ at $\Delta(Y?)$.  If $Y?$ is in a goal, its place is a consumed position, and by condition~4 of the functors above it the path to it from the root has exactly one mode inversion.  Every functor and constant of $T$ is at a consumed position, so condition~4 holds of the new goal.  If $Y?$ is in the term $T_1$ of an assignment, then every functor and constant of the new $T_1$ is at a consumed position, so (\ic) holds of $T_1$, and by (\ia) also (\id).
++
++\emph{Communicate} is a Replacement.
++
++\emph{Reduce.}  Unit goal $A\in G_{i-1}$ reduces with the first applicable clause $C=(H\mathrel{\texttt{:-}}B)$, renamed apart, via writer mgu $\hat\sigma$.  $(G_i,\sigma_i)$ is the result of three steps from $(G_{i-1},\sigma_{i-1})$:
++\begin{enumerate}
++\item Replace $A$ by $B$, and add the assignment $\{Z?:=Z\hat\sigma\}$ for each writer $Z$ that $\hat\sigma$ assigns.
++\item While a reader that step~1 assigns occurs in $B$ or in the term of an assignment of step~1, make the Replacement of such a reader in whose term none occurs.
++\item Remove the assignments to the readers of the writers of $C$.
++\end{enumerate}
++As $\hat\sigma$ is acyclic, step~2 has such a reader and ends.  The proof of Proposition~\ref{prop:so-preservation} has these steps, so the two claims on occurrences hold after each.  So it is enough that the invariant holds after step~1.  Let $\Delta$ map each variable of $C$ to the type of its occurrence in $C$, and a variable that does not occur in $C$, and whose paired variable does, to the dual of the type of the latter.  The variables of $C$ are new in the run, since it is proper.  So (\ia) holds, and (\ib) holds of $B$.
++
++Matching $A$ against $H$ is as in the proof of Lemma~\ref{lem:well-typing-preservation}: $\hat\sigma$ assigns writers of $A$ and input slots of $H$, and the two terms have the same state at each joint position.
++\begin{itemize}
++\item Let $Z$ be a writer of $A$, at a position of state $S$, so $\Delta(Z)=S$.  $Z\hat\sigma$ is a subterm of $H$ at a position of state $S$, a produced one, where every variable of it is pending.  The path to it from the root of $H'$ has a mode inversion, so by condition~4 every functor and constant of it is at a produced position.  With $Z\hat\sigma$ placed at $S?$, every path of $Z\hat\sigma$ conforms, no variable is pending, each variable has the same type, and every functor and constant is at a consumed position.
++\item Let $Z$ be an input slot of $H$, at a position of state $S$, a consumed one, so $\Delta(Z)=S?$.  $Z\hat\sigma$ is a subterm of $A$ at a position of state $S$, where no variable of it is pending.  The path to it from the root of $A'$ has a mode inversion, so by condition~4 every functor and constant of it is at a consumed position.
++\end{itemize}
++In both cases $Z\hat\sigma$ fits $\Delta(Z)?$, and the type there of each variable $V$ of it is $\Delta(V)$.  By (\ia) this type is between.  So (\ic) and (\id) hold.
++
++\emph{Outcome.}  $G_0\sigma_i^\star$ is the result of finitely many steps from $G_0$, each of which replaces one occurrence of $X$ or of $X?$ by $T$, for some $\{X?:=T\}\in\sigma_i$.  We show that after each step every path conforms to $D$, and that for each occurrence of a variable that $\sigma_i$ assigns, its type $S$ is between, or the variable is a reader $X?$ with an uncommunicated assignment and $S<:\Delta(X)?$.  At first this holds by (\id).  Let a step replace an occurrence of $X$ or $X?$, of type $S$.  Let $M$ be $S$ for $X?$ and $S?$ for $X$, so $T$ comes to a position of state $M$ or $M?$, and $M<:\Delta(X)?$.  $T$ fits $\Delta(X)?$, so by Transfer $T$ fits $M$.  So every path of $T$ conforms at $M$, and at $M?$, where the modes are complemented, and each variable of $T$ has one type at the two.
++\begin{itemize}
++\item If the assignment has been communicated, then $\Delta(X?)<:M$, and $T$ fits $\Delta(X?)$ too.  By Transfer from $\Delta(X)?$ to $M$, and from $M$ to $\Delta(X?)$, the type of each occurrence of a variable of $T$ at $M$ is between its types at $\Delta(X?)$ and $\Delta(X)?$.  Both are between by (\id), and so it is.
++\item If it is uncommunicated, let $V$ be a variable of $T$.  By (\ic) and Transfer, its type at $M$ is a subtype of $\Delta(V)$.  No writer that $\sigma_i$ assigns occurs in $T$, and no reader whose assignment has been communicated.  So if $\sigma_i$ assigns $V$, then $V$ is a reader $Z?$ with an uncommunicated assignment, and $\Delta(Z?)<:\Delta(Z)?$ by (\ia).
++\end{itemize}
++So every path of the moded-atoms outcome of $\rho$ conforms to $D$, in particular every output path.
+ \end{proof}
+ \fi
+ 
