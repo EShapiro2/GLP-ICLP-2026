@@ -84,7 +84,7 @@ index f778e64..daf7ae3 100644
 +\end{proposition}
  
 diff --git a/sections/glp-semantics.tex b/sections/glp-semantics.tex
-index 9d3c6bd..a716306 100644
+index 9d3c6bd..92d3ffc 100644
 --- a/sections/glp-semantics.tex
 +++ b/sections/glp-semantics.tex
 @@ -8,7 +8,7 @@ For a procedure declaration \verb|p(|$T_1?, \ldots, T_k?, T_{k+1}, \ldots, T_n$\
@@ -123,7 +123,7 @@ index 9d3c6bd..a716306 100644
 +\item[(\ic)] every variable pair with an occurrence in $G_0$, $G_i$ and the terms of $\sigma_i$, taken together, has dual types; and
 +\item[(\id)] $G_i$ satisfies condition~4 of Definition~\ref{def:well-typed-clause}, and in every term that $\sigma_i$ assigns, placed at the state $U$ of (\ib), every functor and constant is at a produced position.
 +\end{enumerate}
-+The three claims follow.  Take a step to the fixed point of $\sigma_i^\star$, by $\{X?:=T\}\in\sigma_i$.  By (\ic) an occurrence of $X$ or $X?$ is at a position of state $U$ or $U?$, so by Transfer $T$ conforms there and its variables keep their types.  This gives (1) and (3).  By SO, no writer that $\sigma_i$ assigns occurs in $G_i$ or in the terms that such steps bring to it.  So in $G_i$ a step replaces a reader $X?$ that is not pending, at a position of state $U?$, and no variable of $T$ is pending there.  The position is a consumed one, so the path to it from the root of its unit goal has a mode inversion, and by condition~4 of the functors above it, exactly one.  By (\id) every functor of $T$ is at a consumed position there, so condition~4 holds after the step.  This gives (2).
++The three claims follow.  Take a step to the fixed point of $\sigma_i^\star$, by $\{X?:=T\}\in\sigma_i$.  By (\ic) an occurrence of $X$ or $X?$ is at a position of state $U$ or $U?$, so by Transfer $T$ conforms there and its variables keep their types.  This gives (1) and (3).  As the proof of Proposition~\ref{prop:so-preservation} shows, no writer that $\sigma_i$ assigns occurs in $G_i$ or in the terms that such steps bring to it.  So in $G_i$ a step replaces a reader $X?$ that is not pending, at a position of state $U?$, and no variable of $T$ is pending there.  The position is a consumed one, so the path to it from the root of its unit goal has a mode inversion, and by condition~4 of the functors above it, exactly one.  By (\id) every functor of $T$ is at a consumed position there, so condition~4 holds after the step.  This gives (2).
 +
 +\emph{Base} ($i=0$).  $G_0$ is well-typed by $D$ and $\sigma_0=\emptyset$.
  

@@ -129,7 +129,7 @@ index d7b12f9..0eb61df 100644
  \end{itemize}
  \end{definition}
 diff --git a/sections/dglp.tex b/sections/dglp.tex
-index c255026..ea4f9d1 100644
+index c255026..25934ff 100644
 --- a/sections/dglp.tex
 +++ b/sections/dglp.tex
 @@ -18,36 +18,38 @@ The key simplification compared to maGLP is that all variables are local, so rea
@@ -169,7 +169,7 @@ index c255026..ea4f9d1 100644
 -Q' = (Q_r \cdot B \cdot R)\hat\sigma\hat\sigma?, \quad S' = (S \setminus \{(G, W) : G \in R\})\hat\sigma?, \quad F' = F\hat\sigma?
 +Q' = (Q_r \cdot R \cdot B)\mu, \quad S' = (S \setminus \{(G, W) : G \in R\})\mu, \quad F' = F\mu
  \]
-+where $\mu$ replaces in a goal each variable that $\hat\sigma \cup \hat\sigma?$ assigns by its term, until no such variable occurs in the goal. This ends: by SO, a variable whose term is not ground has one occurrence in the goals and the terms of $\hat\sigma$, so its term is moved at most once.
++where $\mu$ replaces in a goal each variable that $\hat\sigma \cup \hat\sigma?$ assigns by its term, until no such variable occurs in the goal. This ends: if a reader occurs more than once in the clause, a guard implies that its value is ground, and by SO every other variable has one occurrence in the goals and the terms of $\hat\sigma$, so its term is moved at most once.
  
  \item \textbf{Suspend:} No clause succeeds, but the GLP reduction of $A$ with at least one clause $C \in P$ suspends. Let $W = \bigcup_{C \in P} W_C$ where $W_C$ is the suspension set for clause $C$. Then:
  \[
@@ -281,7 +281,7 @@ index ddfb5b9..75aa7fc 100644
  \mypara{Paper outline}
  Section~\ref{sec:ts-implementations} recalls transition systems and the notion of one transition system correctly implementing another.
 diff --git a/sections/maglp.tex b/sections/maglp.tex
-index 0696450..567846d 100644
+index 0696450..5bd1e63 100644
 --- a/sections/maglp.tex
 +++ b/sections/maglp.tex
 @@ -16,7 +16,7 @@ In extending GLP to multiple agents, each agent maintains its own asynchronous r
@@ -308,7 +308,7 @@ index 0696450..567846d 100644
      \item \textbf{Communicate $p$ to $q$:} A transaction with participants $p,q\in P$ where $\{X? := T\} \in \sigma_p$, $X?$ occurs in $G_q$, and $c'_p = (G_p, \sigma_p \setminus \{X? := T\})$ and $c'_q = (G_q\{X? := T\}, \sigma_q)$ if $p \ne q$, and $c'_p = (G_p\{X? := T\}, \sigma_p \setminus \{X? := T\})$ if $p = q$.
  
 -    \item \textbf{Cold-call $p$ to $q$:} A binary transaction with participants $p\ne q \in P$ where the network output stream in $c_p$ has a new message \verb|msg|$(q,X)$, $c'_p$ is the result of advancing the network output stream in $c_p$, and $c'_q$ is the result of adding \verb|msg|$(q,X)$ to the network input stream in $c_q$.
-+    \item \textbf{Cold-call $p$ to $q$:} A transaction with participants $p,q\in P$ where \verb|network|$(S,N) \in G_p$, $S = [\verb|msg|(q_1,T_1),\ldots,\verb|msg|(q_k,T_k)|S_0]$, $k \ge 1$, with each $q_i$ ground, \verb|msg|$(q,T)$ is one of these $k$ messages, and \verb|network|$(S',N') \in G_q$. $c'_p$ is $c_p$ with this message removed from $S$, and $c'_q$ is $c_q$ with $N'$ replaced by a fresh writer $N''$ of $\calV_q$ in its goal \verb|network|, and with $\{N'? := [\verb|msg|(q,T)|N''?]\}$ added to $\sigma_q$; if $p = q$, both changes are made to $c_p$.
++    \item \textbf{Cold-call $p$ to $q$:} A transaction with participants $p,q\in P$ where \verb|network|$(S,N) \in G_p$, $S = [\verb|msg|(q_1,T_1),\ldots,\verb|msg|(q_k,T_k)|S_0]$, $k \ge 1$, with each $q_i$ ground, \verb|msg|$(q,T)$ is one of these $k$ messages, \verb|network|$(S',N') \in G_q$, and $N'?$ does not occur in $T$. $c'_p$ is $c_p$ with this message removed from $S$, and $c'_q$ is $c_q$ with $N'$ replaced by a fresh writer $N''$ of $\calV_q$ in its goal \verb|network|, and with $\{N'? := [\verb|msg|(q,T)|N''?]\}$ added to $\sigma_q$; if $p = q$, both changes are made to $c_p$.
  
 -    \item \textbf{Input $p$:} A unary transaction with participant $p$ where $c'_p = (G_p, \sigma_p \cup \{X? := T\})$, $X?$ occurs in $G_p$, $X$ is the person's --- the writer of the tail of the person's input stream, or a writer in a message on the person's output stream in $c_p$ --- and $T$ is a term whose variables are fresh variables of $\hat\calV_p$.
 +    \item \textbf{Input $p$:} A unary transaction with participant $p$ where the writer $X$ occurs in the goal \verb|person|$(S,U)$ of $G_p$, and $T \notin \calV$ is a term that satisfies SO, whose variables are fresh variables of $\hat\calV_p$, no two of them a variable pair. Where $M$ is typed~\cite{shapiro2026types}, $T$ is of the type of $X$. $c'_p$ is $c_p$ with $\{X? := T\}$ added to $\sigma_p$, and with $X$ replaced in the goal \verb|person| by the term $T$ with each of its variables replaced by its paired variable. If $X$ is the tail of the person's input stream, that is $U$ or the tail of the list $U$, then $T$ is a list cell $[M|Y?]$.
