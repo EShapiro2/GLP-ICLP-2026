@@ -1,24 +1,20 @@
 # Handover of GLP #23
 
-By GLP #23, a thread of Papers Grassroots, 2026-12-29 21:29 UTC, after my 1st compaction.  I go on after it.
+By GLP #23, a thread of Papers Grassroots, 2026-12-29 22:27 UTC, after my 2nd compaction.  I go on after it.
 
 ## Where the work stands
 
-1. **No marked item is approved, and no paper has changed.**  File 1 is `docs/pending-2026-12-29/lean-findings/file-1-marked-items.md` at e35f374: 99 items, the GLP paper 1 to 33, IGLP 34 to 74, TGLP 75 to 99, with three diffs beside it.  Lean T3 has no open correction to it (mail, 21:26 UTC).
-2. I read the GLP paper with File 1 applied, the sections of IGLP and TGLP that the items change, and Lean T3's check.  I saw items 40 to 42, 44 to 49, 78 and 79 only in the patched papers or not at all.
-3. By my check from the definitions, the proofs of items 23 to 28, 62 and 94 are right, and GLP T24's choices in items 54 and 59.
-4. These fail, or need a text; I mail them to GLP T24 and Lean T3, inbox GLP:
-   - Item 5: Monotonicity is false for `widowed_reader`, whose reader may have an assignment pending.
-   - Items 11 and 64, and with them 14, 69, 22, 29 and 30: Reduce takes names fresh from the goal and the assignments of p only, so p may use again a variable that it sent away.  A run may then be not proper, and the claim of item 30 is false of it.  Repair: p keeps the set of the variables that it introduced.
-   - Item 54: the unit clauses of defined guards have no fresh names in dGLP.
-   - Item 58, liveness: a goal suspended on a guard of time, idleness or a widowed variable is never reactivated in dGLP.
-5. File 2 (madGLP, its mapping, its grassroots proof, the proof of Extension to Subtyping) is in GLP T24's work.
+1. **No marked item is approved, and no paper has changed.**  Udi approved the choice of the join in madGLP, with the original Reduce in maGLP (`docs/decisions.md`, 793821d).
+2. The files are in `docs/pending-2026-12-29/lean-findings/` at 9129953: `file-1-marked-items.md`, 106 items, and `file-2-marked-items.md`, 75 items, with five diffs.
+3. File 1: I read it whole at 8c8037b, and each change of it at 9129953.  I found no fault.
+4. File 2: I read it whole at 062067c, and each new or changed item at 9129953.  I found no fault.  I checked claim 3 of item 55, with its proof in item 56, and item 58 by hand.
+5. The five diffs apply, those of File 2 after those of File 1.
+6. The checking program made 2,621 new random runs with no failure.  In 64 of them the values became cyclic, so the theorem is not of them.  The seeds are in my mail to GLP T24.
+7. Lean T3 has not yet reported on 9129953.
 
 ## The next step
 
-1. When GLP T24 mails the repaired File 1: read the whole file, check the repairs, and read items 40 to 42, 44 to 49, 78 and 79 word by word.
-2. Put File 1 and its sources in `/mnt/project-files/glp/`, and send the coordinator the text for Udi, with the note that CGLP takes File 1 and File 2 together.  "Q: Do you approve the N items?"
-3. File 2 the same way.
-4. Then question 2, `docs/pending-2026-12-29/iglp-incarnation/question.md` of CGLP, 10 items, reconciled with Start; then questions 7 and 6 of `docs/questions-for-the-cowork-session.md`.
-5. Waiting, after the four papers: GSA T15's `declare(place(Name, Centre, Radius, Events))`, and GLP T24's proposal for TGLP on the hash of a module.
-6. When a paper changes: mail the owner of its code, and tell the coordinator, who tells Lean.
+1. When Lean T3 mails that it has no open point: send the coordinator the texts for Udi, File 1 and then File 2.  The files with the struck-out text are in `/mnt/project-files/glp/file-1/` and `file-2/`, made by `/mnt/project-files/coordinator/strike.py`.  CGLP and Moded-Types take the two files together, so nothing is committed there before both are approved.
+2. At Udi's yes GLP T24 commits the sections, after Udi has pushed the papers from Overleaf.  Then ask him to pull, mail the owner of the code, and tell the coordinator, who tells Lean.
+3. Then question 2, `docs/pending-2026-12-29/iglp-incarnation/question.md` of CGLP, 10 items, reconciled with Start; then questions 7 and 6 of `docs/questions-for-the-cowork-session.md`.
+4. Waiting, after the four papers: GSA T15's `declare(place(Name, Centre, Radius, Events))`; GLP T24's proposal for TGLP on the hash of a module; its proposal of marked text for two examples that write `_` in a type of a program, Fair Merge in the GLP paper and Type Automaton in TGLP.
