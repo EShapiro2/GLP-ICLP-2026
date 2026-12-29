@@ -44,3 +44,8 @@ Appendix D, Guard predicates: the paragraph on reachable variables is five parag
 - **madGLP joins the two ends of a pair when they meet at an agent, and maGLP keeps the original Reduce.**  Udi, 2026-12-29 22:00:10 UTC, in the project Lean Grassroots: "yes", to "is that a yes to the join in madGLP, with your original Reduce kept in maGLP?".  He approved the choice, and each marked text still goes to him.
 - The reason: by the definitions of madGLP, an agent that gets both ends of a pair over two links does not know that they are a pair, so madGLP did not implement maGLP with the original Reduce (GLP T24, mail of 21:38 UTC).  Lean T3 proposed the join: Lean-Grassroots 684441c, `docs/both-ends-2026-12-29.md`.
 - The changed Reduce of maGLP, in items 11, 12, 27, 28, 64 and 67 of File 1 at 8c8037b, is dropped.  GLP #23 proposed it at 21:41 UTC and withdrew it at 21:58 UTC.
+
+## Factual corrections need no approval, 2026-12-29
+
+- Udi, 2026-12-29 22:31 UTC, in the project chat of Papers Grassroots: "no need to show me factual corrections (e.g. corrected numbers) for approval. remember that".  Every other change of a paper's text still comes to him marked.
+- By it these items of the two files at 9129953 do not go to him: 40, 42 and 76 of File 1 (which clause of merge swaps its inputs), and 71 and 72 of File 2 (reader marks in two tables of Example 1).  They are applied in the same commits as the approved items.  The other 103 and 73 items go to him.  GLP #23.
