@@ -1,9 +1,14 @@
-# File 2: madGLP and Extension to Subtyping | 75 items, marked
+# File 2: madGLP and Extension to Subtyping | 73 items, marked
 
 By GLP T24, 2026-12-29.
 
 These items and those of File 1 take the place of the 117 items.
 Items 1 to 74 are of IGLP, and item 75 is of TGLP.  The numbers are of this file.
+Items 71 and 72 are factual corrections, and by Udi's word of 2026-12-29 22:31 UTC they need no approval.
+They are in the diffs, and the other items keep their numbers.
+
+- Item 71, IGLP, Example 1, the first table: the assignment to Xs is [add|Xs1?], and not [add|Xs1].
+- Item 72, IGLP, Example 1, the second table: the same, and the assignment to Xs1 is [value(V)|Xs2?], and not [value(V?)|Xs2].
 
 The marks are against CGLP at e48554c and Moded-Types at 95fb7ab.
 An inserted text is underlined, and a deleted one is struck out.
@@ -646,25 +651,6 @@ Let ℱ̲ ̲b̲e̲ ̲t̲h̲e̲ ̲m̲a̲d̲G̲L̲P̲ ̲p̲r̲o̲t̲o̲c̲o̲l̲ �
 ## 70. IGLP, Detailed madGLP Example Traces, paragraph  (finding 23)
 
 This appendix provides complete formal traces for three madGLP examples: the client-monitor example (Program (Concurrent Monitor)), the friend-mediated introduction scenario (Bob sends X? to Alice and X to Charlie), and the edge case where both ends of a variable pair are sent to the same agent. T̲h̲e̲ ̲a̲s̲s̲i̲g̲n̲m̲e̲n̲t̲s̲ ̲t̲h̲a̲t̲ ̲a̲ ̲t̲a̲b̲l̲e̲ ̲s̲h̲o̲w̲s̲ ̲a̲r̲e̲ ̲t̲h̲o̲s̲e̲ ̲m̲a̲d̲e̲ ̲i̲n̲ ̲t̲h̲e̲ ̲r̲u̲n̲ ̲s̲o̲ ̲f̲a̲r̲.̲  
-
-## 71. IGLP, Example 1: Client-Monitor Communication, paragraph  (finding 23)
-
-**maGLP State**  
-**Agent p Resolvent** ‖ **Agent q Resolvent**  
-Xs1 ‖ Xs1?  
-**Assignments**  
-Xs := ~~[add|Xs1]~~ [̲a̲d̲d̲|̲X̲s̲1̲?̲]̲ ‖ Xs? := [add|Xs1?]  
-**Shared Pairs**: (Xs1@p, Xs1?@q)  
-
-## 72. IGLP, Example 1: Client-Monitor Communication, paragraph  (finding 23)
-
-**maGLP State**  
-**Agent p Resolvent** ‖ **Agent q Resolvent**  
-V?, Xs2 ‖ V, Xs2?  
-**Assignments**  
-Xs := ~~[add|Xs1]~~ [̲a̲d̲d̲|̲X̲s̲1̲?̲]̲ ‖ Xs? := [add|Xs1?]  
-Xs1 := ~~[value(V?)|Xs2]~~ [̲v̲a̲l̲u̲e̲(̲V̲)̲|̲X̲s̲2̲?̲]̲ ‖ Xs1? := [value(V)|Xs2?]  
-**Shared Pairs**: (V@q, V?@p), (Xs2@p, Xs2?@q)  
 
 ## 73. IGLP, Detailed madGLP Example Traces, Example 2, the changed parts  (the join)
 

@@ -1,4 +1,4 @@
-# File 1: cGLP, dGLP, maGLP and condition 4 of TGLP | 106 items, marked
+# File 1: cGLP, dGLP, maGLP and condition 4 of TGLP | 103 items, marked
 
 By GLP T24, 2026-12-29.
 
@@ -85,7 +85,7 @@ Section 5, grassroots.
 2. A target that is not an agent: repaired, items 11 and 12.  The message stays in the list, and later messages pass it.
 3. The program of the social graph: items 17 to 20 and 30 to 33.
    - The program that the paper prints is `programs/book/social_graph`, typed, with 17 tests.
-   - It is on a branch, and Code merges it at the yes to these items.
+   - It is on a branch, at 1d43d29c1.  Code merges it at the yes to these items, before the GLP paper has item 33.
 4. The condition for madGLP: File 2.
 
 Section 6, TGLP.
@@ -122,6 +122,13 @@ These are by hand:
 3. Items 34, 35 and 72 to 74 have the words on commutativity corrected.  Their claims on madGLP rest on File 2.
 
 **What else is not here**
+
+Items 40, 42 and 76 are factual corrections, and by Udi's word of 2026-12-29 22:31 UTC they need no approval.
+They are in the diffs, and the other items keep their numbers.
+
+- Item 40, IGLP, Example (Fair Merge): the first clause of `merge` swaps the inputs, and not the first two.
+- Item 42, IGLP, Example (Reduce and Communicate): the next Reduce matches the first clause again, and not the second.
+- Item 76, TGLP, Example (Fair Merge): as item 40.
 
 1. The arXiv version of the GLP paper takes the same items.
 2. LaTeX labels.  The three papers compile with the changes, and each reference has its label.
@@ -416,16 +423,6 @@ The implementation mapping τ (written σ in [shapiro2021multiagent, Lewis and S
 **Definition (Substitutions and Assignments [GLP]).**  
 A GLP *writer assignment* is a term of the form X := T, X∈𝒱, T∉𝒱, ~~satisfying SO.~~ w̲h̲e̲r̲e̲ ̲T̲ ̲s̲a̲t̲i̲s̲f̲i̲e̲s̲ ̲S̲O̲ ̲a̲n̲d̲ ̲n̲e̲i̲t̲h̲e̲r̲ ̲X̲ ̲n̲o̲r̲ ̲X̲?̲ ̲o̲c̲c̲u̲r̲s̲ ̲i̲n̲ ̲T̲.̲ Similarly, a GLP *reader assignment* is a term of the form X? := T, X?∈𝒱?, T∉𝒱, ~~satisfying SO.~~ w̲h̲e̲r̲e̲ ̲T̲ ̲s̲a̲t̲i̲s̲f̲i̲e̲s̲ ̲S̲O̲ ̲a̲n̲d̲ ̲n̲e̲i̲t̲h̲e̲r̲ ̲X̲ ̲n̲o̲r̲ ̲X̲?̲ ̲o̲c̲c̲u̲r̲s̲ ̲i̲n̲ ̲T̲.̲ A *writers (readers) substitution* σ is the substitution implied by a set of writer (reader) assignments ~~that jointly satisfy SO.~~ t̲o̲ ̲d̲i̲s̲t̲i̲n̲c̲t̲ ̲w̲r̲i̲t̲e̲r̲s̲ ̲(̲r̲e̲a̲d̲e̲r̲s̲)̲;̲ ̲i̲t̲ ̲r̲e̲p̲l̲a̲c̲e̲s̲ ̲e̲a̲c̲h̲ ̲o̲f̲ ̲t̲h̲e̲s̲e̲ ̲v̲a̲r̲i̲a̲b̲l̲e̲s̲ ̲b̲y̲ ̲i̲t̲s̲ ̲t̲e̲r̲m̲ ̲o̲n̲c̲e̲.̲ Given a writers assignment X := T, its *readers counterpart* is X? := T, and given a writers substitution σ, its *readers counterpart* σ? is the readers substitution defined by X?σ? = Xσ. Given a reader assignment X? := T, its *writers counterpart* is X := T, and given a readers substitution ~~σ, its *writers counterpart* σ!~~ τ̲,̲ ̲i̲t̲s̲ ̲*w̲r̲i̲t̲e̲r̲s̲ ̲c̲o̲u̲n̲t̲e̲r̲p̲a̲r̲t̲* ̲τ̲!̲ is the writers substitution defined by ~~Xσ! = X?σ.~~ X̲τ̲!̲ ̲=̲ ̲X̲?̲τ̲.̲ The *pair completion* of a readers substitution σ is σ⋆ = σ ∪ σ!, applied to a fixed point; σ is *acyclic* if it has one, and a writers substitution is acyclic if its readers counterpart is.  
 
-## 40. IGLP, GLP Syntax and Operational Semantics, Example (Fair Merge)  (audit 8, item 88)
-
-**Example (Fair Merge).**  
-The concurrent logic program fairly merges two streams:  
-    `merge([X|Xs], Ys, [X?|Zs?]) :- merge(Ys?, Xs?, Zs).`  
-    `merge(Xs, [Y|Ys], [Y?|Zs?]) :- merge(Xs?, Ys?, Zs).`  
-    `merge(Xs, [], Xs?).`  
-    `merge([], Ys, Ys?).`  
-In the goal `merge([1,2,3|In1?],[a,b|In2?],Out)`, the writer `Out` is the output stream `merge` produces, and the readers `In1?`, `In2?` are open input-stream tails that other processes extend by assigning their paired writers `In1`, `In2`. The first ~~two clauses swap inputs in their recursive calls,~~ c̲l̲a̲u̲s̲e̲ ̲s̲w̲a̲p̲s̲ ̲t̲h̲e̲ ̲i̲n̲p̲u̲t̲s̲ ̲i̲n̲ ̲i̲t̲s̲ ̲r̲e̲c̲u̲r̲s̲i̲v̲e̲ ̲c̲a̲l̲l̲,̲ ensuring fairness when both streams are available; when neither input has a list cell (both start with a reader), the goal suspends until one is assigned. Different scheduling of assignments to `In1` and `In2` may yield different output interleavings.  
-
 ## 40a. IGLP, GLP Syntax and Operational Semantics, paragraph  (GLP #23, 21:30 UTC)
 
 Guards have three-valued semantics: each guard predicate defines its *success* condition; a guard *suspends* if it does not succeed but some instance of it under a readers substitution would succeed; it *fails* if no such instance exists. A̲ ̲w̲a̲i̲t̲i̲n̲g̲ ̲g̲u̲a̲r̲d̲ ̲(̲R̲e̲m̲a̲r̲k̲ ̲(̲W̲a̲i̲t̲i̲n̲g̲ ̲G̲u̲a̲r̲d̲s̲)̲)̲ ̲s̲u̲s̲p̲e̲n̲d̲s̲ ̲a̲l̲s̲o̲ ̲w̲h̲i̲l̲e̲ ̲i̲t̲ ̲w̲a̲i̲t̲s̲ ̲f̲o̲r̲ ̲w̲h̲a̲t̲ ̲m̲a̲y̲ ̲c̲o̲m̲e̲ ̲w̲i̲t̲h̲ ̲n̲o̲ ̲r̲e̲a̲d̲e̲r̲ ̲a̲s̲s̲i̲g̲n̲e̲d̲.̲ A conjunction succeeds if all members succeed, suspends if any member suspends and none fail, and fails if any member fails. The GLP reduction of Definition (GLP Goal/Clause Reduction) is augmented to succeed if the guard also succeeds, and the suspension set of Definition (Reduction Suspension and Failure) below likewise collects the readers blocking a suspended guard. The guard and system-predicate reference appears in [GLP].  
@@ -441,11 +438,6 @@ A transition system cGLP = (𝒞, c₀, 𝒯, ∼) is a *cGLP transition system*
   (a) **Reduce:** there exists a unit goal A ∈ G such that C ∈ P is the first clause for which the GLP reduction of A with ~~C~~ C̲,̲ ̲r̲e̲n̲a̲m̲e̲d̲ ̲a̲p̲a̲r̲t̲ ̲f̲r̲o̲m̲ ̲G̲ ̲a̲n̲d̲ ̲σ̲,̲ succeeds with result (B, σ̂), σ̂ is acyclic, G' = (G ∖ {A}) ∪ B(σ̂?)⋆, and σ' = σ ~~∘~~ ∪̲ τ is acyclic, where τ is the restriction of (σ̂?)⋆ to the readers of the writers of A.  
   (b) **Communicate:** {X? := T} ∈ σ, X?∈ G, G' = G{X? := T}, and σ' = σ.  
 4. ∼, the *cGLP transition equivalence*, relates t₁ ∼ t₂ iff either both are Reduce transitions reducing the same goal (by identity, Definition (Goal Identity)) with the same clause, or both are Communicate transitions applying the counterpart of the same writer assignment to the same goal (by identity)  
-
-## 42. IGLP, GLP Syntax and Operational Semantics, Example (Reduce and Communicate)  (audit 8, item 88)
-
-**Example (Reduce and Communicate).**  
-Continuing Example (Writer MGU and Reduction), the Reduce transition produces the new goal G' = {`merge([a,b|In2?], [2,3|In1?], Zs)`}: the body of the clause with the head writers' values applied, `Ys?` taking `[a,b|In2?]` and `Xs?` taking `[2,3|In1?]`. The goal writer `Out` is assigned `[X?|Zs?]`, that is `[1|Zs?]` with `X`'s value applied, and its reader `Out?` is elsewhere, so ~~`Out?:`[1|Zs?]=~~ O̲u̲t̲?̲:̲=̲\[̲1̲|̲Z̲s̲?̲\]̲ is added to σ, to be communicated. The new goal is ready for the next Reduce, which will match the ~~second clause (swapping the inputs back).~~ f̲i̲r̲s̲t̲ ̲c̲l̲a̲u̲s̲e̲ ̲a̲g̲a̲i̲n̲,̲ ̲a̲n̲d̲ ̲s̲w̲a̲p̲ ̲t̲h̲e̲ ̲i̲n̲p̲u̲t̲s̲ ̲b̲a̲c̲k̲.̲  
 
 ## 43. IGLP, GLP Syntax and Operational Semantics, Definition (Proper Run, Outcome)  (finding 22)
 
@@ -673,16 +665,6 @@ Our showing that shared variables spanning agents can be implemented by local va
 ## 75. TGLP, Introduction, paragraph  (finding 1; audit 6)
 
 A GLP program is *well-typed* if three conditions hold. First, *output conformance*: each clause's head and body must have paths accepted by the declared ~~types.~~ t̲y̲p̲e̲s̲,̲ ̲a̲n̲d̲ ̲p̲l̲a̲c̲e̲ ̲n̲o̲ ̲f̲u̲n̲c̲t̲o̲r̲ ̲a̲t̲ ̲a̲ ̲p̲o̲s̲i̲t̲i̲o̲n̲ ̲w̲h̲e̲r̲e̲ ̲t̲h̲e̲ ̲o̲t̲h̲e̲r̲ ̲p̲a̲r̲t̲y̲ ̲g̲i̲v̲e̲s̲ ̲t̲h̲e̲ ̲v̲a̲l̲u̲e̲.̲ Second, *input coverage*: every input path permitted by the type must be accepted by some clause. Third, *variable-pair compatibility*: a writer X and its paired reader X? have dual types, relaxed in Section (Subtyping) to the type of X being a *subtype* of the dual of the type of X? [gay2005subtyping].  
-
-## 76. TGLP, Syntax, Example (Fair Merge)  (audit 8, item 88)
-
-**Example (Fair Merge).**  
-Consider the standard concurrent logic program for fairly merging two streams, written in GLP:  
-    `merge([X|Xs], Ys, [X?|Zs?]) :- merge(Ys?, Xs?, Zs).`  
-    `merge(Xs, [Y|Ys], [Y?|Zs?]) :- merge(Xs?, Ys?, Zs).`  
-    `merge(Xs, [], Xs?).`  
-    `merge([], Ys, Ys?).`  
-and the goal `merge([1,2,3|Xs?],[a,b|Ys?],Zs)`. Both the goal and each clause satisfy SO, and each clause satisfies SRSW. The first ~~two clauses swap inputs in recursive calls,~~ c̲l̲a̲u̲s̲e̲ ̲s̲w̲a̲p̲s̲ ̲i̲n̲p̲u̲t̲s̲ ̲i̲n̲ ̲i̲t̲s̲ ̲r̲e̲c̲u̲r̲s̲i̲v̲e̲ ̲c̲a̲l̲l̲,̲ ensuring fairness when both streams are available.  
 
 ## 77. TGLP, Operational Semantics, Definition (Writers Substitution, Assignment, Readers Substitution and Counterpart)  (finding 9; audit 1)
 
