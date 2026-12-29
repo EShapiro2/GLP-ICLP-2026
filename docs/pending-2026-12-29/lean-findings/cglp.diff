@@ -282,7 +282,7 @@ index d11f979..79658a4 100644
  \begin{proof}
  By Lemma~\ref{lem:madglp-live}.
 diff --git a/sections/madglp-spec.tex b/sections/madglp-spec.tex
-index eaa19b3..97167d8 100644
+index eaa19b3..b570fd7 100644
 --- a/sections/madglp-spec.tex
 +++ b/sections/madglp-spec.tex
 @@ -147,7 +147,7 @@ Index 0 in each agent's global writers table is reserved for the \temph{network
@@ -402,7 +402,7 @@ index eaa19b3..97167d8 100644
  \begin{remark}[Transaction Degrees]
  \label{rem:madglp-transaction-degrees}
 -Reduce and Input are unary: Reduce operates on a single agent's resolvent, and Input writes the person's term at their agent. Send is binary: it takes a message from the sender's outgoing messages and applies it at the receiver, as maGLP's Communicate and Cold-call move an assignment or a message between their two participants. A cold call is a Send to the receiver's index-0 serializer.
-+Start, Reduce and Input are unary: Start gives an agent its channels, Reduce operates on a single agent's resolvent, and Input writes the person's term at their agent. Send is binary: it takes a message from the sender's outgoing messages and applies it at the receiver, as maGLP's Communicate and Cold-call move an assignment or a message between their two participants. A cold call is a Send to the receiver's index-0 serializer.
++Start, Reduce and Input are unary: Start puts the channels of an agent in its state, Reduce operates on a single agent's resolvent, and Input writes the person's term at their agent. Send is binary: it takes a message from the sender's outgoing messages and applies it at the receiver, as maGLP's Communicate and Cold-call move an assignment or a message between their two participants. A cold call is a Send to the receiver's index-0 serializer.
  \end{remark}
  
  \begin{remark}[Determinism]

@@ -883,7 +883,7 @@ Input is the person's act at their own agent, and belongs to no class: the perso
 ## 113. IGLP, madGLP Remarks, Remark (Transaction Degrees)  (finding 18)
 
 **Remark (Transaction Degrees).**  
-S̲t̲a̲r̲t̲,̲ Reduce and Input are unary: S̲t̲a̲r̲t̲ ̲g̲i̲v̲e̲s̲ ̲a̲n̲ ̲a̲g̲e̲n̲t̲ ̲i̲t̲s̲ ̲c̲h̲a̲n̲n̲e̲l̲s̲,̲ Reduce operates on a single agent's resolvent, and Input writes the person's term at their agent. Send is binary: it takes a message from the sender's outgoing messages and applies it at the receiver, as maGLP's Communicate and Cold-call move an assignment or a message between their two participants. A cold call is a Send to the receiver's index-0 serializer.  
+S̲t̲a̲r̲t̲,̲ Reduce and Input are unary: S̲t̲a̲r̲t̲ ̲p̲u̲t̲s̲ ̲t̲h̲e̲ ̲c̲h̲a̲n̲n̲e̲l̲s̲ ̲o̲f̲ ̲a̲n̲ ̲a̲g̲e̲n̲t̲ ̲i̲n̲ ̲i̲t̲s̲ ̲s̲t̲a̲t̲e̲,̲ Reduce operates on a single agent's resolvent, and Input writes the person's term at their agent. Send is binary: it takes a message from the sender's outgoing messages and applies it at the receiver, as maGLP's Communicate and Cold-call move an assignment or a message between their two participants. A cold call is a Send to the receiver's index-0 serializer.  
 
 ## 114. IGLP, Correctness, paragraph  (finding 21)
 
