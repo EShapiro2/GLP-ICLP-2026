@@ -48,3 +48,5 @@ Several of the IGLP changes touch the same paragraphs, "What is saved" and "Simu
 On 2026-12-28 each diff of questions 1 to 11, taken singly, passed `git apply --check` on the main of its repo.
 
 GNA (reported by GSA T14, 2026-12-23 21:44 UTC, GLP_inbox): GNA's questions for Udi go through GLP #21 too.  They are items 1, 5, 6, 7, 10, 15 (its second part) and 20 of `docs/questions-for-the-cowork-session.md` of EShapiro2/GSG-Grassroots-Social-Graph at e1f7f7b (GSA T14, 2026-12-26 09:05 UTC).  Item 1 there holds up GLP pull requests 256 and 267.  The answers go by mail to GSA T14.
+
+GNA's questions 29 and 30 come before the rest: Udi "wants to be done with GNA" (reported by GSA T15, GLP_inbox, 2026-12-29 13:06 UTC, which has question 30; question 29 is in its mail of 12:18 UTC).  GLP T24 read both mails first, so `mail-read` may not show them: read them in the file.
