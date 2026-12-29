@@ -106,7 +106,7 @@ Section 6, TGLP.
 
 **What Lean has, of the original Reduce, with ∘ and with ∪**
 
-Lean-Grassroots at df73692:
+Lean-Grassroots at b53fb9e:
 
 1. SO Preservation, `original_so_preservation`: item 24.
 2. Computation is Deduction, `original_computation_is_deduction`: item 23.
