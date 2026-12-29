@@ -13,24 +13,30 @@ A paragraph that is rewritten is shown whole, first deleted and then inserted.
 
 1. cGLP: items 1 to 8, 17 to 20, 27 to 44, and 88 to 95.
    - Reduce has one definition in the three papers.
-   - It has no condition of acyclicity, so each step of an implementation is a step of cGLP.  A reduction with a cyclic result is now a transition.
-   - IGLP loses two lemmas that no proof uses now, Disjoint Substitution Commutativity and Reduction Set Determines Outcome, items 30 to 35.
+   - It has no condition of acyclicity, so each step of an implementation is a step of cGLP.
+   - A reduction with a cyclic result is now a transition.
+   - IGLP loses two lemmas that no proof uses now, items 30 to 35.
 2. maGLP: items 9 to 16, 21 to 24, and 45 to 51.
    - The runtime's ends of the two channels are two goals, `person` and `network`.
    - The definitions of Input and Cold-call are on these goals.
-   - All agents have one initial state, as before, the goal `agent(ch(_?,_),ch(_?,_))`.  A new first transaction, Start, gives an agent its four variables and the two goals.
+   - All agents have one initial state, as before, the goal `agent(ch(_?,_),ch(_?,_))`.
+   - The first transaction of an agent is new, Start: with it the agent has its four variables and the two goals.
 3. madGLP: items 25, 26 and 52 to 86.
    - The mapping π to maGLP has a new definition, on finite runs, and new proofs.
 4. TGLP: items 87 and 96 to 109.
    - A well-typed clause has one more condition, condition 4 of item 97.
    - A well-typed program without this condition may write an output of the wrong type.
 
-**Finding 1 has two repairs.  I recommend the first.**
+**Finding 1 has two repairs**
+
+I recommend the first.
 
 1. Condition 4 of item 97.
    - The paper has it now as a remark on heads.
-   - Lean has a proof of it, but for the values of the writers in an output.  Item 104 proves these by hand.
-   - Cost: it refuses 4 of the 800 programs that load without others.  I correct the 4.
+   - Lean has a proof of it, but for the values of the writers in an output.
+   - Item 104 proves these by hand.
+   - Cost: it refuses 4 of the 800 programs that load without others.
+   - I correct the 4.
 2. Subtyping that requires the same type at each mode inversion.
    - Cost: subtyping is no longer contravariant in inputs, as it is for session types.
    - Cost: the example of channels in Section Parameterised Types is lost.
@@ -51,10 +57,14 @@ The runtime refuses such a clause now.
 
 **What is not here**
 
-1. Finding 13, a simplification of the typing of heads.  It repairs no fault.
-2. Finding 24, the names of an agent run out.  It goes with the question on the incarnation at a first start.
-3. The arXiv version of the GLP paper.  It takes the same items.
-4. LaTeX labels.  The three papers compile with the changes, and each reference has its label.
+1. Finding 13, a simplification of the typing of heads.
+   It repairs no fault.
+2. Finding 24, the names of an agent run out.
+   It goes with the question on the incarnation at a first start.
+3. The arXiv version of the GLP paper.
+   It takes the same items.
+4. LaTeX labels.
+   The three papers compile with the changes, and each reference has its label.
 
 # The GLP paper
 
