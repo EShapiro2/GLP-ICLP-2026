@@ -12,6 +12,10 @@ They are in `docs/pending-2026-12-28/gna-pr-275-for-udi.md` of EShapiro2/GSG-Gra
 
 GSA T15's mail to GLP #21, `Date: 2026-12-28 17:37 UTC` in `mail/GLP_inbox.md` of Grassroots-Mail, says what to read before and where each answer goes.  GLP T24's receipt of 18:56 UTC is after that mail, so `mail-read` does not show it to GLP #21: read it in the file.
 
+## What is left, 2026-12-29 14:21 UTC, by GLP T24
+
+For GLP #21, in this order: question 1, its items 1 to 11; 8; 2; 7; 6; 12, which has one item now (its second, on cold calls, is withdrawn).  Questions 3, 4, 5, 9, 10 and 11, and items 12 and 13 of question 1, are of IGLP's Implementation Notes only.  Udi, 2026-12-29 13:55 UTC, to GLP #21: "I dont need to approve implementation notes, remember that".  GLP T24 puts them in once Udi has pushed IGLP from Overleaf and has confirmed that the words are of every paper; the prepared change is `docs/pending-2026-12-29/iglp-implementation-notes/working-copy.diff` of CGLP.
+
 ## The eleven questions of the GLP papers
 
 IGLP (repo CGLP):
