@@ -1,0 +1,306 @@
+diff --git a/sections/appendix-proofs.tex b/sections/appendix-proofs.tex
+index cfec98d..89fdefd 100644
+--- a/sections/appendix-proofs.tex
++++ b/sections/appendix-proofs.tex
+@@ -1,7 +1,7 @@
+ \section{Deferred Proofs}
+ \label{app:proofs}
+ 
+-This appendix contains proofs of propositions from \ifsupplement Sections~\ref{sec:lp} and~\ref{sec:glp}\else Section~\ref{sec:glp}\fi.
++This appendix contains the proof of a proposition of Section~\ref{sec:lp}.  The proofs of the propositions of Section~\ref{sec:glp} are in the paper defining GLP~\cite{shapiro2025glp}.
+ 
+ \ifsupplement
+ \propLPDeduction*
+@@ -17,50 +17,4 @@ The clause $C$, being universally quantified, entails the instance $(H \mathrel{
+ 
+ By the inductive hypothesis, the prefix run has outcome $(G_0 \mathrel{\mbox{\texttt{:-}}} G_{n-1})\sigma_{n-1}$, a logical consequence of $P$.  Applying $\hat\sigma$ and substituting $A\hat\sigma$ with $B\hat\sigma$ (justified by the clause instance), we obtain $(G_0 \mathrel{\mbox{\texttt{:-}}} G_n)\sigma_n$, also a logical consequence of $P$.
+ \end{proof}
+-
+-\propGLPDeduction*
+-
+-\begin{proof}
+-The $/?$ operator replaces every reader $X?$ by its paired writer $X$, transforming GLP terms into LP terms.  We show that the cGLP run $\rho$ corresponds to an LP run $\rho/?$ of $LP(P/?)$.
+-
+-Consider a cGLP transition $(G, \sigma) \rightarrow (G', \sigma')$:
+-\begin{itemize}
+-    \item \emph{Reduce transition}: Goal $A$ reduces with clause $C$ via writer mgu $\hat\sigma$.  Applying $/?$, the clause $C/?$ is an LP clause, and $A/?$ unifies with the head $H/?$ via the mgu $\hat\sigma/?$ (since writers map to writers).  This is a valid LP reduction.
+-    \item \emph{Communicate transition}: A reader $X? \in G$ is replaced by the value $T$ assigned to its paired writer.  Under $/?$, both $X?$ and $X$ map to $X$, so this transition becomes the identity---the variable $X$ is already assigned $T$ in the LP view.
+-\end{itemize}
+-
+-Thus each cGLP transition corresponds to zero or one LP transitions, and the cGLP run $\rho$ projects to an LP run $\rho/?$ of $LP(P/?)$.  By Proposition~\ref{prop:lp-deduction}, the outcome of $\rho/?$ is a logical consequence of $P/?$.
+-\end{proof}
+ \fi
+-
+-\propSOPreservation*
+-
+-\begin{proof}
+-By induction on the length of the run.  The base case is immediate: $G_0$ satisfies SO by assumption.
+-
+-For the inductive step, assume $G$ satisfies SO and consider a transition $(G, \sigma) \rightarrow (G', \sigma')$:
+-\begin{itemize}
+-    \item \emph{Reduce transition}: Goal $A \in G$ reduces with clause $C = (H \mathrel{\mbox{\texttt{:-}}} B)$ via writer mgu $\hat\sigma$, yielding $G' = (G \setminus \{A\} \cup B)\hat\sigma$.  Since $C$ satisfies SRSW, it satisfies SO.  Since $C$ is renamed apart from $G$, the variables in $B$ are fresh.  The writer mgu $\hat\sigma$ binds writers of $A$ to subterms of $H$ and writers of $H$ to subterms of $A$, and no other variable; a writer of $A$ occurs nowhere in $G \setminus \{A\}$ (by SO of $G$) and a writer of $H$ occurs nowhere in $B$ (by SO of $C$), so $G' = (G \setminus \{A\}) \cup B$.  Since $G \setminus \{A\}$ satisfies SO, $B$ satisfies SO, and no variable of $B$ occurs in $G$ (by renaming apart), $G'$ satisfies SO.
+-    
+-    \item \emph{Communicate transition}: $G' = G\{X? := T\}$ with $\{X? := T\} \in \sigma$.  Since $G$ satisfies SO, $X?$ occurs at most once in $G$.  Replacing that occurrence by $T$, which satisfies SO (Definition~\ref{def:writers-assignment}), preserves SO provided no variable of $T$ occurs elsewhere in $G$.  A variable occurs in at most one term $\sigma$ assigns: a clause variable occurs once in its clause, and matching binds the writers of a head to pairwise disjoint subterms of the goal.  A variable of an assigned term enters a goal only by the Communicate of that assignment, since a Reduce brings into the goal the variables of a clause renamed apart, which by the proper run condition (Definition~\ref{def:cglp-run-outcome}) are new to the configuration.  So no variable of $T$ occurs in $G$, and $G'$ satisfies SO.
+-\end{itemize}
+-\end{proof}
+-
+-\propMonotonicity*
+-
+-\begin{proof}
+-Suppose goal $A$ can reduce with clause $C$ at step $i$, meaning the writer mgu of $A$ and the head $H$ of (a renaming of) $C$ succeeds.  Consider what can change between steps $i$ and $j > i$:
+-\begin{itemize}
+-    \item \emph{Reduce transitions on other goals}: These do not affect $A$ directly.  By SO, no other goal shares a writer with $A$, so no other reduction can assign a writer in $A$.
+-    
+-    \item \emph{Communicate transitions}: These instantiate readers, not writers.  A communicate transition $X? := T$ may instantiate a reader $X? \in A$, yielding $A' = A\{X? := T\}$.  We show $A'$ can still reduce with $C$:
+-    
+-    The original writer mgu succeeded, meaning at position $p$ where $X?$ occurred in $A$, either (a) $H$ had a writer $Y$ at position $p$, yielding assignment $Y := X?$, or (b) $H$ had a reader $Y?$ at position $p$, which would have caused failure (reader-reader), or a term, on which the match would have suspended (Definition~\ref{def:term-matching}); both contradict success.
+-    
+-    In case (a), after the communicate transition, $A'$ has $T$ at position $p$.  The clause $C$ (renamed apart from $A'$) has a fresh writer $Y'$ at position $p$.  The writer mgu now yields $Y' := T$, which succeeds.
+-    
+-    \item \emph{Reduce transition on $A$}: If $A$ itself is reduced at some step $k$ with $i < k \le j$, then an instance of $A$ has been reduced, satisfying the proposition.
+-\end{itemize}
+-
+-Thus, if $A$ has not been reduced by step $j$, the (possibly instantiated) goal $A'$ at step $j$ can still reduce with a fresh renaming of $C$.
+-\end{proof}
+diff --git a/sections/full/glp-monotonicity.tex b/sections/full/glp-monotonicity.tex
+index f778e64..84158e2 100644
+--- a/sections/full/glp-monotonicity.tex
++++ b/sections/full/glp-monotonicity.tex
+@@ -5,9 +5,9 @@ In an implementation, if a cGLP goal $A$ cannot be reduced now, but there is a r
+ 
+ Despite these differences, cGLP has the same notion of logical consequence as LP.  Let $/?$ be an operator that replaces every reader  by its paired writer.
+ 
+-\begin{restatable}[GLP Computation is Deduction]{proposition}{propGLPDeduction}
++\begin{proposition}[GLP Computation is Deduction~\cite{shapiro2025glp}]
+ \label{prop:glp-deduction}
+ Let  $(G_0 \mathrel{\mbox{\texttt{:-}}} G_n)\sigma_n^\star$ be the outcome of a proper  run $\rho: (G_0,\sigma_0) \rightarrow  \cdots \rightarrow (G_n, \sigma_n)$ of $cGLP(P)$.
+ Then $(G_0 \mathrel{\mbox{\texttt{:-}}} G_n)\sigma_n^\star/?$ is a logical consequence of $P/?$.
+-\end{restatable}
++\end{proposition}
+ 
+diff --git a/sections/glp-semantics.tex b/sections/glp-semantics.tex
+index 9d3c6bd..7772ac4 100644
+--- a/sections/glp-semantics.tex
++++ b/sections/glp-semantics.tex
+@@ -29,7 +29,7 @@ The \temph{type} of a variable occurrence in a moded term is the state its posit
+ 
+ \begin{lemma}[Well-Typing Preservation]
+ \label{lem:well-typing-preservation}
+-Let $P=(Cs,D)$ be well-typed and $\rho:(G_0,\emptyset)\to\cdots\to(G_n,\sigma_n)$ a proper run from a well-typed initial goal $G_0$.  Then for every $i\le n$:
++Let $P=(Cs,D)$ be well-typed and $\rho:(G_0,\emptyset)\to\cdots\to(G_n,\sigma_n)$ a proper run from a well-typed initial goal $G_0$, with $\sigma_n$ acyclic.  Then for every $i\le n$:
+ \begin{enumerate}
+ \item every path of the moded-atoms outcome $G_0\sigma_i^\star$ conforms to $D$ (Definition~\ref{def:output-conformance});
+ \item the moded resolvent $G_i\sigma_i^\star$ is well-typed by $D$ as a body; and
+@@ -39,21 +39,31 @@ Let $P=(Cs,D)$ be well-typed and $\rho:(G_0,\emptyset)\to\cdots\to(G_n,\sigma_n)
+ 
+ \ifproofs
+ \begin{proof}
+-By induction on $i$, with one observation on the terms $\sigma^\star$ moves, stated first.  Each $\sigma_i^\star$ has its fixed point, $\sigma_0$ being empty and each Reduce requiring $\sigma_i$ acyclic (Definition~\ref{def:cglp-ts}), so the moded terms of the lemma are finite.
++By induction on $i$, with one observation on the terms $\sigma^\star$ moves, stated first.  Since $\sigma_i\subseteq\sigma_n$ and $\sigma_n$ is acyclic, $\sigma_i^\star$ has its fixed point, and finitely many steps reach it, each replacing one occurrence of $X$ or $X?$ by $T$, for some $\{X?:=T\}\in\sigma_i$.
+ 
+-\emph{Transfer.}  Let $T$ be a term whose paths conform to $D$ below a position of state $S$, and let $\sigma^\star$ place $T$ at a position of state $S$ or of state $S?$.  Every path through $T$ conforms at the new position: the modes of a position are those of its state (Definition~\ref{def:moded-outcome}), so the functors and constants of $T$, consistent with the paths of $S$, are consistent with those of $S?$, which differ in modes only; a variable of $T$ keeps its standing, pending or not, at state $S$ and flips it at state $S?$, where its position carries the complemented mode; and each variable keeps its type, the complement of its state exactly where it is pending.
++\emph{Transfer.}  Let $T$ be a term whose paths conform to $D$ below a position of state $S$, and let $T$ be placed at a position of state $S$ or of state $S?$.  Every path through $T$ conforms at the new position: the modes of a position are those of its state (Definition~\ref{def:moded-outcome}), so the functors and constants of $T$, consistent with the paths of $S$, are consistent with those of $S?$, which differ in modes only; a variable of $T$ keeps its standing, pending or not, at state $S$ and flips it at state $S?$, where its position carries the complemented mode; and each variable keeps its type, the complement of its state exactly where it is pending.
+ 
+-\emph{Base} ($i=0$): $\sigma_0=\emptyset$, so outcome and resolvent are both $G_0'$.  As a well-typed initial goal, $G_0'$ is well-typed by $D$ as a body: every path of each unit goal is consistent, giving (1) and (2), and its variable pairs have dual types with no occurrence pending, giving (3).
++\emph{Invariant.}  For every $i\le n$:
++\begin{enumerate}
++\item[(\ia)] every path of $G_0$ and of $G_i$ conforms to $D$, and no variable is pending in them;
++\item[(\ib)] for every $\{X?:=T\}\in\sigma_i$, the writer $X$ has a type $U$, every path of $T$ conforms below state $U$, and every variable of $T$ is pending there; and
++\item[(\ic)] every variable pair with an occurrence in $G_0$, $G_i$ and the terms of $\sigma_i$, taken together, has dual types.
++\end{enumerate}
++The three claims follow.  Take a step to the fixed point of $\sigma_i^\star$, by $\{X?:=T\}\in\sigma_i$.  By (\ic) an occurrence of $X$ or $X?$ is at a position of state $U$ or $U?$, so by Transfer $T$ conforms there and its variables keep their types.  No writer that $\sigma_i$ assigns occurs in $G_i$, by SO, so in $G_i$ the step replaces $X?$, not pending and so at state $U?$, and there no variable of $T$ is pending.
++
++\emph{Base} ($i=0$).  $G_0$ is well-typed by $D$ as a body and $\sigma_0=\emptyset$.
+ 
+-\emph{Communicate} leaves $\sigma$ unchanged, hence the outcome, so (1) carries over.  A reader $X?\in G_{i-1}$ is replaced by $T$, with $\{X?:=T\}\in\sigma_{i-1}$ the counterpart of an assignment $X:=T$ an earlier Reduce made.  By (2) $X?$ sits at a consumed position, of some state $U?$, and by (3) $X$ has type $U$; the Reduce bound $X$ either as a goal writer at a produced position of state $U$, to the head's subterm or output placeholder $T$ there, or as a head input slot of state $U?$, to the subterm or reader $T$ a goal supplied there.  In the first case $T$ conforms below state $U$ by condition~1 of Definition~\ref{def:well-typed-clause} and is placed at $U?$, where Transfer makes its variables conventional and its paths consistent; in the second $T$ conforms below $U?$ by (2) and is placed at $U?$, keeping its standing.  Either way (2) holds and the types of (3) are unchanged.
++\emph{Communicate} replaces a reader $X?\in G_{i-1}$, not pending and so at a position of state $U?$, by $T$, with $\{X?:=T\}\in\sigma_{i-1}$.  By (\ib) and Transfer $T$ conforms there, none of its variables is pending, and each keeps its type.  $\sigma_i=\sigma_{i-1}$.
+ 
+-\emph{Reduce.}  Unit goal $A\in G_{i-1}$ reduces with the first applicable clause $C=(H\mathrel{\texttt{:-}}B)$, renamed apart, via writer mgu $\hat\sigma$; $G_i=(G_{i-1}\setminus\{A\}\cup B)\hat\sigma$ and $\sigma_i=\sigma_{i-1}\circ\hat\sigma?$.  Since $P$ is well-typed, $C$ satisfies the three conditions of Definition~\ref{def:well-typed-clause}; by (2) the writers of $A$ sit at produced positions and its readers at consumed ones.
++\emph{Reduce.}  Unit goal $A\in G_{i-1}$ reduces with the first applicable clause $C=(H\mathrel{\texttt{:-}}B)$, renamed apart, via writer mgu $\hat\sigma$; $G_i=(G_{i-1}\setminus\{A\})\cup B\eta$ and $\sigma_i$ is $\sigma_{i-1}$ with the assignments $Y?:=T\eta$ of the writers $Y$ of $A$ (Definition~\ref{def:cglp-ts}).  Since $P$ is well-typed, $C$ satisfies the conditions of Definition~\ref{def:well-typed-clause}; by (\ia) the writers of $A$ are at produced positions and its readers at consumed ones.
+ 
+-Matching $A$ against $H$ (Definition~\ref{def:term-matching}) walks the two term trees jointly from each argument, the joint positions carrying equal modes in $A'$ and $H'$ (Remark~\ref{rem:mode-correspondence}), and stops at a variable.  A writer of $A$, at a produced position, is bound to the head's subterm or output placeholder there, and nothing below it is examined; a reader of $A$, at a consumed position, is bound into the head's input slot there, a term of $H$ there having suspended the match; a term of $A$ meets a term of $H$ of the same functor, the walk continuing, or an input slot, bound to it, and at a produced position meets an output placeholder only by failing.  So $\hat\sigma$ binds writers of $A$ and the input slots of $H$ the walk reaches, and no variable of $B$, which the renaming keeps apart from $G_{i-1}$.
++Matching $A$ against $H$ (Definition~\ref{def:term-matching}) walks the two term trees jointly from each argument, the joint positions carrying equal modes in $A'$ and $H'$ (Remark~\ref{rem:mode-correspondence}), and stops at a variable.  A writer of $A$, at a produced position, is assigned the head's subterm or output placeholder there, and nothing below it is examined; a reader of $A$, at a consumed position, is assigned to the head's input slot there, a term of $H$ there having suspended the match; a term of $A$ meets a term of $H$ of the same functor, the walk continuing, or an input slot, assigned to it, and at a produced position meets an output placeholder only by failing.  So $\hat\sigma$ assigns writers of $A$ and the input slots of $H$ the walk reaches.
+ 
+-\emph{(2).}  $G_i$ is $G_{i-1}\setminus\{A\}$, unchanged, together with $B$: by condition~2 each goal of $B$ is a produced moded term well-typed by $D$, and by condition~3(a) its body--body pairs have dual types.  Hence $G_i\sigma_i^\star$ is well-typed as a body.
++An input slot $X$ of $H$, at a consumed position of state $U?$ and so of type $U$, is assigned a subterm $T_1$ of $A$ at a position of that state, where by (\ia) its paths conform and no variable of it is pending.  $\eta$ places $T_1$ at the one occurrence of $X?$ in the rest of $C$.  If this is in $B$, it is at a position of state $U?$ by condition~3(b), and by Transfer $T_1$ conforms there with no variable pending.  If it is in $H$, it is at a produced position of state $U$ by condition~3(a), and by Transfer $T_1$ conforms there with every variable pending.  With condition~2 this gives (\ia).
+ 
+-\emph{(1) and (3).}  The outcome changes only through the pair completion of $\hat\sigma?$.  A writer $X_1$ of $A$, at a produced position of state $S$ and so of type $S$, is bound to a head subterm $T_2$ at a position of that state, conforming below it by condition~1, or to an output placeholder $X_2?$ there, of type $S?$ in $H$ and paired by condition~3(b) with a writer $X_2$ of type $S$ in $B$.  An input slot $X_2$ of $H$, at a consumed position of state $U?$ and so of type $U$, is bound to a subterm or reader $T_1$ of $A$ at a position of that state, conforming below it by (2); its reader $X_2?$ is in $B$, of type $U?$ by condition~3(b), or in $H$ at a produced position of state $U$, of type $U?$ by condition~3(a), inside a subterm handed to a writer of $A$.  By (3) every occurrence of a bound variable and of its partner in $(G_0 \mathrel{\texttt{:-}} G_i)\sigma_i^\star$ lies at a position of its state or of the dual state, so Transfer places the bound term at each of them with every path through it conforming and every variable keeping its type; $X_2?$ placed for $X_1?$ takes the standing $X_1?$ had, and so the type $S?$ it has in $H$.  The pairs of $C$ enter with the types the clause assigns them, dual by condition~3.  Hence every refined path of the outcome conforms, and every pair has dual types, giving (1) and (3).
++A writer $Y$ of $A$, at a produced position of state $S$ and so of type $S$, is assigned a subterm $T$ of $H$ at a position of that state.  By condition~1 $T$ conforms below $S$, and in a source head every variable is pending, so by the preceding paragraph the same holds of $T\eta$.  This gives (\ib).
++
++The variables of $A$ keep their types.  Those of $C$ are new, and have the types that $C$ assigns them, dual by condition~3.  This gives (\ic).
+ \end{proof}
+ \fi
+ 
+@@ -64,7 +74,7 @@ If a typed GLP program $P = (Cs, D)$ is well-typed, then every output path in it
+ 
+ This is the covariant, or subsumption, direction. Well-typing soundly over-approximates the semantics: it guarantees type-conformant output, not freedom from failure or deadlock.
+ 
+-Well-typing does not exclude a cyclic writer mgu.  With \verb|T ::= a ; f(T)| and \verb|procedure p(T, T?)|, the unit clause \verb|p(f(X?), X)| is well-typed, its pair of dual types \verb|T| and \verb|T?|, and so is the initial goal \verb|p(Y, Y?)|; their writer mgu \verb|{Y := f(X?), X := Y?}| has a cyclic pair completion, which a finite term cannot satisfy, as a recursive type does not make \verb|f(T0) = T0| finite.  cGLP has no Reduce of the goal with the clause (Definition~\ref{def:cglp-ts}), so the run ends in a terminal configuration holding the goal, a deadlock, which soundness does not exclude; the lemma and the theorem hold of that run as of any other, being of cGLP runs, whose terms are finite.  An implementation makes no occurs check and builds a circular term there~\cite{shapiro2025glp}, a step cGLP does not have, and the GLP repository's test suite holds the implementation to that account (Section A44 of \verb|test/run_all_tests.sh|).
++Well-typing does not exclude a cyclic writer mgu.  With \verb|T ::= a ; f(T)| and \verb|procedure p(T, T?)|, the unit clause \verb|p(f(X?), X)| is well-typed, its pair of dual types \verb|T| and \verb|T?|, and so is the initial goal \verb|p(Y, Y?)|.  Their writer mgu \verb|{Y := f(X?), X := Y?}| is cyclic: the Reduce leaves the empty goal and assigns \verb|Y?| the term \verb|f(Y?)|.  The run has no outcome (Definition~\ref{def:cglp-run-outcome}), so the moded-atom semantics has no moded atom of it.  An implementation makes no occurs check and takes the same step~\cite{shapiro2025glp}, which the GLP repository's test suite tests (Section A44 of \verb|test/run_all_tests.sh|).
+ 
+ \ifproofs
+ \begin{proof}
+@@ -94,7 +104,17 @@ Theorem~\ref{thm:soundness} holds with ``well-typed'' replaced by ``well-typed w
+ 
+ \ifproofs
+ \begin{proof}
+-Definition~\ref{def:well-typed-clause-subtyping} says, in the terms of Lemma~\ref{lem:well-typing-preservation}(3), that in every variable pair of a clause the writer's type is a subtype of the dual of the reader's: for a body--body pair and a head--head pair by its clause~(a), both occurrences of a head--head pair being pending, and for a head--body pair by its clause~(b), the head occurrence being pending.  The lemma holds with (3) so weakened: Transfer then places a term conforming below a type $S'$ at a position of state $S$ or $S?$ with $S' <: S$, and conformance carries over by Definition~\ref{def:subtyping}---on produced structure the subtype's functors are contained in the supertype's (condition~1), and at each mode inversion the containment reverses (condition~2), which is the reversal the dual position makes (Remark~\ref{rem:subtyping-variance}).  The theorem follows as before.
++Lemma~\ref{lem:well-typing-preservation} holds of a program well-typed with subtyping, with its claim (3) replaced by two: (3a)~in $(G_0 \mathrel{\texttt{:-}} G_i)\sigma_i^\star$ the type of each occurrence of a writer is a subtype of the dual of the type of each occurrence of its reader; and (3b)~the type of an occurrence of a writer in $G_i\sigma_i^\star$ is a subtype of the type of each of its occurrences in $G_0\sigma_i^\star$, and the dual of the type of an occurrence of a reader in $G_i\sigma_i^\star$ is a supertype of the dual of the type of each of its occurrences in $G_0\sigma_i^\star$.  The theorem follows as before.
++
++\emph{Transfer with subtyping.}  Let $T$ conform below a state $S$, with every functor and constant of $T$ at a produced position, and let $S <: S'$.  Then $T$ conforms below $S'$: by condition~1 of Definition~\ref{def:subtyping} the functors and constants of $T$ on simple prefixes of $S$ are accepted by $S'$, and below a mode inversion $T$ has variables only.  A reader of $T$ is at a produced position, and by condition~1 the dual of its type at $S'$ is a supertype of the dual of its type at $S$; a writer of $T$ is at a mode inversion, and by condition~2 its type at $S'$ is a subtype of its type at $S$.  So a move of $T$ from $S$ to $S'$ keeps (3a).
++
++\emph{The terms assigned.}  Let $T$ be a subterm of $H$ that a writer of $A$ is assigned.  It is at a produced position, so the path to it from the root of $H'$, a consumed one, has a mode inversion, and by condition~4 of Definition~\ref{def:well-typed-clause} every functor and constant of $T$ is at a produced position.  Let $T_1$ be a subterm of $A$ that an input slot of $H$ is assigned.  It is at a consumed position, so the path to it from the root of $A'$, a produced one, has a mode inversion, and every functor and constant of $T_1$ is at a consumed position, produced by $A$.  $\eta$ places $T_1$ in $T$ at a produced position.  So Transfer applies to every term that $\sigma_i$ assigns; and it leaves condition~4 true of $G_i$, since a reader that is not pending is at a consumed position, below which it places functors at consumed positions only.
++
++\emph{Reduce.}  An input slot $X$ of $H$ of type $U$ is assigned $T_1$, which conforms below $U$.  Its reader $X?$, in $B$ or in $H$, has a type whose dual is a supertype of $U$, by condition~3 of Definition~\ref{def:well-typed-clause-subtyping}, and Transfer applies.  A writer $Y$ of $A$ of type $S$ is assigned $T\eta$, which conforms below $S$.  By (3a) $S$ is a subtype of the dual of the type of each occurrence of $Y?$, and by (3b) of the type of each occurrence of $Y$ in the outcome.  So Transfer applies at each of them, and gives (1), (2) and (3a).
++
++For (3b), let $V$ be a variable of $T\eta$.  It occurs in $G_i\sigma_i^\star$ only in the value of an occurrence of $Y?$ there, of a type whose dual is $R$.  In the outcome it occurs in the values of $Y$ and of $Y?$, below types $S'$.  $S' <: R$, by (3a) for an occurrence of $Y$ and by (3b) for one of $Y?$, so Transfer from $S'$ to $R$ gives (3b) for $V$.  If $V$ is a variable of $A$, it has other occurrences in the outcome, and (3b) holds of them by the induction hypothesis and Transfer, first to $S$ and then to $R$.  Let $V$ be a variable of $T_1$ with $X?$ in $B$.  Transfer from $U$ to the dual of the type of $X?$ and the induction hypothesis give (3b).
++
++\emph{Communicate} changes neither $G_i\sigma_i^\star$ nor $G_0\sigma_i^\star$.
+ \end{proof}
+ \fi
+ 
+diff --git a/sections/glp.tex b/sections/glp.tex
+index 42682e7..dc10dd8 100644
+--- a/sections/glp.tex
++++ b/sections/glp.tex
+@@ -40,7 +40,7 @@ merge(Xs, [Y|Ys], [Y?|Zs?]) :- merge(Xs?, Ys?, Zs).
+ merge(Xs, [], Xs?).
+ merge([], Ys, Ys?).
+ \end{verbatim}
+-and the goal \verb=merge([1,2,3|Xs?],[a,b|Ys?],Zs)=. Both the goal and each clause satisfy SO, and each clause satisfies SRSW. The first two clauses swap inputs in recursive calls, ensuring fairness when both streams are available.
++and the goal \verb=merge([1,2,3|Xs?],[a,b|Ys?],Zs)=. Both the goal and each clause satisfy SO, and each clause satisfies SRSW. The first clause swaps inputs in its recursive call, ensuring fairness when both streams are available.
+ \end{example}
+ 
+ 
+@@ -57,7 +57,7 @@ A GLP \temph{writer assignment} is a term of the form $X := T$,  $X\in\calV$,  $
+ satisfying SO. 
+ Similarly, a GLP \temph{reader assignment} is a term of the form $X? := T$,  $X?\in\calV?$,  $T\notin\calV$,
+ satisfying SO. 
+-A \temph{writers (readers) substitution} $\sigma$ is the substitution implied by a set of writer (reader) assignments that jointly satisfy SO. Given a writer assignment $X := T$, its \temph{readers counterpart} is $X? := T$, and given a writers substitution $\sigma$, its \temph{readers counterpart} $\sigma?$ is the readers substitution defined by $X?\sigma? = X\sigma$. Dually, given a reader assignment $X? := T$, its \temph{writers counterpart} is $X := T$, and given a readers substitution $\tau$, its \temph{writers counterpart} $\tau!$ is the writers substitution defined by $X\tau! = X?\tau$. The \temph{pair completion} of a readers substitution $\sigma$ is $\sigma^\star = \sigma \cup \sigma!$, applied to a fixed point; $\sigma$ is \temph{acyclic} if it has one. 
++A \temph{writers (readers) substitution} $\sigma$ is the substitution implied by a set of writer (reader) assignments to distinct writers (readers). Given a writer assignment $X := T$, its \temph{readers counterpart} is $X? := T$, and given a writers substitution $\sigma$, its \temph{readers counterpart} $\sigma?$ is the readers substitution defined by $X?\sigma? = X\sigma$. Dually, given a reader assignment $X? := T$, its \temph{writers counterpart} is $X := T$, and given a readers substitution $\tau$, its \temph{writers counterpart} $\tau!$ is the writers substitution defined by $X\tau! = X?\tau$. The \temph{pair completion} of a readers substitution $\sigma$ is $\sigma^\star = \sigma \cup \sigma!$, applied to a fixed point; $\sigma$ is \temph{acyclic} if it has one. 
+ \end{definition}
+ 
+ 
+@@ -89,18 +89,18 @@ A transition system $cGLP = (\calC, c_0, \calT)$ is a \temph{cGLP transition sys
+     \item $c_0 = (G_0, \emptyset)$
+     \item $\calT$ is the set of all transitions $(G, \sigma) \rightarrow (G', \sigma')$ satisfying either:
+     \begin{enumerate}
+-        \item \textbf{Reduce:} there exists unit goal $A \in G$ such that $C \in P$ is the first clause for which the GLP reduction of $A$ with $C$ succeeds with result $(B, \hat\sigma)$, $G' = (G \setminus \{A\} \cup B)\hat\sigma$, and $\sigma' = \sigma \circ \hat\sigma?$ is acyclic
++        \item \textbf{Reduce:} there exists unit goal $A \in G$ such that $C \in P$ is the first clause for which the GLP reduction of $A$ with $C$, renamed apart from $G$ and $\sigma$, succeeds with result $(B, \hat\sigma)$, $G' = (G \setminus \{A\}) \cup B\eta$, and $\sigma' = \sigma \cup \{Y? := T\eta \mid Y := T \in \hat\sigma,\ Y \text{ occurs in } A\}$, where $\eta$ is the restriction of $\hat\sigma?$ to the readers of the writers of the clause
+         \item \textbf{Communicate:} $\{X? := T\} \in \sigma$, $X?\in G$,
+         $G' = G\{X? := T\}$, and $\sigma' = \sigma$
+     \end{enumerate}
+ \end{enumerate}
+ \end{definition}
+ 
+-The Reduce is not defined if its pair completion would assign a reader a term in which that reader occurs, as for the goal \verb|p(Y, Y?)| and the unit clause \verb|p(f(X?), X)|; so the terms of a cGLP run are finite.  An implementation makes no occurs check and builds a circular term there~\cite{shapiro2025glp}; the results of this paper are of cGLP runs.
++A writer mgu may be cyclic: the Reduce of the goal \verb|p(Y, Y?)| with the unit clause \verb|p(f(X?), X)| assigns \verb|Y?| the term \verb|f(Y?)|.  A reader occurs once, so its value is communicated at most once, and every goal of a cGLP run is finite~\cite{shapiro2025glp}.  A run whose readers substitution is not acyclic has no outcome, and the results of this paper are of the runs that have one.
+ 
+ \begin{definition}[Run, Outcome]
+ \label{def:cglp-run-outcome}
+-A \temph{run} of $cGLP$ is a computation $(G_0,\sigma_0)\rightarrow\cdots\rightarrow(G_n,\sigma_n)$ starting from $c_0$, \temph{complete} if it is infinite or ends in a \temph{terminal} configuration, one from which no transition is enabled.  The \temph{variables of a configuration} $(G,\sigma)$ are those of $G$ and of $\sigma$, its readers and the terms assigned to them.  A run is \temph{proper} if for any $1\le i<n$, a variable of $(G_{i+1},\sigma_{i+1})$ that is not one of $(G_i,\sigma_i)$ is not one of any $(G_j,\sigma_j)$, $j<i$; the \temph{outcome} of a proper run is $(G_0$ \verb|:-| $G_n)\sigma_n^\star$, and the run is \temph{successful} if $G_n=\emptyset$.
++A \temph{run} of $cGLP$ is a computation $(G_0,\sigma_0)\rightarrow\cdots\rightarrow(G_n,\sigma_n)$ starting from $c_0$, \temph{complete} if it is infinite or ends in a \temph{terminal} configuration, one from which no transition is enabled.  The \temph{variables of a configuration} $(G,\sigma)$ are those of $G$ and of $\sigma$, its readers and the terms assigned to them.  A run is \temph{proper} if for any $1\le i<n$, a variable of $(G_{i+1},\sigma_{i+1})$ that is not one of $(G_i,\sigma_i)$ is not one of any $(G_j,\sigma_j)$, $j<i$; the \temph{outcome} of a proper run with $\sigma_n$ acyclic is $(G_0$ \verb|:-| $G_n)\sigma_n^\star$, and the run is \temph{successful} if $G_n=\emptyset$.
+ \end{definition}
+ 
+ \ifappendix
+@@ -109,15 +109,15 @@ A \temph{run} of $cGLP$ is a computation $(G_0,\sigma_0)\rightarrow\cdots\righta
+ 
+ GLP runs satisfy two safety properties.
+ 
+-\begin{restatable}[SO Preservation]{proposition}{propSOPreservation}
++\begin{proposition}[SO Preservation~\cite{shapiro2025glp}]
+ \label{prop:so-preservation}
+ If the initial goal $G_0$ satisfies SO, then every goal in a proper cGLP run satisfies SO.
+-\end{restatable}
++\end{proposition}
+ 
+-\begin{restatable}[Monotonicity]{proposition}{propMonotonicity}
++\begin{proposition}[Monotonicity~\cite{shapiro2025glp}]
+ \label{prop:glp-monotonicity}
+-In any proper cGLP run, if unit goal $A$ can reduce with clause $C$ at step $i$, then either an instance of $A$ has been reduced by step $j > i$, or an instance of $A$ can still reduce with $C$ at step $j$.
+-\end{restatable}
++In any proper cGLP run, if the GLP reduction of unit goal $A$ with clause $C$ succeeds at step $i$, then either an instance of $A$ has been reduced by step $j > i$, or the GLP reduction of an instance of $A$ with $C$ succeeds at step $j$, and so the instance can be reduced at step $j$, with $C$ or with a clause before it.
++\end{proposition}
+ 
+ 
+ 
+diff --git a/sections/introduction.tex b/sections/introduction.tex
+index 790a52f..8ca7680 100644
+--- a/sections/introduction.tex
++++ b/sections/introduction.tex
+@@ -19,7 +19,7 @@ GLP is designed for the implementation of smartphone-based, serverless, grassroo
+ 
+ Types are specified using BNF rules with a complementation operator~$?$ that relates producer and consumer views: a type \verb|Stream| implicitly defines its dual \verb|Stream?|, with modes complemented throughout.  Procedure type declarations specify the mode of each argument, e.g., \verb|merge(Stream?,Stream?,Stream)| declares that \verb|merge| consumes two streams and produces one.
+ 
+-A GLP program is \emph{well-typed} if three conditions hold.  First, \emph{output conformance}: each clause's head and body must have paths accepted by the declared types.   Second, \emph{input coverage}: every input path permitted by the type must be accepted by some clause.  Third, \emph{variable-pair compatibility}: a writer~$X$ and its paired reader~$X?$ have dual types, relaxed in Section~\ref{sec:subtyping} to the type of~$X$ being a \emph{subtype} of the dual of the type of~$X?$~\cite{gay2005subtyping}.
++A GLP program is \emph{well-typed} if three conditions hold.  First, \emph{output conformance}: each clause's head and body must have paths accepted by the declared types, and give no value at a position where the other party gives it.   Second, \emph{input coverage}: every input path permitted by the type must be accepted by some clause.  Third, \emph{variable-pair compatibility}: a writer~$X$ and its paired reader~$X?$ have dual types, relaxed in Section~\ref{sec:subtyping} to the type of~$X$ being a \emph{subtype} of the dual of the type of~$X?$~\cite{gay2005subtyping}.
+ 
+ The \emph{well-typed moded-atom semantics} of a program is the set of moded atoms its runs produce from \emph{well-typed initial goals}---goals whose arguments conform to the declared types; it makes no claim about runs from ill-typed goals.  The soundness of well-typing over this semantics is the \emph{covariant}, or subsumption, direction~\cite{pierce2002types,cardelli1985understanding}.
+ 
+diff --git a/sections/parameterized-types.tex b/sections/parameterized-types.tex
+index 5a37946..65e11ed 100644
+--- a/sections/parameterized-types.tex
++++ b/sections/parameterized-types.tex
+@@ -125,7 +125,7 @@ Let a parameterised procedure be parametrically well-typed, with no type paramet
+ 
+ \ifproofs
+ \begin{proof}
+-Let $\sigma$ map each opaque parameter to its type at the instantiation.  Take a clause well-typed with subtyping by the opaque instance and a moded-head or body-goal term path of it.  At a position typed by a concrete type, $\sigma$ leaves the type unchanged, so consistency (\cref{def:consistent-paths}) is preserved.  At a position typed by an opaque parameter the term is a variable of the position's mode; $\sigma$ replaces the parameter by a type of the same mode, with which a variable is consistent (rows~2 and~3), so consistency is preserved.  Each head--head pair dual by the opaque instance stays dual under $\sigma$, which acts equally on a parameter and its complement.  For the other pairs it suffices that $S <: T$ by the opaque instance implies $S\sigma <: T\sigma$, $\sigma$ commuting with complementation.  Let $R$ hold of $(S\sigma, T\sigma)$ for every such $S <: T$, and of $(U, U)$ for every type $U$; $R$ satisfies the two conditions of \cref{def:subtyping}, and so is contained in $<:$, the greatest relation satisfying them.  Condition~1: a simple prefix of $S\sigma$ either is a simple prefix of $S$ whose endpoint $\sigma$ leaves a concrete type or a mode inversion point, and is accepted by $T\sigma$ as it is by $T$; or it passes an output opaque type $\alpha$ of $S$ and continues within $\alpha\sigma$, and then the prefix of $S$ ending at $\alpha$ is accepted by $T$, so $T$ has at the same position either $\alpha$, an opaque type matching only itself and \verb|Opaque|, and $T\sigma$ continues there with the same automaton $\alpha\sigma$, which accepts the rest, or \verb|Opaque|, which $\alpha\sigma$, an opaque type by the hypothesis, matches.  Where $S <: T$ holds by $T = S^\circ$, $T\sigma = S^\circ = (S\sigma)^\circ$, since $\sigma$ replaces each opaque parameter by an opaque type and $S$ has no other opaque type, so $S\sigma <: T\sigma$ by the same clause.  Condition~2: a mode inversion point of $S\sigma$ reached by a simple prefix either is the image of one of $S$, of type $A'?$, where $T$ has $B'?$ with $B' <: A'$, so that $T\sigma$ has $B'\sigma?$ and $(B'\sigma, A'\sigma)$ is in $R$; or it lies within some $\alpha\sigma$, where $T\sigma$ has the same inversion point at the same type $U$, and $(U, U)$ is in $R$.  A type definition's determinism---distinct top-level functors---can change under $\sigma$ only where a parameter is an alternative, excluded by hypothesis, so every type definition stays deterministic.  Input-path acceptance transfers by the same step: a clause accepting an opaque-instance input path carries a variable at each opaque-parameter position on it, and a variable accepts every refinement of that path under $\sigma$, and so of its input prefix (\cref{def:input-accepting-clause}).  Hence each instantiated clause is well-typed with subtyping and every input path of the instantiation is accepted.
++Let $\sigma$ map each opaque parameter to its type at the instantiation.  Take a clause well-typed with subtyping by the opaque instance and a moded-head or body-goal term path of it.  At a position typed by a concrete type, $\sigma$ leaves the type unchanged, so consistency (\cref{def:consistent-paths}) is preserved.  At a position typed by an opaque parameter the term is a variable of the position's mode; $\sigma$ replaces the parameter by a type of the same mode, with which a variable is consistent (rows~2 and~3), so consistency is preserved.  $\sigma$ changes no functor, constant or mode of a term path, so condition~4 of \cref{def:well-typed-clause} is preserved.  Each head--head pair dual by the opaque instance stays dual under $\sigma$, which acts equally on a parameter and its complement.  For the other pairs it suffices that $S <: T$ by the opaque instance implies $S\sigma <: T\sigma$, $\sigma$ commuting with complementation.  Let $R$ hold of $(S\sigma, T\sigma)$ for every such $S <: T$, and of $(U, U)$ for every type $U$; $R$ satisfies the two conditions of \cref{def:subtyping}, and so is contained in $<:$, the greatest relation satisfying them.  Condition~1: a simple prefix of $S\sigma$ either is a simple prefix of $S$ whose endpoint $\sigma$ leaves a concrete type or a mode inversion point, and is accepted by $T\sigma$ as it is by $T$; or it passes an output opaque type $\alpha$ of $S$ and continues within $\alpha\sigma$, and then the prefix of $S$ ending at $\alpha$ is accepted by $T$, so $T$ has at the same position either $\alpha$, an opaque type matching only itself and \verb|Opaque|, and $T\sigma$ continues there with the same automaton $\alpha\sigma$, which accepts the rest, or \verb|Opaque|, which $\alpha\sigma$, an opaque type by the hypothesis, matches.  Where $S <: T$ holds by $T = S^\circ$, $T\sigma = S^\circ = (S\sigma)^\circ$, since $\sigma$ replaces each opaque parameter by an opaque type and $S$ has no other opaque type, so $S\sigma <: T\sigma$ by the same clause.  Condition~2: a mode inversion point of $S\sigma$ reached by a simple prefix either is the image of one of $S$, of type $A'?$, where $T$ has $B'?$ with $B' <: A'$, so that $T\sigma$ has $B'\sigma?$ and $(B'\sigma, A'\sigma)$ is in $R$; or it lies within some $\alpha\sigma$, where $T\sigma$ has the same inversion point at the same type $U$, and $(U, U)$ is in $R$.  A type definition's determinism---distinct top-level functors---can change under $\sigma$ only where a parameter is an alternative, excluded by hypothesis, so every type definition stays deterministic.  Input-path acceptance transfers by the same step: a clause accepting an opaque-instance input path carries a variable at each opaque-parameter position on it, and a variable accepts every refinement of that path under $\sigma$, and so of its input prefix (\cref{def:input-accepting-clause}).  Hence each instantiated clause is well-typed with subtyping and every input path of the instantiation is accepted.
+ \end{proof}
+ \fi
+ 
+diff --git a/sections/well-typing.tex b/sections/well-typing.tex
+index 55c1be4..feb31e0 100644
+--- a/sections/well-typing.tex
++++ b/sections/well-typing.tex
+@@ -76,7 +76,7 @@ and term path\newline
+ A  moded term $T$ is \temph{well-typed} by a GLP type $D$ if for each term path $x\in paths(T)$ there is a consistent path $y \in paths(D)$ and the types according to $D$ of every variable pair in $T$ are dual.
+ \end{definition}
+ 
+-Clause heads require special treatment.  By rows~2 and~3 of the table, a variable is consistent only at a position of its own mode, a term at a position of either; so in a well-typed goal or body term a writer occurs at produced ($\uparrow$) positions and a reader at consumed ($\downarrow$) ones, and a \emph{source clause head} inverts this: a head writer~$X$ at a $\downarrow$ position is an \emph{input slot}, and a head reader~\verb|X?| at an $\uparrow$ position is an \emph{output placeholder}.  A head is moreover I/O-moded: mode inversions occur at most once per path.  The moded head (Definition~\ref{def:moded-head}) restores the goal convention by complementing every head variable (step~2), so a reader is at every $\downarrow$ and a writer at every $\uparrow$---the form Definition~\ref{def:consistent-paths} checks.
++Clause heads require special treatment.  By rows~2 and~3 of the table, a variable is consistent only at a position of its own mode, a term at a position of either; so in a well-typed goal or body term a writer occurs at produced ($\uparrow$) positions and a reader at consumed ($\downarrow$) ones, and a \emph{source clause head} inverts this: a head writer~$X$ at a $\downarrow$ position is an \emph{input slot}, and a head reader~\verb|X?| at an $\uparrow$ position is an \emph{output placeholder}.  The moded head (Definition~\ref{def:moded-head}) restores the goal convention by complementing every head variable (step~2), so a reader is at every $\downarrow$ and a writer at every $\uparrow$---the form Definition~\ref{def:consistent-paths} checks.
+ 
+ 
+ \begin{definition}[Moded Head]
+@@ -147,9 +147,12 @@ Then $C$ is \temph{well-typed} by $D$ if:
+         \item[(a)] If both occur in the head, or both occur in the body, their types are dual.
+         \item[(b)] If one occurs in the head and the other in the body, they have the same type.
+     \end{enumerate}
++    \item On every path of $H'$, and of every $A'$, that ends at a functor or a constant, mode inversions occur at most once, counted from the root.
+ \end{enumerate}
+ \end{definition}
+ 
++By condition~4 a clause gives no value where the other party gives it.  With \verb|R ::= r(Nat?)| and \verb|procedure p(R)|, the reader of the output \verb|r(X)| of \verb|p| gives \verb|X|.  The clause \verb|p(r(five))| gives it in place of the reader, and its moded head \verb|↓p(↑r(↓five))| has two mode inversions.
++
+ \begin{definition}[Input Prefix, Input-Accepting Clause]
+ \label{def:input-accepting-clause}
+ The \temph{input prefix} of an input path $x$ is its prefix up to its first $\uparrow$ edge: the prefix ending at the vertex that edge leaves, or $x$ itself where no edge of $x$ is $\uparrow$.  A clause $C$ with moded head $H'$ \temph{accepts} an input path $x \in paths(D)$ if $H'$ has a path consistent with the input prefix of $x$.
+@@ -174,6 +177,8 @@ Each path in $H'$ is consistent with a path in $paths(D)$, as shown above.
+ \emph{Condition 2 (Body unit goals well-typed):} The body unit goal \verb|merge(Ys?, Xs?, Zs)| as a produced moded term \verb|↑merge(Ys?, Xs?, Zs)| has paths consistent with \verb|merge(Stream?,|\allowbreak\verb|Stream?,|\allowbreak\verb|Stream)|.
+ 
+ \emph{Condition 3 (Variable compatibility):} All four variable pairs satisfy the head-head/head-body dispositions of Definition~\ref{def:well-typed-clause} condition~3: \verb|X|/\verb|X?| are head-head duals; \verb|Xs|/\verb|Xs?|, \verb|Ys|/\verb|Ys?|, and \verb|Zs|/\verb|Zs?| are head-body same-type.
++
++\emph{Condition 4 (Mode inversions):} The path of $H'$ to \verb|"."/2| in the third argument has one mode inversion, and every other path of $H'$ and of the body unit goal that ends at a functor has none.
+ \end{example}
+ 
+ \ifappendix
+@@ -262,6 +267,18 @@ A typed GLP program $P=(Cs,D)$ is \temph{well-typed with subtyping} if it satisf
+ The coinductive structure of Definition~\ref{def:subtyping} embodies the standard variance principle: covariant in output positions (the subtype's functors must be contained in the supertype's), contravariant in input positions (at mode inversion points, the containment direction reverses).  This matches the variance of session type subtyping~\cite{gay2005subtyping}.
+ \end{remark}
+ 
++Subtyping rests on condition~4 of Definition~\ref{def:well-typed-clause}.  With the types
++\begin{verbatim}
++Zero ::= zero.    Nat ::= zero ; five.    R ::= r(Nat?).    Q ::= r(Zero?).
++\end{verbatim}
++\verb|Zero| $<:$ \verb|Nat|, and so \verb|R| $<:$ \verb|Q|.  The program
++\begin{verbatim}
++procedure p(R).         p(r(five)).
++procedure c(R?, Q).     c(X, X?).
++procedure main(Q).      main(Y?) :- p(X), c(X?, Y).
++\end{verbatim}
++satisfies the other conditions, and the goal \verb|main(Z)| assigns \verb|Z| the term \verb|r(five)|, which does not conform to \verb|Q|.
++
+ 
+ 
+ 
