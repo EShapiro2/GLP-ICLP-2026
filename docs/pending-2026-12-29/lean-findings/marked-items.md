@@ -27,7 +27,7 @@ A paragraph that is rewritten is shown whole, first deleted and then inserted.
    - The definitions of Input and Cold-call are on these goals.
    - All agents have one initial state, as before, the goal `agent(ch(_?,_),ch(_?,_))`.
    - The first transaction of an agent is new, Start: with it the agent has its four variables and the two goals.
-3. madGLP: items 25, 26 and 52 to 86.
+3. madGLP: items 25, 26, 52 to 86, and 110 to 117.
    - The mapping π to maGLP has a new definition, on finite runs, and new proofs.
 4. TGLP: items 87 and 96 to 109.
    - A well-typed clause has one more condition, condition 4 of item 97.
