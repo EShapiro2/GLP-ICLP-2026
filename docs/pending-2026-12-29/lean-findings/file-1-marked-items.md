@@ -44,6 +44,12 @@ The items keep their numbers.  The seven new ones have a letter: 4a, 22a, 22b, 4
 4. The five guards that may come to succeed with no reader assigned are the *waiting guards*: item 57a.  The results on dGLP are of programs without them: items 57b, 58, 58a and 61.  The three-valued semantics of guards names them: items 4a and 40a.
 5. The wildcard, items 89 and 90: a mode inversion point of A at the place itself of the wildcard of B is not accepted, and one below it is.  So is an opaque type below the wildcard.  This is what the type checker does.
 
+**After Lean T3's check of 22:37 UTC**
+
+1. Lean T3 found no error in a claim or a proof.
+2. Item 72: it has neither "forward simulation" nor the two terms "history variable" and "prophecy variable".
+3. The two lists of what Lean has are corrected.
+
 **What the audit asks, by its sections**
 
 Section 1, Reduce.
@@ -105,15 +111,15 @@ Lean-Grassroots at df73692:
 1. SO Preservation, `original_so_preservation`: item 24.
 2. Computation is Deduction, `original_computation_is_deduction`: item 23.
 3. The image of an acyclic dGLP run, `original_dglp_image`: the first part of item 58.
-4. Soundness with subtyping, `original_soundness_subtyping`.
+4. maGLP, items 27 and 28: `original_maglp_so_preservation` and `original_maglp_deduction`.
+5. Soundness with subtyping, `original_soundness_subtyping`.
 
 These are by hand:
 
-1. The liveness of dGLP, the second part of item 58.  Lean has it for the Reduce of the 117 items.
+1. The liveness of dGLP, the second part of item 58.  Lean has a part of it, for the Reduce of the 117 items.
 2. Guards, item 26.
-3. maGLP, items 27 and 28.  Lean has them for the Reduce of the 117 items.
-4. The grassroots theorems, items 29 and 30.
-5. The lemma of item 94, in the form that the paper has.
+3. The grassroots theorems, items 29 and 30.
+4. The lemma of item 94, in the form that the paper has.
 
 **What is not repaired until File 2**
 
@@ -649,7 +655,7 @@ A protocol is *grassroots* [Lewis and Shapiro 2026] if any two disjoint groups o
 
 ## 72. IGLP, Related Work, paragraph  (finding 4)
 
-Our correctness framework uses simulation relations between transition systems, following the I/O automata tradition [lynch1987hierarchical, lynch1988introduction, lynch1995forward, lynch1996forward] and Abadi and Lamport's refinement-mapping theory [abadi1991existence]. We use forward ~~simulation directly (without history or prophecy variables), an implementation transition being~~ s̲i̲m̲u̲l̲a̲t̲i̲o̲n̲,̲ ̲i̲n̲ ̲w̲h̲i̲c̲h̲ ̲t̲h̲e̲ ̲i̲m̲p̲l̲e̲m̲e̲n̲t̲a̲t̲i̲o̲n̲ ̲m̲a̲p̲p̲i̲n̲g̲ ̲i̲s̲ ̲a̲ ̲f̲u̲n̲c̲t̲i̲o̲n̲ ̲o̲f̲ ̲a̲ ̲r̲u̲n̲ ̲o̲f̲ ̲t̲h̲e̲ ̲i̲m̲p̲l̲e̲m̲e̲n̲t̲a̲t̲i̲o̲n̲ ̲a̲n̲d̲ ̲a̲ ̲p̲r̲e̲f̲i̲x̲ ̲o̲f̲ ̲i̲t̲.̲ ̲S̲o̲ ̲t̲h̲e̲ ̲p̲r̲e̲f̲i̲x̲ ̲i̲s̲ ̲t̲h̲e̲ ̲h̲i̲s̲t̲o̲r̲y̲ ̲v̲a̲r̲i̲a̲b̲l̲e̲,̲ ̲a̲n̲d̲ ̲t̲h̲e̲ ̲r̲e̲s̲t̲ ̲o̲f̲ ̲t̲h̲e̲ ̲r̲u̲n̲ ̲i̲s̲ ̲t̲h̲e̲ ̲p̲r̲o̲p̲h̲e̲c̲y̲ ̲v̲a̲r̲i̲a̲b̲l̲e̲,̲ ̲w̲h̲i̲c̲h̲ ̲m̲a̲d̲G̲L̲P̲ ̲n̲e̲e̲d̲s̲ ̲a̲n̲d̲ ̲d̲G̲L̲P̲ ̲d̲o̲e̲s̲ ̲n̲o̲t̲.̲ ̲A̲n̲ ̲i̲m̲p̲l̲e̲m̲e̲n̲t̲a̲t̲i̲o̲n̲ ̲t̲r̲a̲n̲s̲i̲t̲i̲o̲n̲ ̲i̲s̲ matched by a computation of the ~~specification: the SO invariant provides sufficient structure.~~ s̲p̲e̲c̲i̲f̲i̲c̲a̲t̲i̲o̲n̲.̲ We use simulation rather than bisimulation [sangiorgi1998bisimulation] because of committed-choice clause selection: dGLP settles by its schedule the order cGLP leaves open, and so realises one of the outcomes cGLP admits and not each of them.  
+Our correctness framework uses simulation relations between transition systems, following the I/O automata tradition [lynch1987hierarchical, lynch1988introduction, lynch1995forward, lynch1996forward] and Abadi and Lamport's refinement-mapping theory [abadi1991existence]. We use ~~forward simulation directly (without history or prophecy variables), an implementation transition being~~ a̲ ̲s̲i̲m̲u̲l̲a̲t̲i̲o̲n̲ ̲i̲n̲ ̲w̲h̲i̲c̲h̲ ̲t̲h̲e̲ ̲i̲m̲p̲l̲e̲m̲e̲n̲t̲a̲t̲i̲o̲n̲ ̲m̲a̲p̲p̲i̲n̲g̲ ̲i̲s̲ ̲a̲ ̲f̲u̲n̲c̲t̲i̲o̲n̲ ̲o̲f̲ ̲a̲ ̲r̲u̲n̲ ̲o̲f̲ ̲t̲h̲e̲ ̲i̲m̲p̲l̲e̲m̲e̲n̲t̲a̲t̲i̲o̲n̲ ̲a̲n̲d̲ ̲a̲ ̲p̲r̲e̲f̲i̲x̲ ̲o̲f̲ ̲i̲t̲.̲ ̲A̲n̲ ̲i̲m̲p̲l̲e̲m̲e̲n̲t̲a̲t̲i̲o̲n̲ ̲t̲r̲a̲n̲s̲i̲t̲i̲o̲n̲ ̲i̲s̲ matched by a computation of the ~~specification: the SO invariant provides sufficient structure.~~ s̲p̲e̲c̲i̲f̲i̲c̲a̲t̲i̲o̲n̲.̲ We use simulation rather than bisimulation [sangiorgi1998bisimulation] because of committed-choice clause selection: dGLP settles by its schedule the order cGLP leaves open, and so realises one of the outcomes cGLP admits and not each of them.  
 
 ## 73. IGLP, Related Work, paragraph  (finding 4)
 

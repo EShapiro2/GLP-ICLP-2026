@@ -1,4 +1,4 @@
-# File 2: madGLP and Extension to Subtyping | 73 items, marked
+# File 2: madGLP and Extension to Subtyping | 75 items, marked
 
 By GLP T24, 2026-12-29.
 
@@ -110,6 +110,12 @@ Section 6, item 104 of the 117: item 75.
 4. The induction keeps the goals, the terms that are not yet communicated, and all the assigned terms with the initial goal.
    - The writer and its reader are handled apart in the last part, Outcome.
 
+**After Lean T3's check of 22:37 UTC**
+
+1. Lean T3 found no error in a claim or a proof.
+2. Item 10 says when a link is closed.  Without it, an anchor that exports its reader again might drop a request that the new holder needs.
+3. Items 4a and 6a are new.  They bring two texts to items 16 and 2.
+
 **The verdicts of Lean T3 and of GLP #22 on the 117 items**
 
 1. B of Lean T3, a Communicate that was missing: item 43, steps 3 and 4, has it.
@@ -134,7 +140,9 @@ Section 6, item 104 of the 117: item 75.
 
 **What is not here**
 
-1. Two paragraphs of the Implementation Notes: an index is of one pair.  They are in `file-2-cglp.diff`.
+1. Four paragraphs of the Implementation Notes.  They are in `file-2-cglp.diff`.
+   - Two say that an index is of one pair.
+   - "Early messages" and "Persistence" have also the names that an agent has forwarded, the recorded holders and the held requests.
 2. LaTeX labels.  IGLP and TGLP compile with the changes, and each reference has its label.
 3. The incarnation at a first start, finding 24, goes with its own question.
 
@@ -174,6 +182,10 @@ This design keeps all variables in the resolvent, enabling correct behaviour eve
 
 A delivered value addressed by a reader name is retained by its sender as *pending* until acknowledged: the receiver, upon assigning the entry's writer, sends an acknowledgement, which releases the pending value and closes the link, and records the acknowledging holder as the holder of every link whose reader name the value carried; a request for a pending value redirects it to the requester. Writer-name and serializer values are not acknowledged—their entries are fixed. Traffic matching no entry or pending value is stale ~~(indices are never reused)~~ (̲a̲n̲ ̲i̲n̲d̲e̲x̲ ̲i̲s̲ ̲o̲f̲ ̲o̲n̲e̲ ̲p̲a̲i̲r̲)̲ and is dropped, unless it reaches an end its receiver lost in a crash or retired, which the receiver answers (Appendix (Requests and Acknowledgements)).  
 
+## 4a. IGLP, Implementing Multiagent GLP with Deterministic Agents, paragraph (Held links)  (Lean T3, 22:37 UTC)
+
+A link end whose other end is at an agent this runtime did not exchange the name with is *held*: nothing is sent on it, no assignment arriving on it is applied, and the runtime reports the link on the agent's network input stream. Four cases arise. At the holder of a forwarded reader, the request it creates is held, and at the holder of a forwarded writer, the value its `global_send` goal produces is held. At the anchor, an arriving request is held, u̲n̲l̲e̲s̲s̲ ̲i̲t̲s̲ ̲r̲e̲q̲u̲e̲s̲t̲e̲r̲ ̲i̲s̲ ̲a̲ ̲r̲e̲c̲o̲r̲d̲e̲d̲ ̲h̲o̲l̲d̲e̲r̲ ̲o̲f̲ ̲t̲h̲e̲ ̲l̲i̲n̲k̲,̲ and so is an assignment arriving from an agent the anchor did not export the name to. The system predicate `authorise_link/2` answers: authorise, and the runtime releases what it held; refuse, and it drops the link. How the holder's agent comes to know the anchor is decided above madGLP. A forwarded link is held at both ends, so two people are asked: the holder before anything is sent on the link, and the anchor when the forwarded traffic reaches it. Section (Held Links) gives the definitions.  
+
 ## 5. IGLP, Implementing Multiagent GLP with Deterministic Agents, Remark (Global-Link Design and Cost)  (the join)
 
 **Remark (Global-Link Design and Cost).**  
@@ -182,6 +194,11 @@ The alternative we developed first and eliminated is variable migration—moving
 ## 6. IGLP, Implementing Multiagent GLP with Deterministic Agents, paragraph  (audit 4)
 
 madGLP defines ~~three transactions.~~ f̲o̲u̲r̲ ̲t̲r̲a̲n̲s̲a̲c̲t̲i̲o̲n̲s̲.̲ ̲*S̲t̲a̲r̲t̲*,̲ ̲u̲n̲a̲r̲y̲,̲ ̲i̲s̲ ̲a̲n̲ ̲a̲g̲e̲n̲t̲'̲s̲ ̲f̲i̲r̲s̲t̲:̲ ̲i̲t̲ ̲g̲i̲v̲e̲s̲ ̲t̲h̲e̲ ̲a̲g̲e̲n̲t̲ ̲i̲t̲s̲ ̲c̲h̲a̲n̲n̲e̲l̲s̲ ̲t̲o̲ ̲t̲h̲e̲ ̲p̲e̲r̲s̲o̲n̲ ̲a̲n̲d̲ ̲t̲o̲ ̲t̲h̲e̲ ̲n̲e̲t̲w̲o̲r̲k̲.̲ *Reduce*, unary, performs a local reduction step at one agent. *Send p to q*, binary, takes a message from p's outgoing messages and applies it at q—a *value* is assigned to the local writer recorded for it in q's global writers table, reactivating any goals suspended on the corresponding reader, and is acknowledged; a *request* directs a pending value to its sender; an *acknowledgement* releases the pending value. *Input*, unary, writes the person's response at their agent, and belongs to no class. Cold-calls—messages between agents with no prior shared variables—are realised uniformly through a reserved index-0 serializer that lets multiple senders append to an agent's network input stream, so that a cold call is a Send like any other. Message delivery is the liveness of Send: a correct run takes every Send class that stays enabled. Two madGLP transitions are ∼-equivalent when they ~~perform the same Reduce (same agent, goal by identity, clause)~~ a̲r̲e̲ ̲S̲t̲a̲r̲t̲s̲ ̲o̲f̲ ̲t̲h̲e̲ ̲s̲a̲m̲e̲ ̲a̲g̲e̲n̲t̲,̲ ̲R̲e̲d̲u̲c̲e̲s̲ ̲o̲f̲ ̲t̲h̲e̲ ̲s̲a̲m̲e̲ ̲g̲o̲a̲l̲ ̲(̲b̲y̲ ̲i̲d̲e̲n̲t̲i̲t̲y̲)̲ ̲o̲f̲ ̲t̲h̲e̲ ̲s̲a̲m̲e̲ ̲a̲g̲e̲n̲t̲,̲ or the same Send (same sender, receiver and message). The formal S̲t̲a̲r̲t̲,̲ Reduce, Send and Input transactions and this equivalence are defined in Definition (madGLP Transition System).  
+
+## 6a. IGLP, Global Writers Table, Definition (Imported-Writer Records)  (Lean T3, 22:37 UTC)
+
+**Definition (Imported-Writer Records).**  
+The *imported-writer records* Uₚ of agent p is a set of quadruples (Y, o, k, s), where Y ∈ 𝒱 is a local writer created by Localize from the global name _w(o, k), o ∈ Π is the link's anchor, k ∈ ℕ its index at o, and s ∈ Π the agent the name came from. The record marks Y as the sending end of that link. It is removed when the value is sent, ~~and~~ when Y is re-exported and the name forwarded (Definition ~~(Globalize)).~~ (̲G̲l̲o̲b̲a̲l̲i̲z̲e̲)̲)̲,̲ ̲a̲n̲d̲ ̲w̲h̲e̲n̲ ̲t̲h̲e̲ ̲a̲g̲e̲n̲t̲ ̲j̲o̲i̲n̲s̲ ̲t̲h̲e̲ ̲t̲w̲o̲ ̲e̲n̲d̲s̲ ̲o̲f̲ ̲t̲h̲e̲ ̲l̲i̲n̲k̲'̲s̲ ̲p̲a̲i̲r̲ ̲(̲D̲e̲f̲i̲n̲i̲t̲i̲o̲n̲ ̲(̲L̲o̲c̲a̲l̲i̲z̲e̲)̲)̲.̲  
 
 ## 7. IGLP, The global_send Predicate, paragraph  (the link protocol)
 
@@ -196,10 +213,10 @@ When an agent exports both ends of a variable pair ~~(e.g., sending [X, X?] to a
 
 Four message kinds cross agent boundaries: a *value* G := T↑, a *request* req(G) and an *acknowledgement* ack(G), these two carrying reader names only, and gone(G), which answers traffic for an end its receiver lost or retired ~~(below).~~ (̲b̲e̲l̲o̲w̲)̲,̲ ̲a̲n̲d̲ ̲t̲e̲l̲l̲s̲ ̲t̲h̲e̲ ̲a̲n̲c̲h̲o̲r̲ ̲o̲f̲ ̲a̲ ̲j̲o̲i̲n̲ ̲(̲D̲e̲f̲i̲n̲i̲t̲i̲o̲n̲ ̲(̲L̲o̲c̲a̲l̲i̲z̲e̲)̲)̲.̲  
 
-## 10. IGLP, Requests and Acknowledgements, list  (the link protocol)
+## 10. IGLP, Requests and Acknowledgements, list  (the link protocol; Lean T3, 22:37 UTC)
 
 - A request is sent by an agent that localizes a forwarded reader name (Definition (Localize)): the anchor did not itself export the name to that agent, and the request is how the anchor learns the reader's current holder. A̲n̲ ̲a̲g̲e̲n̲t̲ ̲t̲h̲a̲t̲ ̲h̲a̲s̲ ̲t̲h̲e̲ ̲n̲a̲m̲e̲ ̲f̲r̲o̲m̲ ̲i̲t̲s̲ ̲a̲n̲c̲h̲o̲r̲,̲ ̲a̲n̲d̲ ̲h̲a̲s̲ ̲f̲o̲r̲w̲a̲r̲d̲e̲d̲ ̲i̲t̲ ̲b̲e̲f̲o̲r̲e̲,̲ ̲s̲e̲n̲d̲s̲ ̲a̲ ̲r̲e̲q̲u̲e̲s̲t̲ ̲t̲o̲o̲:̲ ̲t̲h̲e̲ ̲v̲a̲l̲u̲e̲ ̲m̲a̲y̲ ̲h̲a̲v̲e̲ ̲c̲o̲m̲e̲ ̲t̲o̲ ̲i̲t̲ ̲b̲e̲f̲o̲r̲e̲ ̲t̲h̲e̲ ̲n̲a̲m̲e̲,̲ ̲a̲n̲d̲ ̲i̲t̲ ̲h̲a̲s̲ ̲d̲r̲o̲p̲p̲e̲d̲ ̲t̲h̲e̲ ̲v̲a̲l̲u̲e̲ ̲t̲h̲e̲n̲.̲  
-- On receiving req(_r(p, i)) from requester s, the anchor p records s among the link's holders; if the value is pending, p addresses it to s as ~~well.~~ w̲e̲l̲l̲,̲ ̲a̲n̲d̲ ̲i̲f̲ ̲i̲t̲ ̲i̲s̲ ̲n̲o̲t̲ ̲y̲e̲t̲ ̲p̲r̲o̲d̲u̲c̲e̲d̲,̲ ̲p̲ ̲s̲e̲n̲d̲s̲ ̲i̲t̲ ̲t̲o̲ ̲e̲a̲c̲h̲ ̲r̲e̲c̲o̲r̲d̲e̲d̲ ̲h̲o̲l̲d̲e̲r̲ ̲o̲n̲c̲e̲ ̲i̲t̲ ̲i̲s̲.̲ Delivery is unordered, so when a reader is forwarded twice the two holders' requests reach p in either order and p cannot tell the current holder from the past one: it sends the value to each, a past holder discards it (below), and the current holder acknowledges. A request ~~repeating a (link, requester) pair already recorded — the link held, authorised or closed —~~ o̲f̲ ̲a̲ ̲r̲e̲q̲u̲e̲s̲t̲e̲r̲ ̲a̲l̲r̲e̲a̲d̲y̲ ̲r̲e̲c̲o̲r̲d̲e̲d̲ ̲f̲o̲r̲ ̲t̲h̲e̲ ̲l̲i̲n̲k̲ ̲i̲s̲ ̲n̲o̲t̲ ̲r̲e̲p̲o̲r̲t̲e̲d̲ ̲a̲g̲a̲i̲n̲.̲ ̲I̲f̲ ̲t̲h̲e̲ ̲r̲e̲q̲u̲e̲s̲t̲e̲r̲ ̲i̲s̲ ̲a̲ ̲r̲e̲c̲o̲r̲d̲e̲d̲ ̲h̲o̲l̲d̲e̲r̲ ̲a̲n̲d̲ ̲t̲h̲e̲ ̲v̲a̲l̲u̲e̲ ̲i̲s̲ ̲p̲e̲n̲d̲i̲n̲g̲,̲ ̲p̲ ̲s̲e̲n̲d̲s̲ ̲i̲t̲ ̲t̲h̲e̲ ̲v̲a̲l̲u̲e̲ ̲a̲g̲a̲i̲n̲:̲ ̲t̲h̲e̲ ̲r̲e̲q̲u̲e̲s̲t̲e̲r̲ ̲m̲a̲y̲ ̲h̲a̲v̲e̲ ̲f̲o̲r̲w̲a̲r̲d̲e̲d̲ ̲t̲h̲e̲ ̲r̲e̲a̲d̲e̲r̲,̲ ̲d̲r̲o̲p̲p̲e̲d̲ ̲t̲h̲e̲ ̲v̲a̲l̲u̲e̲,̲ ̲a̲n̲d̲ ̲t̲h̲e̲n̲ ̲r̲e̲c̲e̲i̲v̲e̲d̲ ̲t̲h̲e̲ ̲r̲e̲a̲d̲e̲r̲ ̲b̲a̲c̲k̲.̲ ̲A̲ ̲r̲e̲q̲u̲e̲s̲t̲ ̲f̲o̲r̲ ̲a̲ ̲c̲l̲o̲s̲e̲d̲ ̲l̲i̲n̲k̲ is dropped.  
+- On receiving req(_r(p, i)) from requester s, the anchor p records s among the link's holders; if the value is pending, p addresses it to s as ~~well.~~ w̲e̲l̲l̲,̲ ̲a̲n̲d̲ ̲i̲f̲ ̲i̲t̲ ̲i̲s̲ ̲n̲o̲t̲ ̲y̲e̲t̲ ̲p̲r̲o̲d̲u̲c̲e̲d̲,̲ ̲p̲ ̲s̲e̲n̲d̲s̲ ̲i̲t̲ ̲t̲o̲ ̲e̲a̲c̲h̲ ̲r̲e̲c̲o̲r̲d̲e̲d̲ ̲h̲o̲l̲d̲e̲r̲ ̲o̲n̲c̲e̲ ̲i̲t̲ ̲i̲s̲.̲ Delivery is unordered, so when a reader is forwarded twice the two holders' requests reach p in either order and p cannot tell the current holder from the past one: it sends the value to each, a past holder discards it (below), and the current holder acknowledges. A request ~~repeating a (link, requester) pair already recorded — the link held, authorised or closed —~~ o̲f̲ ̲a̲ ̲r̲e̲q̲u̲e̲s̲t̲e̲r̲ ̲a̲l̲r̲e̲a̲d̲y̲ ̲r̲e̲c̲o̲r̲d̲e̲d̲ ̲f̲o̲r̲ ̲t̲h̲e̲ ̲l̲i̲n̲k̲ ̲i̲s̲ ̲n̲o̲t̲ ̲r̲e̲p̲o̲r̲t̲e̲d̲ ̲a̲g̲a̲i̲n̲.̲ ̲I̲f̲ ̲t̲h̲e̲ ̲r̲e̲q̲u̲e̲s̲t̲e̲r̲ ̲i̲s̲ ̲a̲ ̲r̲e̲c̲o̲r̲d̲e̲d̲ ̲h̲o̲l̲d̲e̲r̲ ̲a̲n̲d̲ ̲t̲h̲e̲ ̲v̲a̲l̲u̲e̲ ̲i̲s̲ ̲p̲e̲n̲d̲i̲n̲g̲,̲ ̲p̲ ̲s̲e̲n̲d̲s̲ ̲i̲t̲ ̲t̲h̲e̲ ̲v̲a̲l̲u̲e̲ ̲a̲g̲a̲i̲n̲:̲ ̲t̲h̲e̲ ̲r̲e̲q̲u̲e̲s̲t̲e̲r̲ ̲m̲a̲y̲ ̲h̲a̲v̲e̲ ̲f̲o̲r̲w̲a̲r̲d̲e̲d̲ ̲t̲h̲e̲ ̲r̲e̲a̲d̲e̲r̲,̲ ̲d̲r̲o̲p̲p̲e̲d̲ ̲t̲h̲e̲ ̲v̲a̲l̲u̲e̲,̲ ̲a̲n̲d̲ ̲t̲h̲e̲n̲ ̲r̲e̲c̲e̲i̲v̲e̲d̲ ̲t̲h̲e̲ ̲r̲e̲a̲d̲e̲r̲ ̲b̲a̲c̲k̲.̲ ̲T̲h̲e̲ ̲l̲i̲n̲k̲ ̲_̲r̲(̲p̲,̲ ̲i̲)̲ ̲i̲s̲ ̲c̲l̲o̲s̲e̲d̲ ̲w̲h̲i̲l̲e̲ ̲p̲ ̲h̲a̲s̲ ̲n̲o̲ ̲`g̲l̲o̲b̲a̲l̲_̲s̲e̲n̲d̲` ̲g̲o̲a̲l̲ ̲a̲n̲d̲ ̲n̲o̲ ̲p̲e̲n̲d̲i̲n̲g̲ ̲v̲a̲l̲u̲e̲ ̲f̲o̲r̲ ̲i̲t̲.̲ ̲A̲ ̲r̲e̲q̲u̲e̲s̲t̲ ̲f̲o̲r̲ ̲a̲ ̲c̲l̲o̲s̲e̲d̲ ̲l̲i̲n̲k̲ is dropped.  
 - On receiving a value _r(p, i) := T↑, the holder assigns the entry's writer, removes the entry, and acknowledges to the sender. Writer-name values are not acknowledged—a writer-name value always finds its fixed anchor entry—and neither are serializer values, the index-0 entry being permanent. A forwarded writer needs no request either: _w(o,k) names its destination, so the value reaches the anchor's entry from whichever agent holds the name.  
 - On receiving ack(_r(p, i)) from s, the anchor records s as the holder of every link whose own reader name occurs in the acknowledged value—s localized them—and re-addresses their pending values to ~~s;~~ s̲,̲ ̲u̲n̲d̲e̲l̲i̲v̲e̲r̲e̲d̲;̲ it then removes the acknowledged value: the link is closed.  
 - A value, request, or acknowledgement matching no entry and no pending value is stale, and is dropped, if it names a reader the agent has applied or a link the agent has closed: a value reaching a holder that forwarded the reader on, a request or acknowledgement for a closed link. It reaches an end the agent lost (§(Graceful Exit, Crash and Restart)) if it names an earlier incarnation of the agent or is addressed to one. It reaches an end the agent retired (Definition (Retire)) if it names one. The agent answers gone(G) to the sender of traffic for a lost or retired end, and the sender retires its own end of the link. Any other value is early, and is held until its entry is created (Early messages, §(Networking Seam)).  
