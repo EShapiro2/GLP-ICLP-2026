@@ -26,7 +26,7 @@ We show by induction on $i$ that $(G_0$ \texttt{:-} $G_i)\kappa/?$ is a logical 
 \propSOPreservation*
 
 \begin{proof}
-An assignment $\{X? := T\}$ of a run is \emph{pending} until a Communicate, or the Reduce that adds it, puts $T$ in the place of $X?$. We show by induction on the length of the run that for every configuration $(G, \sigma)$:
+We show by induction on the length of the run that for every configuration $(G, \sigma)$:
 \begin{enumerate}
     \item every variable occurs at most once in $G$ and the terms of the pending assignments of $\sigma$, taken together; and
     \item for every $\{X? := T\} \in \sigma$, the writer $X$ does not occur in them, and if the assignment is not pending, the reader $X?$ does not occur in them.

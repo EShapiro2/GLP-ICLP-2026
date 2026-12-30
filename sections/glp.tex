@@ -133,7 +133,7 @@ Pair completion (Definition~\ref{def:writers-assignment}) is employed since $\si
 Let $(G_0$ \texttt{:-} $G_n)\sigma_n^\star$ be the outcome of a proper cGLP run $\rho: (G_0,\sigma_0) \rightarrow \cdots \rightarrow (G_n, \sigma_n)$. Then $(G_0$ \texttt{:-} $G_n)\sigma_n^\star/?$ is a logical consequence of $P/?$.
 \end{restatable}
 
-We note two additional safety properties of cGLP runs.
+We note two additional safety properties of cGLP runs. An assignment $\{X? := T\}$ of a run is \emph{pending} until a Communicate, or the Reduce that adds it, puts $T$ in the place of $X?$.
 
 \begin{restatable}[SO Preservation]{proposition}{propSOPreservation}
 \label{prop:so-preservation}
@@ -158,17 +158,12 @@ GLP clauses may include \emph{guards}---tests that determine clause applicabilit
 
 \begin{definition}[Guarded Clause]
 \label{def:guarded-clause}
-A \temph{guarded clause} has the form $H$ \verb|:-| $G$ \verb"|" $B$, where $H$ is the head, $G$ is a conjunction of guard predicates, and $B$ is the body. The guard separator ``\verb"|"'' is interpreted logically as a conjunction.  The arguments of a guard are readers paired to head writers; the arguments of a \temph{defined guard}, a guard predicate defined by a unit clause (\appref{appendix:guards-system}{\arxivref}), may also be writers of the clause.
+A \temph{guarded clause} has the form $H$ \verb|:-| $G$ \verb"|" $B$, where $H$ is the head, $G$ is a conjunction of guard predicates, and $B$ is the body. The guard separator ``\verb"|"'' is interpreted logically as a conjunction.  The variables of a guard are readers paired to head writers, but for \verb|widowed_writer|, whose argument is a writer; the arguments of a \temph{defined guard}, a guard predicate defined by a unit clause (\appref{appendix:guards-system}{\arxivref}), may also be writers of the clause.
 \end{definition}
 
 Guards have three-valued semantics. Each guard predicate explicitly defines its \emph{success} condition. A guard \emph{suspends} if it does not succeed but some instance of it under a readers substitution would succeed. A guard \emph{fails} if no such instance exists. The guards \verb|wait|, \verb|wait_until|, \verb|when_idle|, \verb|widowed_writer| and \verb|widowed_reader| (Appendix~\ref{appendix:guards-system}) may come to succeed with no reader assigned, and suspend until they do. A guard conjunction succeeds if all members succeed; it suspends if any member suspends and none fail; it fails if any member fails.
 
 Definition~\ref{def:glp-reduction} of a GLP goal/clause reduction is augmented to succeed if the guard also succeeds. Proposition~\ref{prop:glp-monotonicity} holds for guarded clauses with no \verb|unknown|, \verb|when_idle| or \verb|widowed_reader| guard, since the success of any other guard implies the success of its instances.
-
-\begin{remark}[Guards and SRSW]
-\label{rem:guards-srsw}
-Guard occurrences count toward SRSW satisfaction: if $X?$ occurs in a guard, its paired writer $X$ must occur in the head and $X?$ may additionally occur once in the body, if the guard is a defined guard only when $X$ is ground-guarded (Definition~\ref{def:ground-guarded}); if $X$ occurs in a defined guard, $X?$ occurs in the clause; if $X$ occurs in a \verb|widowed_writer| guard, $X?$ occurs in the head, $X$ in the guard, and neither elsewhere in the clause; and if $X?$ occurs in a \verb|widowed_reader| guard, $X$ occurs in the head, $X?$ in the guard, and neither elsewhere in the clause.
-\end{remark}
 
 \begin{definition}[Ground Position, Ground-Guarded Writer]
 \label{def:ground-guarded}
