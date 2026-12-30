@@ -1,64 +1,32 @@
 \section{Social Graph Walkthrough}\label{appendix:social-graph-walkthrough}
 
-This appendix presents the detailed walkthrough of the grassroots social graph program introduced in Section~\ref{sec:ma-social-graph}.
-
-%------------------------------------------------------------------------------
-\subsection{Types and Channels}
-%------------------------------------------------------------------------------
-
-The protocol type vocabulary --- \verb|Response|, \verb|Decision|, \verb|NetColdCall|, \verb|FriendContent|, \verb|IntroContent|, \verb|OutputEntry|, \verb|OutputsList|, and the rest --- is defined in \verb|self.glp| of the repository directory (Section~\ref{sec:ma-social-graph}).
-
-A \verb|Channel| is a pair of streams for bidirectional communication. The \verb|new_channel| guard, shown in Section~\ref{sec:ma-social-graph}, creates complementary channel endpoints: each reads from its first stream and writes to its second, and each end's outgoing stream is the other end's incoming stream.
-
-%------------------------------------------------------------------------------
-\subsection{Agent Structure}
-%------------------------------------------------------------------------------
-
-Each agent processes messages from two separate input streams---user and network---and maintains a typed outputs list (Section~\ref{sec:ma-social-graph}). The four arguments of \verb|agent/4| are: agent identity, user input stream, network input stream, and the outputs list. The outputs list initially contains two entries---\verb|user_output(...)| and \verb|net_output(...)|---providing streams to the user interface and the network, respectively. As the agent befriends others, \verb|friend_output| entries are added.
+This appendix has more detail of the program of Section~\ref{sec:ma-social-graph}. The files it names are in the directory \verb|programs/book/social_graph|. The types are defined in its \verb|self.glp|.
 
 %------------------------------------------------------------------------------
 \subsection{Cold-Call Befriending Protocol}
 %------------------------------------------------------------------------------
 
-The cold-call protocol enables agents to establish friendship without prior shared variables. Its initiating, receiving, and decision clauses appear in Section~\ref{sec:ma-social-graph}; the remaining clauses, among them the two that handle the response to a sent cold-call, are in \verb|agent.glp| of the repository directory.
-
-The protocol works as follows: (1) Alice sends \verb|connect(bob)| to her agent via the \verb|person| stream; (2) her agent sends a 2-argument \verb|msg(bob, intro(alice, Resp))| via the \verb|net_output| entry, including a fresh response variable \verb|Resp|; (3) Bob receives \verb|msg(bob, intro(alice, Resp))| on his network input and forwards the request to his user interface; (4) Bob decides \verb|yes| or \verb|no|; (5) Bob's agent creates a setup-channel pair and sends \verb|accept(RetCh?)| back via \verb|Resp|; (6) Alice's agent receives the response, and both agents commit the friendship via the shared \verb|befriend_commit|, by which one of them makes a fresh friend channel and sends an end of it over the setup channel, and each adds a \verb|friend_output| entry.
+The clauses that handle the response to a sent cold-call are in \verb|agent.glp|. The protocol works as follows: (1) Alice sends \verb|connect(bob)| to her agent via the \verb|person| stream; (2) her agent sends a 2-argument \verb|msg(bob, intro(alice, Resp))| via the \verb|net_output| entry, including a fresh response variable \verb|Resp|; (3) Bob receives \verb|msg(bob, intro(alice, Resp))| on his network input and forwards the request to his user interface; (4) Bob decides \verb|yes| or \verb|no|; (5) Bob's agent creates a setup-channel pair and sends \verb|accept(RetCh?)| back via \verb|Resp|; (6) Alice's agent receives the response, and both agents commit the friendship via the shared \verb|befriend_commit|, by which one of them makes a fresh friend channel and sends an end of it over the setup channel, and each adds a \verb|friend_output| entry.
 
 %------------------------------------------------------------------------------
 \subsection{Channel Establishment}
 %------------------------------------------------------------------------------
 
-When a cold-call is accepted, both agents establish symmetric channels; the procedures \verb|bind_response| and \verb|handle_response| are in \verb|agent.glp| of the repository directory.
-
-The accepting agent creates a setup-channel pair via \verb|new_channel(RetCh, LocalCh)|, sends \verb|RetCh| back to the initiator, and commits over \verb|LocalCh|. Both ends run the procedure \verb|befriend_commit|, in \verb|routing/befriend.glp|. At the agent with the smaller name it creates the fresh friend channel, sends one end as \verb|friend_channel(...)| over the setup channel, adds the \verb|friend_output| entry, and merges the friend's incoming stream into the agent's network input. If the two are already friends, it closes the setup channel. At the agent with the larger name, \verb|inject_friend_channel| puts the \verb|friend_channel| message on the agent's user input when it comes, and a clause of \verb|agent/4| installs the channel.
-
-%------------------------------------------------------------------------------
-\subsection{Text Messaging}
-%------------------------------------------------------------------------------
-
-Once agents are friends, they can exchange text messages; the sending and receiving clauses appear in Section~\ref{sec:ma-social-graph}.
-
-
-
-
+The procedures \verb|bind_response| and \verb|handle_response| are in \verb|agent.glp|. The accepting agent creates a setup-channel pair via \verb|new_channel(RetCh, LocalCh)|, sends \verb|RetCh| back to the initiator, and commits over \verb|LocalCh|. Both ends run the procedure \verb|befriend_commit|, in \verb|routing/befriend.glp|. At the agent with the smaller name it creates the fresh friend channel, sends one end as \verb|friend_channel(...)| over the setup channel, adds the \verb|friend_output| entry, and merges the friend's incoming stream into the agent's network input. If the two are already friends, it closes the setup channel. At the agent with the larger name, \verb|inject_friend_channel| puts the \verb|friend_channel| message on the agent's user input when it comes, and a clause of \verb|agent/4| installs the channel.
 
 %------------------------------------------------------------------------------
 \subsection{Friend-Mediated Introduction}
 %------------------------------------------------------------------------------
 
-Once agents are friends, they can introduce each other to third parties. The introducing clause, which creates a fresh channel pair and sends each half to the respective parties, appears in Section~\ref{sec:ma-social-graph}; the receiving-side clauses are in \verb|agent.glp| of the repository directory, and the procedures they call, \verb|intro_await_peer| and \verb|inject_intro_result|, are in \verb|routing/intro.glp| of the repository directory.
+The receiving-side clauses are in \verb|agent.glp|, and the procedures they call, \verb|intro_await_peer| and \verb|inject_intro_result|, are in \verb|routing/intro.glp|.
 
 When Bob types \verb|introduce(alice, charlie)|, he creates a setup-channel pair via \verb|new_channel(PQCh, QPCh)|; Alice and Charlie each receive one half. Accepting sends \verb|ack| on the setup channel; \verb|intro_await_peer| waits for the peer's \verb|ack| (or \verb|nack|) and injects the result, and on mutual acknowledgement each side commits via \verb|befriend_commit|. When both accept, they become direct friends without Bob's further involvement.
-
-Note the distinction between cold-call messages and friend-mediated messages: cold-call uses a 2-argument \verb|msg(Target, Content)| sent via the \verb|net_output| entry, while friend-mediated introduction uses a 3-argument \verb|msg(From, To, intro(Other, Ch))| sent directly to a friend via their named output.
 
 %------------------------------------------------------------------------------
 \subsection{Network Switch Simulation}
 %------------------------------------------------------------------------------
 
-In deployment, agents communicate through a physical network. In simulation, a \verb|network3| process routes messages between three agents; it is listed in full in \verb|boot.glp| of the repository directory (Section~\ref{sec:ma-social-graph}).
-
-The network switch routes both 2-argument cold-call messages (where \verb|msg(Target, Content)| is addressed by target name) and 3-argument friend-to-friend messages (where \verb|msg(From, To, Content)| carries both sender and receiver identities). In deployment, the network switch is replaced by maGLP's Cold-call transaction (Section~\ref{sec:maglp}).
+In deployment, agents communicate through a physical network. In simulation, a \verb|network3| process routes messages between three agents; it is in \verb|boot.glp|. It routes the cold-call messages \verb|msg(Target, Content)| and the friend-to-friend messages \verb|msg(From, To, Content)|. In deployment, the network switch is replaced by maGLP's Cold-call transaction (Section~\ref{sec:maglp}).
 
 %------------------------------------------------------------------------------
 \subsection{The Scenario and Actors}
@@ -75,4 +43,4 @@ The complete scenario demonstrates three of the four protocols of Section~\ref{s
 \item Charlie responds: ``Hi Alice, this is Charlie''
 \end{enumerate}
 
-Each agent is driven by an \emph{actor}---a GLP procedure that implements a state machine, reacting to messages from the UI mediator and producing commands. The actor communicates in ground terms only---the same protocol a human uses in the interactive UI. The actor's state is encoded in procedure names, with transitions via recursive calls. The complete program --- helper procedures, the UI mediator, the actors, the plays that tie everything together, and the boot variants --- is the repository directory \verb|programs/book/social_graph| (Section~\ref{sec:ma-social-graph}).
+Each agent is driven by an \emph{actor}, a GLP procedure in the place of the person. It reads the messages of the UI mediator and writes commands, in ground terms, as a person does in the interactive UI.

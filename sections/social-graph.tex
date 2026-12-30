@@ -19,7 +19,7 @@ A single call \verb|new_channel(PQCh, QPCh)| binds \verb|PQCh| to \verb|ch(Xs?, 
 send(X, ch(In, [X?|Out?]), ch(In?, Out)).
 receive(X?, ch([X|In], Out?), ch(In?, Out)).
 \end{verbatim}
-Channels are used in friend-mediated introduction (below) to establish a direct connection between two parties without a cold-call. They are also used by the cold-call protocol: when the recipient accepts, it returns a freshly-created setup-channel half as its response; the friend channel itself is conveyed over the setup channel by the shared commit procedure \verb|befriend_commit|, completing the bidirectional link.
+Channels are used in friend-mediated introduction (below) to establish a direct connection between two parties without a cold-call. The cold-call protocol uses them too.
 
 \mypara{Cold-call befriending}
 The user's \verb|connect(Target)| request triggers a cold-call: the agent sends \verb|intro(Id, Resp)| on the network and injects the paired reader \verb|Resp?| into its own user-input stream, so the eventual response surfaces locally as a normal user-side message:
@@ -47,8 +47,6 @@ agent(Id, [msg(person, Id1,
     agent(Id?, UserIn1?, NetIn1?, Outs1?).
 \end{verbatim}
 The helper \verb|bind_response| handles both cases: on \verb|yes|, it creates a fresh setup-channel pair via \verb|new_channel|, assigns \verb|accept(RetCh?)| to \verb|Resp| (transported back to the initiator by the Communicate transaction) and commits the friendship over the local half via the shared \verb|befriend_commit|; on \verb|no|, it informs the user the request was rejected.  Both ends run the same commit.  The agent with the smaller name creates a fresh friend channel, unless the two are already friends, and sends one end of it over the setup channel to the other, which gets it on its user input.  Each adds the \verb|friend_output| entry of its end to \verb|Outs| and merges the incoming stream into \verb|NetIn|.  So two agents that befriend each other twice, or both at once, have one friend channel.  Its definition appears in \appref{appendix:social-graph-walkthrough}{\arxivref}.
-
-When Alice executes this protocol to befriend Bob, her agent sends \verb|msg(bob, intro(alice, Resp))| on the \verb|net_output| stream. The Cold-call transaction (Definition~\ref{definition:maGLP}) transfers this message to Bob's network input stream, adding the writer \verb|Resp| to Bob's resolvent. When Bob accepts, assigning \verb|Resp| to \verb|accept(RetCh?)| for a fresh setup channel, the Communicate transaction transfers this assignment back to Alice; \verb|befriend_commit| then installs the friend channel at both ends.
 
 \mypara{Friend-mediated introduction}
 Friend-mediated introduction creates a fresh setup-channel pair via \verb|new_channel/2| and sends one half to each of the introduced parties; on mutual acceptance a direct connection arises without a cold-call:
