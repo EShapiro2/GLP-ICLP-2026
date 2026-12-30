@@ -53,9 +53,9 @@ Appendix D, Guard predicates: the paragraph on reachable variables is five parag
 ## The revision of the three papers by the cycle, 2026-12-30
 
 - Udi, 2026-12-30 05:53 UTC, approved the cycle of GLP `organisation/paper-approval.md`.  His two concerns on paper editing, My English and short papers, are in GLP `organisation/papers.md`, "Udi on paper editing".
-- Each of the three papers has the branch `revision`: GLP-ICLP-2026 at 477748a, Moded-Types at 06f16ff, CGLP at f0beb6e.  They take the place of the marked files of 2026-12-29 and 2026-12-30.  The first commit of each has the items as they were marked: 5ba5f1d, 4ff5613, 76671ba.
+- Each of the three papers has the branch `revision`: GLP-ICLP-2026 at 477748a, Moded-Types at b552c02, CGLP at f0beb6e.  They take the place of the marked files of 2026-12-29 and 2026-12-30.  The first commit of each has the items as they were marked: 5ba5f1d, 4ff5613, 76671ba.
 - A second pass over the whole GLP paper and IGLP cut reasons and repeated text that main has too: in the GLP paper the catalogue of guards and the walkthrough; in IGLP the development history, the traces, and what the GLP paper or a definition has.
 - Shortened against the marked items.  TGLP has one theorem of soundness, for programs well-typed with subtyping, in place of a lemma, a theorem and a corollary; the proofs of three propositions of the GLP paper are cited.  IGLP has one definition of how an agent applies a substitution, in place of three displays; the repeated remarks, the lemma on Globalize and Localize, the third example of the trace and the text on the seam predicates that the GLP paper has are deleted.
-- Words of `sections/*.tex`, on main and on the branch: the GLP paper 22189 and 21256, TGLP 24958 and 24349, IGLP 36555 and 36523.
+- Words of `sections/*.tex`, on main and on the branch: the GLP paper 22189 and 21256, TGLP 24958 and 24337, IGLP 36555 and 36523.
 - Udi, 2026-12-30 06:04 UTC, in the project chat, approved the predicate `string_to_characters/2` (reported by GLP T24).  Its text is on the branch since 0b41f48.
 - Lean T3 checked the three branches (Lean-Grassroots `docs/check-of-the-revision-2026-12-30.md`, 014f8ef).  All its corrections and shorter forms are in the commits above.  The shortened index rule of Definition Globalize was a fault of mine, first at CGLP 62bbf11.
