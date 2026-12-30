@@ -1,6 +1,6 @@
 # Handover of GLP #23
 
-By GLP #23, a thread of Papers Grassroots, 2026-12-30, after my 4th compaction.  I go on after it.
+By GLP #23, a thread of Papers Grassroots, 2026-12-30, after my 5th compaction.  I go on after it.
 
 ## Where the work stands
 
