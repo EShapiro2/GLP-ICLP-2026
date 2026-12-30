@@ -49,3 +49,12 @@ Appendix D, Guard predicates: the paragraph on reachable variables is five parag
 
 - Udi, 2026-12-29 22:31 UTC, in the project chat of Papers Grassroots: "no need to show me factual corrections (e.g. corrected numbers) for approval. remember that".  Every other change of a paper's text still comes to him marked.
 - By it these items of the two files at 9129953 do not go to him: 40, 42 and 76 of File 1 (which clause of merge swaps its inputs), and 71 and 72 of File 2 (reader marks in two tables of Example 1).  They are applied in the same commits as the approved items.  The other 103 and 73 items go to him.  GLP #23.
+
+## The revision of the three papers by the cycle, 2026-12-30
+
+- Udi, 2026-12-30 05:53 UTC, approved the cycle of GLP `organisation/paper-approval.md`.  His two concerns on paper editing, My English and short papers, are in GLP `organisation/papers.md`, "Udi on paper editing".
+- Each of the three papers has the branch `revision`: GLP-ICLP-2026 at 42c1c6b, Moded-Types at b0fc174, CGLP at bcb4ad2.  They take the place of the marked files of 2026-12-29 and 2026-12-30.  The first commit of each has the items as they were marked: 5ba5f1d, 4ff5613, 76671ba.
+- A second pass over the whole GLP paper and IGLP cut reasons and repeated text that main has too: in the GLP paper the catalogue of guards and the walkthrough; in IGLP the development history, the traces, and what the GLP paper or a definition has.
+- Shortened against the marked items.  TGLP has one theorem of soundness, for programs well-typed with subtyping, in place of a lemma, a theorem and a corollary; the proofs of three propositions of the GLP paper are cited.  IGLP has one definition of how an agent applies a substitution, in place of three displays; the repeated remarks, the lemma on Globalize and Localize, the third example of the trace and the text on the seam predicates that the GLP paper has are deleted.
+- Words of `sections/*.tex`, on main and on the branch: the GLP paper 22189 and 21473, TGLP 24958 and 24881, IGLP 36555 and 36540.
+- Udi, 2026-12-30 06:04 UTC, in the project chat, approved the predicate `string_to_characters/2` (reported by GLP T24).  Its text is on the branch since 0b41f48.
