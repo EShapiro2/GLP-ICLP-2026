@@ -5,7 +5,7 @@ By GLP #23, a thread of Papers Grassroots, 2026-12-30, after my 4th compaction. 
 ## Where the work stands
 
 1. The three papers are revised by the cycle of GLP `organisation/paper-approval.md`, on the branch `revision` of each repo.  Main has the text that Udi approved.
-2. The commits for Lean and for Code: GLP-ICLP-2026 0b41f48, Moded-Types b0fc174, CGLP 62bbf11.  TGLP rests on the GLP paper, and IGLP on both.  What was shortened is in `docs/decisions.md`, "The revision of the three papers by the cycle".
+2. The commits for Lean and for Code: GLP-ICLP-2026 42c1c6b, Moded-Types b0fc174, CGLP bcb4ad2.  TGLP rests on the GLP paper, and IGLP on both.  What was shortened is in `docs/decisions.md`, "The revision of the three papers by the cycle".
 3. Five questions wait for Udi, sent through the coordinator.  Their texts are q1 to q4 in `/mnt/project-files/glp/questions/`, and `/mnt/project-files/glp/string-to-term/`: condition 4 of a well-typed clause; `X?` in a defined guard and in the body; when `widowed_reader(X?)` waits; Start, Cold-call and Input in maGLP; `string_to_term`.  The branches have the proposed text of each.  The cycle of what rests on them waits for his answers.
 
 ## The next step
