@@ -42,10 +42,11 @@ When the user makes a decision (accept or reject), the agent processes the respo
 agent(Id, [msg(person, Id1,
     decision(Dec, From, response(Resp?)))|UserIn], NetIn, Outs) :-
     Id? =?= Id1? |
-    bind_response(Id?, Dec?, From?, Resp, Outs?, Outs1, NetIn?, NetIn1),
-    agent(Id?, UserIn?, NetIn1?, Outs1?).
+    bind_response(Id?, Dec?, From?, Resp, UserIn?, UserIn1, Outs?, Outs1,
+                  NetIn?, NetIn1),
+    agent(Id?, UserIn1?, NetIn1?, Outs1?).
 \end{verbatim}
-The helper \verb|bind_response| handles both cases: on \verb|yes|, it creates a fresh setup-channel pair via \verb|new_channel|, assigns \verb|accept(RetCh?)| to \verb|Resp| (transported back to the initiator by the Communicate transaction) and commits the friendship over the local half via the shared \verb|befriend_commit|, which conveys a fresh friend channel over the setup channel, registers its \verb|friend_output| entry, and merges its incoming end into \verb|NetIn|; on \verb|no|, it informs the user the request was rejected.  Both ends run the same idempotent commit.  Its definition appears in \appref{appendix:social-graph-walkthrough}{\arxivref}.
+The helper \verb|bind_response| handles both cases: on \verb|yes|, it creates a fresh setup-channel pair via \verb|new_channel|, assigns \verb|accept(RetCh?)| to \verb|Resp| (transported back to the initiator by the Communicate transaction) and commits the friendship over the local half via the shared \verb|befriend_commit|; on \verb|no|, it informs the user the request was rejected.  Both ends run the same commit.  The agent with the smaller name creates a fresh friend channel, unless the other is already its friend.  It sends one end over the setup channel and installs the other: it adds the \verb|friend_output| entry to \verb|Outs| and merges the incoming end into \verb|NetIn|.  The agent with the larger name gets its end as a message on its user input, and installs it then; it does not wait for it.  So two agents that befriend each other twice, or both at once, have one friend channel.  Its definition appears in \appref{appendix:social-graph-walkthrough}{\arxivref}.
 
 When Alice executes this protocol to befriend Bob, her agent sends \verb|msg(bob, intro(alice, Resp))| on the \verb|net_output| stream. The Cold-call transaction (Definition~\ref{definition:maGLP}) transfers this message to Bob's network input stream, adding the writer \verb|Resp| to Bob's resolvent. When Bob accepts, assigning \verb|Resp| to \verb|accept(RetCh?)| for a fresh setup channel, the Communicate transaction transfers this assignment back to Alice; \verb|befriend_commit| then installs the friend channel at both ends.
 
@@ -59,7 +60,7 @@ agent(Id, [msg(person, Id1, introduce(P, Q))|UserIn], NetIn, Outs) :-
     send_friend(Q?, msg(Id?, Q?, intro(P?, PQCh?)), Outs1?, Outs2),
     agent(Id?, UserIn?, NetIn?, Outs2?).
 \end{verbatim}
-When Bob introduces Alice to Charlie, the setup-channel pair he creates contains readers that are transferred to Alice and Charlie via Communicate; each party accepts by acknowledging on the setup channel, and on mutual acknowledgement both commit the friendship via \verb|befriend_commit| --- a direct connection without any Cold-call.
+When Bob introduces Alice to Charlie, the setup-channel pair he creates contains readers that are transferred to Alice and Charlie via Communicate; each party accepts by acknowledging on the setup channel, and on mutual acknowledgement both commit the friendship via \verb|befriend_commit| --- a direct connection without any Cold-call.  On separate smartphones the setup channel links Alice and Charlie through Bob, so the runtime holds the link that comes over it until the agent authorises it~\cite{shapiro2026implementing}; a further clause of the agent does this.
 
 \mypara{Text messaging}
 Once two agents are friends, messages flow directly along their shared channel via the Communicate transaction, without cold-calls.  The user's \verb|send(Target, Text)| request is dispatched by \verb|send_friend| on the \verb|friend_output| entry registered under \verb|Target| in \verb|Outs|:
@@ -98,6 +99,6 @@ agent(Id, UserIn, [msg(From, Id1, unfriend)|NetIn], Outs) :-
 \verb|close_friend| does nothing where the named party is not a friend, so both clauses are idempotent and an unfriend from both sides at once closes each half once.
 
 \mypara{Boot and deployment}
-Each agent runs on a separate isolate (later --- separate smartphone). A boot clause reduces the universal initial state \verb|agent(ch(_?,_),ch(_?,_))| (Definition~\ref{definition:maGLP}) to the four-argument form used in the clauses above. The complete tested program --- the type vocabulary, helper procedures, the UI mediator, the actors, the plays, and the boot variants --- is the directory \verb|programs/social/graph| of the public GLP repository (\url{https://github.com/EShapiro2/GLP}); a comprehensive Alice/Bob/Charlie scenario appears in \appref{appendix:social-graph-walkthrough}{\arxivref}.
+Each agent runs on a separate isolate (later --- separate smartphone). A boot clause reduces the initial goal \verb|agent(ch(_?,_),ch(_?,_))| (Definition~\ref{definition:maGLP}) to the four-argument form used in the clauses above and a UI mediator.  It takes the first act of the person, \verb|agent_init(Id)|, which names the agent.  The mediator passes the later acts of the person to the agent, and the messages of the agent to the person. The complete tested program --- the type vocabulary, helper procedures, the UI mediator, the actors, the plays, and the boot variants --- is the directory \verb|programs/book/social_graph| of the public GLP repository (\url{https://github.com/EShapiro2/GLP}); a comprehensive Alice/Bob/Charlie scenario appears in \appref{appendix:social-graph-walkthrough}{\arxivref}.
 
 The social graph specified above, run as a maGLP program, is itself a grassroots platform: it inherits the grassroots property of maGLP (Corollary~\ref{corollary:social-graph-grassroots}).

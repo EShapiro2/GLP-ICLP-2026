@@ -35,7 +35,7 @@ We use set notation also when referring to multisets.
 \label{ex:merge}
 Consider the quintessential concurrent logic program for fairly merging two streams, written in GLP:\footnote{Moded-type definitions (\texttt{T ::= ...}) and declarations (\texttt{procedure ...}) used informally in examples are formally introduced in the Typed GLP companion paper~\cite{shapiro2026types}.}
 \begin{verbatim}
-Stream ::= [] ;[_|Stream].
+Stream ::= [] ; [Term|Stream].
 
 procedure merge(Stream?, Stream?, Stream).
 merge([X|Xs], Ys, [X?|Zs?]) :- merge(Ys?, Xs?, Zs).
@@ -65,7 +65,7 @@ A transition in no class may occur in a correct run and is never required to~\ci
 
 \begin{definition}[Substitutions and Assignments]
 \label{def:writers-assignment}
-A GLP \temph{writer assignment} is a term of the form $X := T$, $X\in\calV$, $T\notin\calV$, satisfying SO. Similarly, a GLP \temph{reader assignment} is a term of the form $X? := T$, $X?\in\calV?$, $T\notin\calV$, satisfying SO. A \temph{writers (readers) substitution} $\sigma$ is the substitution implied by a set of writer (reader) assignments that jointly satisfy SO. Given a writers assignment $X := T$, its \temph{readers counterpart} is $X? := T$, and given a writers substitution $\sigma$, its \temph{readers counterpart} $\sigma?$ is the readers substitution defined by $X?\sigma? = X\sigma$. Given a reader assignment $X? := T$, its \temph{writers counterpart} is $X := T$, and given a readers substitution $\tau$, its \temph{writers counterpart} $\tau!$ is the writers substitution defined by $X\tau! = X?\tau$. The \temph{pair completion} of a readers substitution $\sigma$ is $\sigma^\star = \sigma \cup \sigma!$, applied to a fixed point; $\sigma$ is \temph{acyclic} if it has one, and a writers substitution is acyclic if its readers counterpart is.
+A GLP \temph{writer assignment} is a term of the form $X := T$, $X\in\calV$, $T\notin\calV$, where $T$ satisfies SO and neither $X$ nor $X?$ occurs in $T$. Similarly, a GLP \temph{reader assignment} is a term of the form $X? := T$, $X?\in\calV?$, $T\notin\calV$, where $T$ satisfies SO and neither $X$ nor $X?$ occurs in $T$. A \temph{writers (readers) substitution} $\sigma$ is the substitution implied by a set of writer (reader) assignments to distinct writers (readers); it replaces each of these variables by its term once. Given a writers assignment $X := T$, its \temph{readers counterpart} is $X? := T$, and given a writers substitution $\sigma$, its \temph{readers counterpart} $\sigma?$ is the readers substitution defined by $X?\sigma? = X\sigma$. Given a reader assignment $X? := T$, its \temph{writers counterpart} is $X := T$, and given a readers substitution $\tau$, its \temph{writers counterpart} $\tau!$ is the writers substitution defined by $X\tau! = X?\tau$. The \temph{pair completion} of a readers substitution $\sigma$ is $\sigma^\star = \sigma \cup \sigma!$, applied to a fixed point; $\sigma$ is \temph{acyclic} if it has one, and a writers substitution is acyclic if its readers counterpart is.
 \end{definition}
 
 \begin{definition}[GLP Renaming, Renaming Apart]
@@ -92,7 +92,7 @@ Each unit goal in a cGLP computation carries a unique \temph{identifier} assigne
 
 \begin{definition}[cGLP Transition System]
 \label{def:cglp-ts}
-Given a GLP program $P$, an \temph{asynchronous resolvent} over $P$ is a pair $(G, \sigma)$ where $G \in \hat\calG(P)$ and $\sigma$ is a readers substitution.
+Given a GLP program $P$, an \temph{asynchronous resolvent} over $P$ is a pair $(G, \sigma)$ where $G \in \hat\calG(P)$, each unit goal of $G$ having its identifier (Definition~\ref{def:goal-identity}), and $\sigma$ is a readers substitution.
 
 A transition system $cGLP = (\calC, c_0, \calT, {\sim})$ is a \temph{cGLP transition system} over $P$ and initial goal $G_0$ satisfying SO if:
 \begin{enumerate}
@@ -100,7 +100,7 @@ A transition system $cGLP = (\calC, c_0, \calT, {\sim})$ is a \temph{cGLP transi
     \item $c_0 = (G_0, \emptyset)$
     \item $\calT$ is the set of all transitions $(G, \sigma) \rightarrow (G', \sigma')$ satisfying either:
     \begin{enumerate}
-        \item \textbf{Reduce:} there exists unit goal $A \in G$ such that $C \in P$ is the first clause for which the GLP reduction of $A$ with $C$ succeeds with result $(B, \hat\sigma)$, $\hat\sigma$ is acyclic, $G' = (G \setminus \{A\}) \cup B(\hat\sigma?)^\star$, and $\sigma' = \sigma \circ \tau$ is acyclic, where $\tau$ is the restriction of $(\hat\sigma?)^\star$ to the readers of the writers of $A$
+        \item \textbf{Reduce:} there exists unit goal $A \in G$ such that $C \in P$ is the first clause for which the GLP reduction of $A$ with $C$, renamed apart from $G$ and $\sigma$, succeeds with result $(B, \hat\sigma)$, $\hat\sigma$ is acyclic, $G' = (G \setminus \{A\}) \cup B(\hat\sigma?)^\star$, and $\sigma' = \sigma \cup \tau$ is acyclic, where $\tau$ is the restriction of $(\hat\sigma?)^\star$ to the readers of the writers of $A$
         \item \textbf{Communicate:} $\{X? := T\} \in \sigma$, $X?\in G$, $G' = G\{X? := T\}$, and $\sigma' = \sigma$
     \end{enumerate}
     \item ${\sim}$, the \temph{cGLP transition equivalence}, relates $t_1 \sim t_2$ iff either both are Reduce transitions reducing the same goal (by identity, Definition~\ref{def:goal-identity}) with the same clause, or both are Communicate transitions applying the counterpart of the same writer assignment to the same goal (by identity)
@@ -116,7 +116,7 @@ A writer mgu may be cyclic. The unit clause \verb|p(f(X?), X)| and the goal \ver
 
 
 \mypara{Monotonicity}
-In LP, if a goal cannot be reduced, it will never be reduced. In cGLP, a goal that cannot be reduced now may be reduced in the future: if $A$ and $H$ have an mgu that writes on a reader $X? \in A$ with no writer mgu at present,  another goal with $X$ may reduce, assigning $X$, and later $X?$, to a value that will allow $A$ and $H$ to have a writer mgu. Conversely, in LP, if a goal $A$ can be reduced now with some clause $H$\verb|:-|$B$, with a regular mgu of $A$ and $H$, it may not be reducible in the future due to variables that $A$ shares with other goals being assigned values by reductions of other goals, preventing unification between the instantiated $A$ and $H$. In cGLP, if a goal $A$ can be reduced now (with a writers mgu), it can always be reduced in the future, as the SO invariant ensures that no other goal can assign any writer in $A$.
+In LP, if a goal cannot be reduced, it will never be reduced. In cGLP, a goal that cannot be reduced now may be reduced in the future: if $A$ and $H$ have an mgu that writes on a reader $X? \in A$ with no writer mgu at present,  another goal with $X$ may reduce, assigning $X$, and later $X?$, to a value that will allow $A$ and $H$ to have a writer mgu. Conversely, in LP, if a goal $A$ can be reduced now with some clause $H$\verb|:-|$B$, with a regular mgu of $A$ and $H$, it may not be reducible in the future due to variables that $A$ shares with other goals being assigned values by reductions of other goals, preventing unification between the instantiated $A$ and $H$. In cGLP, if the GLP reduction of a goal $A$ with a clause succeeds now (with a writers mgu), the GLP reduction of an instance of $A$ with the clause will succeed as long as the goal is not reduced, as the SO invariant ensures that no other goal can assign any writer in $A$. The goal can then be reduced, with the clause or with a clause before it, unless the reduction is circular.
 
 Implementation-wise, if a GLP goal $A$ cannot be reduced now, but there is a readers substitution $\sigma$ such that $A\sigma$ can be reduced, such readers are identified, the goal $A$ \emph{suspends} on these readers, and is rescheduled for another reduction attempt once any of them is assigned.
 
@@ -142,7 +142,7 @@ If the initial goal $G_0$ satisfies SO, then every goal in a proper cGLP run sat
 
 \begin{restatable}[Monotonicity]{proposition}{propMonotonicity}
 \label{prop:glp-monotonicity}
-In any proper cGLP run, if unit goal $A$ can reduce with clause $C$ at step $i$, then either an instance of $A$ has been reduced by step $j > i$, or an instance of $A$ can still reduce with $C$ at step $j$.
+In any proper cGLP run, if the GLP reduction of unit goal $A$ with clause $C$ succeeds at step $i$, then either an instance of $A$ has been reduced by step $j > i$, or the GLP reduction of an instance of $A$ with $C$ succeeds at step $j$.
 \end{restatable}
 
 Every cGLP run is safe, so correctness (Definition~\ref{def:ts}) reduces to liveness.
@@ -161,13 +161,13 @@ GLP clauses may include \emph{guards}---tests that determine clause applicabilit
 A \temph{guarded clause} has the form $H$ \verb|:-| $G$ \verb"|" $B$, where $H$ is the head, $G$ is a conjunction of guard predicates, and $B$ is the body. The guard separator ``\verb"|"'' is interpreted logically as a conjunction.  The arguments of a guard are readers paired to head writers; the arguments of a \temph{defined guard}, a guard predicate defined by a unit clause (\appref{appendix:guards-system}{\arxivref}), may also be writers of the clause.
 \end{definition}
 
-Guards have three-valued semantics. Each guard predicate explicitly defines its \emph{success} condition. A guard \emph{suspends} if it does not succeed but some instance of it under a readers substitution would succeed. A guard \emph{fails} if no such instance exists. A guard conjunction succeeds if all members succeed; it suspends if any member suspends and none fail; it fails if any member fails.
+Guards have three-valued semantics. Each guard predicate explicitly defines its \emph{success} condition. A guard \emph{suspends} if it does not succeed but some instance of it under a readers substitution would succeed. A guard \emph{fails} if no such instance exists. The guards \verb|wait|, \verb|wait_until|, \verb|when_idle|, \verb|widowed_writer| and \verb|widowed_reader| (Appendix~\ref{appendix:guards-system}) may come to succeed with no reader assigned, and such a guard suspends also while it waits for that. A guard conjunction succeeds if all members succeed; it suspends if any member suspends and none fail; it fails if any member fails.
 
-Definition~\ref{def:glp-reduction} of a GLP goal/clause reduction is augmented to succeed if the guard also succeeds.
+Definition~\ref{def:glp-reduction} of a GLP goal/clause reduction is augmented to succeed if the guard also succeeds. Proposition~\ref{prop:glp-monotonicity} holds for a guarded clause if the success of its guard implies the success of every instance of it under a readers substitution. This is so of every guard of the catalogue but \verb|unknown|, \verb|when_idle| and \verb|widowed_reader|: \verb|unknown| and \verb|widowed_reader| succeed only while the argument is unassigned.
 
 \begin{remark}[Guards and SRSW]
 \label{rem:guards-srsw}
-Guard occurrences count toward SRSW satisfaction: if $X?$ occurs in a guard, its paired writer $X$ must occur in the head and $X?$ may additionally occur once in the body; if $X$ occurs in a defined guard, $X?$ occurs in the clause; if $X$ occurs in a \verb|widowed_writer| guard, $X?$ occurs in the head, $X$ in the guard, and neither elsewhere in the clause; and if $X?$ occurs in a \verb|widowed_reader| guard, $X$ occurs in the head, $X?$ in the guard, and neither elsewhere in the clause.
+Guard occurrences count toward SRSW satisfaction: if $X?$ occurs in a guard, its paired writer $X$ must occur in the head and $X?$ may additionally occur once in the body, but where the guard is a defined guard only if $X$ is ground-guarded (Definition~\ref{def:ground-guarded}); if $X$ occurs in a defined guard, $X?$ occurs in the clause; if $X$ occurs in a \verb|widowed_writer| guard, $X?$ occurs in the head, $X$ in the guard, and neither elsewhere in the clause; and if $X?$ occurs in a \verb|widowed_reader| guard, $X$ occurs in the head, $X?$ in the guard, and neither elsewhere in the clause.
 \end{remark}
 
 \begin{definition}[Ground Position, Ground-Guarded Writer]
@@ -178,15 +178,15 @@ The ground positions are those the catalogue's Ground column marks (\appref{appe
 
 \begin{definition}[Ground Instantiation, SRSW of a Guarded Clause]
 \label{def:guarded-srsw}
-A \temph{ground instantiation} of a guarded clause $C$ is $\theta \cup \theta?$, for a writers substitution $\theta$ whose domain is the set of ground-guarded writers of $C$ and whose terms are ground. A guarded clause $C = H$ \verb|:-| $G$ \verb"|" $B$ \temph{satisfies SRSW} if, for every ground instantiation $\bar\theta$ of $C$, $(H$ \verb|:-| $B)\bar\theta$ satisfies SO and a variable occurs in $C\bar\theta$ iff its paired variable does, but for a variable occurring in a \verb|widowed_writer| or \verb|widowed_reader| guard of $C$, whose paired variable occurs in the head of $C$, and neither occurs elsewhere in $C$.
+A \temph{ground instantiation} of a guarded clause $C$ is $\theta \cup \theta?$, for a writers substitution $\theta$ whose domain is the set of ground-guarded writers of $C$ and whose terms are ground. A guarded clause $C = H$ \verb|:-| $G$ \verb"|" $B$ \temph{satisfies SRSW} if, for every ground instantiation $\bar\theta$ of $C$, $(H$ \verb|:-| $D, B)\bar\theta$ satisfies SO, $D$ being the defined guards of $G$, and a variable occurs in $C\bar\theta$ iff its paired variable does, but for a variable occurring in a \verb|widowed_writer| or \verb|widowed_reader| guard of $C$, whose paired variable occurs in the head of $C$, and neither occurs elsewhere in $C$.
 \end{definition}
 
 \begin{definition}[GLP Reduction of a Guarded Clause]
 \label{def:guarded-reduction}
-Given a GLP unit goal $A$ and a guarded clause $C$ satisfying SRSW, with $H$ \verb|:-| $G$ \verb"|" $B$ being the result of the GLP renaming of $C$ apart from $A$, the \temph{GLP reduction} of $A$ with $C$ \temph{succeeds with result} $(B, \hat\sigma \cup \hat\tau)$ if $A$ and $H$ have a writer mgu $\hat\sigma$ and $G(\hat\sigma?)^\star$ succeeds with $\hat\tau$, the union of the writer mgus of the term matchings of its defined guards, each with its unit clause renamed apart.
+Given a GLP unit goal $A$ and a guarded clause $C$ satisfying SRSW, with $H$ \verb|:-| $G$ \verb"|" $B$ being the result of the GLP renaming of $C$ apart from $A$, the \temph{GLP reduction} of $A$ with $C$ \temph{succeeds with result} $(B, \hat\sigma \cup \hat\tau)$ if $A$ and $H$ have a writer mgu $\hat\sigma$ and $G(\hat\sigma?)^\star$ succeeds with $\hat\tau$, the union of the writer mgus of the term matchings of its defined guards, each with its unit clause renamed apart from $A$, from the renamed clause and from the unit clauses of the other defined guards.
 \end{definition}
 
-A defined guard assigns the writers of the clause among its arguments, and the writers in the values of its readers; cGLP Reduce (Definition~\ref{def:cglp-ts}) applies the former to the body and communicates the latter, as it does the writer mgu's.
+A defined guard assigns the writers of the clause among its arguments, and the writers in the values of its readers; cGLP Reduce (Definition~\ref{def:cglp-ts}) applies the former to the body and communicates the latter, as it does the writer mgu's. There the unit clauses of the defined guards are renamed apart from $G$ and $\sigma$ also, as $C$ is.
 
 \begin{restatable}[SO Preservation with Guards]{corollary}{corSOGuards}
 \label{cor:so-guards}
