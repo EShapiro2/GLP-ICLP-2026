@@ -68,7 +68,7 @@ At 95771b0:
 
 1. A variable of a defined guard counts for single occurrence (Definition SRSW of a Guarded Clause).
 2. `widowed_reader(X?)` succeeds only if no value is on its way to X?.
-3. `string_to_term(S, T)` gives `term(T)` or `none`.
+3. `string_to_term(S, T)` gives `term(T)` or `none`.  REJECTED by Udi, 2026-12-30 12:16 UTC: "NO, follow design of system predicates, hidden, called once from the body after the guard checks a precondition".  At 8963204 a new guard, `term_text(S?)`, tests that S is the text of one ground term, and the clause of `string_to_term(S, T)`, guarded by it, invokes `'_string_to_term'`.  T is of type `Term`.  Udi has not approved this design.
 4. maGLP: a first transaction, Start, makes the writers of the two input streams.
 5. maGLP: a Cold-call may take any message that waits, also from an agent to itself.
 6. maGLP: the person never closes their input stream.

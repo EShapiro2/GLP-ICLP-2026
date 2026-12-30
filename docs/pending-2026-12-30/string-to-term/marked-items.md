@@ -1,5 +1,7 @@
 # A text that is not a term | 4 items, marked
 
+REJECTED by Udi, 2026-12-30 12:16 UTC.  The design that takes its place is in `docs/decisions.md`, "Six solutions that go through the cycle".
+
 By GLP T24, 2026-12-30.
 It follows the mails of GCE T7 (2026-12-29 23:56 UTC) and IVMAT T3 (2026-12-30 01:58 UTC).
 The text is the GLP paper at GLP-ICLP-2026 6596c6b.
