@@ -59,3 +59,18 @@ Appendix D, Guard predicates: the paragraph on reachable variables is five parag
 - Words of `sections/*.tex`, on main and on the branch: the GLP paper 22189 and 21256, TGLP 24958 and 24337, IGLP 36555 and 36523.
 - Udi, 2026-12-30 06:04 UTC, in the project chat, approved the predicate `string_to_characters/2` (reported by GLP T24).  Its text is on the branch since 0b41f48.
 - Lean T3 checked the three branches (Lean-Grassroots `docs/check-of-the-revision-2026-12-30.md`, 014f8ef).  All its corrections and shorter forms are in the commits above.  The shortened index rule of Definition Globalize was a fault of mine, first at CGLP 62bbf11.
+
+## Six solutions that go through the cycle, 2026-12-30: not approved yet
+
+Udi, 2026-12-30 12:13 UTC, in the project chat of Papers Grassroots, to the coordinator's list of solutions: "i will approve it after it passes all changes as in the protocol: Lean, Code, Chat".  At 12:14 UTC, to "Shall they go on by the protocol now, with the solutions 2 to 8?": "yes".  So the solutions are on the branch `revision`, and are not approved.  He approves them at the end of the cycle, with the marked text.
+
+At 95771b0:
+
+1. A variable of a defined guard counts for single occurrence (Definition SRSW of a Guarded Clause).
+2. `widowed_reader(X?)` succeeds only if no value is on its way to X?.
+3. `string_to_term(S, T)` gives `term(T)` or `none`.
+4. maGLP: a first transaction, Start, makes the writers of the two input streams.
+5. maGLP: a Cold-call may take any message that waits, also from an agent to itself.
+6. maGLP: the person never closes their input stream.
+
+The same commit has a correction in Section Guards: a guard that waits, as `widowed_reader(5)`, fails if it can no longer come to succeed.
