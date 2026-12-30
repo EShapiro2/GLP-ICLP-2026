@@ -1,24 +1,33 @@
-# A text that is no term | 3 items, marked
+# A text that is not a term | 3 items, marked
 
-By GLP T24, 2026-12-30, on the mails of GCE T7 (2026-12-29 23:56 UTC) and IVMAT T3 (2026-12-30 01:58 UTC).  The text is the GLP paper at GLP-ICLP-2026 6596c6b.
+By GLP T24, 2026-12-30.
+It follows the mails of GCE T7 (2026-12-29 23:56 UTC) and IVMAT T3 (2026-12-30 01:58 UTC).
+The text is the GLP paper at GLP-ICLP-2026 6596c6b.
 
 **The fault.**
+
 1. A position of Chess is a text that Bob's phone sends to Alice's.
-2. Alice's phone reads it by `string_to_term`, which aborts on a text that is no term, as `pos([1,`.  The goals of her phone that need the term then wait for ever.
-3. A program cannot test a text before it reads it.
-4. The term that `string_to_term` gives is of the type that its reader expects, and nothing checks this.  I ran `string_to_term("foo", N)` with N an Integer: N is foo.
+2. Alice's phone reads it by `string_to_term`, which aborts on a text that is not a term, as `pos([1,`.
+3. The goals of her phone that need the term then wait for ever.
+4. A program cannot test a text before it reads it.
+5. The type of the term is not checked: I ran `string_to_term("foo", N)` with the variable N of type Integer, and N is foo.
 
 **The repair.**
-`string_to_term(S, R)` always answers.  R is `term(T)`, or `none` if S is not the text of one ground term.  T is of type `Term`, so the type checker makes the program test it.
+
+1. `string_to_term(S, R)` assigns R `term(T)`, or `none` if S is not the text of one ground term.
+2. T is of type `Term`, so a program has to test it.
 
 **The cost.**
-The programs of Chess and its chessboard, the only ones on GLP main that use it, get one clause more for each reading.  They test the term now, by `term_pos` and `term_move`.
 
-**The other way**, of IVMAT T3: a second predicate `read_term`, beside `string_to_term`.  Then the unchecked type stays in the language, and there are two predicates for one act.
+The programs of Chess and of its chessboard need one more clause for each reading.
+They are the only programs on GLP main that use it.
+
+**Another way**, of IVMAT T3: a second predicate, `read_term`.
+Then `string_to_term` keeps its fault, and the language has two predicates for one act.
 
 **The code, after his yes**: `self.glp`, the kernel in `body_kernels.dart`, and the programs of Chess with GCE T7.
 
-Tildes are around deleted text, and inserted text is underlined.
+The tildes enclose deleted text, and the underline has inserted text.
 
 ## 1. Guards, Kernel and Seam Predicates, the table of the body kernels, a row of Text
 
