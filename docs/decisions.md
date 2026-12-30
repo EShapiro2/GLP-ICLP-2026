@@ -74,3 +74,7 @@ At 95771b0:
 6. maGLP: the person never closes their input stream.
 
 The same commit has a correction in Section Guards: a guard that waits, as `widowed_reader(5)`, fails if it can no longer come to succeed.
+
+## The names of the person's two streams, 2026-12-30
+
+Udi, 2026-12-30 12:28 UTC, in the project chat of Papers Grassroots, to the question whether the paper calls U the person's output stream and V the person's input stream: "call them person-to-machine and machine-to-person".  In the goals of Start, `person(V?,U)`, U is the person-to-machine stream and V the machine-to-person stream.  The names are at 2a42eb3, branch `revision`: Definition Multiagent GLP, item Start; the text on Input after it; the proof on the program of the social graph.
