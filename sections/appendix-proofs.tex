@@ -22,6 +22,8 @@ We show by induction on $i$ that $(G_0$ \texttt{:-} $G_i)\kappa/?$ is a logical 
     So $(A$ \texttt{:-} $B\mu)\kappa = (H$ \texttt{:-} $B)\mu\kappa$. The composition $\mu\kappa$ assigns $X$ and $X?$ terms that are equal under $/?$, so $(A$ \texttt{:-} $B\mu)\kappa/?$ is an instance of a clause of $P/?$. Resolving it with $(G_0$ \texttt{:-} $G_i)\kappa/?$, a logical consequence of $P/?$ by the induction hypothesis, on $A\kappa/?$ gives $(G_0$ \texttt{:-} $G_{i+1})\kappa/?$.
 \end{itemize}
 With a guarded clause $H$ \texttt{:-} $G$ \texttt{|} $B$ the same holds of $\mu = ((\hat\sigma \cup \hat\tau)?)^\star$ (Definition~\ref{def:guarded-reduction}). The clause and the unit clauses of its defined guards are renamed apart from $A$, and $G\mu\kappa/?$ consists of instances of unit clauses of $P/?$.
+
+\lean{original_computation_is_deduction}{Grassroots/GLP/Original.lean}{728}; for guarded clauses, \leanthm{deduction_with_guards}{Grassroots/GLP/GuardsFacts.lean}{275}.
 \end{proof}
 
 \propSOPreservation*
@@ -44,6 +46,8 @@ The proposition follows from (1). At the initial configuration, $G_0$ satisfies 
 
     \item \emph{Communicate transition}: $G' = G\{X? := T\}$ with $\{X? := T\} \in \sigma$. Since $X?$ occurs in $G$, the assignment is pending, by (2). By (1), $X?$ occurs once in $G$, and no variable of $T$ occurs in $G$ or in the term of another pending assignment. The Communicate moves $T$ to the place of $X?$, and the assignment is no longer pending. So (1) and (2) hold.
 \end{itemize}
+
+\lean{original_so_preservation}{Grassroots/GLP/Original.lean}{718}.
 \end{proof}
 
 \propMonotonicity*
@@ -63,6 +67,8 @@ Suppose the GLP reduction of goal $A$ with clause $C$ succeeds at step $i$, mean
 \end{itemize}
 
 Thus, if $A$ has not been reduced by step $j$, the GLP reduction of the (possibly instantiated) goal $A'$ at step $j$ with $C$ succeeds.
+
+\lean{original_monotonicity}{Grassroots/GLP/Original.lean}{820}.
 \end{proof}
 
 \corSOGuards*
@@ -71,6 +77,8 @@ Thus, if $A$ has not been reduced by step $j$, the GLP reduction of the (possibl
 Let a Reduce transition reduce $A$ with the renamed guarded clause $H$ \texttt{:-} $G$ \texttt{|} $B$ via writer mgu $\hat\sigma$, and let $D$ be the defined guards of $G$ and $\hat\tau$ their assignments. For each ground-guarded writer $X$, the success of $G(\hat\sigma?)^\star$ implies that $X?(\hat\sigma?)^\star$ is ground (Definition~\ref{def:ground-guarded}). So $\hat\sigma$ assigns $X$, at its one occurrence in $H$. Let $\theta$ be the restriction of $(\hat\sigma?)^\star$ to the readers of the ground-guarded writers. Its terms are ground, so $(H$ \texttt{:-} $D, B)\theta$ satisfies SO (Definition~\ref{def:guarded-srsw}). Let $E$ consist of the goals $G \setminus \{A\}$, the terms of the pending assignments of $\sigma$, the goals $(D, B)\theta$, and the term $(X\hat\sigma)\theta$ of every writer $X$ that $\hat\sigma$ assigns and that is not ground-guarded. The terms of the writers of $A$ are disjoint subterms of $H\theta$, and those of the writers of $H$ are disjoint subterms of $A$. So every variable occurs at most once in $E$, as in the proof of Proposition~\ref{prop:so-preservation}. No ground-guarded writer or its reader occurs in $E$, and $\theta$ agrees with $(\hat\sigma?)^\star$, so $(D, B)(\hat\sigma?)^\star = ((D, B)\theta)(\hat\sigma?)^\star$, and likewise for the terms. So the replacements of that proof apply to $E$, and after them every variable still occurs at most once in $E$. No variable that $\hat\sigma$ assigns occurs in $D(\hat\sigma?)^\star$, in $B(\hat\sigma?)^\star$ or in the terms that were not moved.
 
 A guard that is not defined adds no variable to the configuration. The guards $D(\hat\sigma?)^\star$ are matched with their unit clauses, which satisfy SO, and are renamed apart from the configuration, from the clause and from each other. So the same step applies again, with $D(\hat\sigma?)^\star$ in the place of $A$ and the unit clauses in the place of $H \mathrel{\mbox{\texttt{:-}}} B$. The guards are removed from $E$, and the terms that $\hat\tau$ assigns are put in the places of their readers, in $B(\hat\sigma?)^\star$ and in the terms that were not moved. Every variable still occurs at most once in $E$. The two steps together apply $((\hat\sigma \cup \hat\tau)?)^\star$, so $E$ then has the goals and the terms of the pending assignments of the next configuration, and (1) and (2) of that proof hold.
+
+\lean{guarded_so_preservation}{Grassroots/GLP/Guards.lean}{484}, for programs without defined guards.
 \end{proof}
 
 %------------------------------------------------------------------------------
@@ -92,12 +100,16 @@ A variable of $\hat\calV_p$ that occurs in a configuration of the run, or in one
     \item \emph{Input $p$} puts in the place of the one occurrence of $X$ the term $T$ with each of its variables replaced by its paired variable, and adds the pending assignment $\{X? := T\}$. The variables of $T$ are fresh, each occurs once in $T$, and no two are a pair.
 \end{itemize}
 So the two claims hold after each transaction.
+
+\lean{guarded_maglp_so_preservation}{Grassroots/GLP/GuardsMaGLP.lean}{33}, for programs without defined guards.
 \end{proof}
 
 \propMaGLPDeduction*
 
 \begin{proof}
 Let $\kappa = \sigma_r^\star$, so $X?\kappa = X\kappa = T\kappa$ for every assignment $\{X? := T\}$ that a transaction of $r$ adds. No reader is assigned twice in $r$, since after its assignment its writer occurs in no goal and in no pending term (proof of Proposition~\ref{prop:maglp-so-preservation}). Let $G^k_p$ be the goals of $p$ in the $k$-th configuration of $r$, without \verb|person| and \verb|network|. If $r$ has no Start $p$, then $G_p = G'_p$, and the claim holds. Otherwise let the $i$-th configuration be the one after Start $p$, so $G_p = G^i_p$. We show by induction on $k \ge i$ that $(G_p$ \texttt{:-} $G^k_p)\kappa/?$ is a logical consequence of $M/?$. For $k = i$ it is $G_p\kappa/?$ \texttt{:-} $G_p\kappa/?$. A Reduce $p$ is the Reduce of the proof of Proposition~\ref{prop:cglp-deduction}, its clause being a clause of $M$, since $M$ has no clause for \verb|person| or \verb|network|, and its assignments being in $\sigma_r$. A Communicate to $p$ from any agent replaces a reader $X?$ by $T$, with $X?\kappa = T\kappa$, so $G^{k+1}_p\kappa = G^k_p\kappa$. No other transaction changes $G^k_p$: Cold-call and Input change the goals \verb|network| and \verb|person| and the agents' substitutions.
+
+\lean{original_maglp_deduction}{Grassroots/GLP/OriginalMaGLP.lean}{1072}; for guarded clauses, \leanthm{maglp_deduction_with_guards}{Grassroots/GLP/GuardsMaGLP.lean}{152}.
 \end{proof}
 
 %------------------------------------------------------------------------------
@@ -109,12 +121,16 @@ Let $\kappa = \sigma_r^\star$, so $X?\kappa = X\kappa = T\kappa$ for every assig
 
 \begin{proof}
 The proof of the Obliviousness Condition (Proposition~\ref{proposition:oblivious}) in~\cite{lewis2026volitional} applies, with one addition to each of its two parts. Let $e$ be an interleaving of a correct run $r$ of $\calF^I(P)$ and a correct run of $\calF^I(P')$. \emph{Safety}: a $P$-step of $e$ by a transition of $I(P){\uparrow}P$ is a transition of $I(P \cup P'){\uparrow}(P \cup P')$, since $I(P) \subseteq I(P \cup P')$ and the agents of $P'$ are stationary in it; every other step is as there. \emph{Liveness}: the argument there concerns the classes of $\calF^I(P \cup P')$, which are those of $R(P \cup P'){\uparrow}(P \cup P')$, a transition of $I$ being in none; and the runs $r$ and $r'$ it draws on are correct runs of $\calF^I(P)$ and $\calF^I(P')$, whose transitions of $I$ owe nothing to liveness.
+
+\lean{input_oblivious}{Grassroots/GLP/ProtocolsWithInput.lean}{125}.
 \end{proof}
 
 \thmInteractiveGrassroots*
 
 \begin{proof}
 By Proposition~\ref{proposition:oblivious-input}, the protocol is oblivious. If it is also interactive, it is grassroots by Definition~\ref{definition:grassroots}.
+
+\lean{input_grassroots}{Grassroots/GLP/ProtocolsWithInput.lean}{244}.
 \end{proof}
 
 \thmMaGLPGrassroots*

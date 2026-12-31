@@ -67,6 +67,14 @@
 % Convenience: standard fallback for appendix references in the ICLP build.
 \newcommand{\arxivref}{the full paper~\cite{shapiro2025glp}}
 
+% The Lean proof of a statement, at the end of its textual proof: \lean{theorem}{file}{line}, the full stop after it, and \leanthm for a further theorem.
+% \leanrepo is the public repo at one commit, https://github.com/<owner>/<repo>/blob/<commit>/ .  Without \leanrepo the name has no link.
+\newcommand{\leanrepo}{}
+\newcommand{\leanthm}[3]{%
+  \if\relax\detokenize\expandafter{\leanrepo}\relax\nolinkurl{#1}%
+  \else\href{\leanrepo#2\#L#3}{\nolinkurl{#1}}\fi}
+\newcommand{\lean}[3]{Lean:~\leanthm{#1}{#2}{#3}}
+
 % Keywords environment (TLP supplied one; EPTCS does not)
 \newenvironment{keywords}{\par\smallskip\noindent\textbf{Keywords:} }{}
 
