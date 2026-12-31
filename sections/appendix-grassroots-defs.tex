@@ -23,7 +23,7 @@ A \emph{correct} run of a transition system is safe and live (Definition~\ref{de
 \begin{lemma}[Extension~\cite{lewis2026volitional}]\label{lemma:extension}
 Every finite safe run of a transition system is a prefix of a correct run of it.
 \end{lemma}
-\noindent \lean{extension}{Grassroots/VMAT/TransitionSystems.lean}{140}.
+\noindent \lean{TransSys.extension}{Grassroots/VMAT/TransitionSystems.lean}{140}.
 
 Informally, in a grassroots protocol two disjoint groups of agents can each operate independently---their interleaved correct runs are correct runs of the combined system---yet the combined system offers genuinely new behaviours that neither group could produce on its own. To define this formally, we first define the interleaving of runs of two disjoint groups.
 
