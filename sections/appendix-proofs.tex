@@ -21,6 +21,7 @@ We show by induction on $i$ that $(G_0$ \texttt{:-} $G_i)\kappa/?$ is a logical 
 
     So $(A$ \texttt{:-} $B\mu)\kappa = (H$ \texttt{:-} $B)\mu\kappa$. The composition $\mu\kappa$ assigns $X$ and $X?$ terms that are equal under $/?$, so $(A$ \texttt{:-} $B\mu)\kappa/?$ is an instance of a clause of $P/?$. Resolving it with $(G_0$ \texttt{:-} $G_i)\kappa/?$, a logical consequence of $P/?$ by the induction hypothesis, on $A\kappa/?$ gives $(G_0$ \texttt{:-} $G_{i+1})\kappa/?$.
 \end{itemize}
+With a guarded clause $H$ \texttt{:-} $G$ \texttt{|} $B$ the same holds of $\mu = ((\hat\sigma \cup \hat\tau)?)^\star$ (Definition~\ref{def:guarded-reduction}), since $G\mu\kappa/?$ consists of instances of unit clauses of $P/?$.
 \end{proof}
 
 \propSOPreservation*

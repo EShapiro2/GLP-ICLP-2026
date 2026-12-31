@@ -163,7 +163,7 @@ A \temph{guarded clause} has the form $H$ \verb|:-| $G$ \verb"|" $B$, where $H$ 
 
 Guards have three-valued semantics. Each guard predicate explicitly defines its \emph{success} condition. A guard \emph{suspends} if it does not succeed but some instance of it under a readers substitution would succeed. The guards \verb|wait|, \verb|wait_until|, \verb|when_idle|, \verb|widowed_writer| and \verb|widowed_reader| (Appendix~\ref{appendix:guards-system}) may come to succeed with no reader assigned, and each suspends also while it may still do so. A guard \emph{fails} if it neither succeeds nor suspends. A guard conjunction succeeds if all members succeed; it suspends if any member suspends and none fail; it fails if any member fails.
 
-Definition~\ref{def:glp-reduction} of a GLP goal/clause reduction is augmented to succeed if the guard also succeeds. Proposition~\ref{prop:glp-monotonicity} holds for guarded clauses with no \verb|unknown|, \verb|when_idle| or \verb|widowed_reader| guard, since the success of any other guard implies the success of its instances.
+Propositions~\ref{prop:cglp-deduction} and~\ref{prop:maglp-deduction} hold for guarded clauses if the program also has a unit clause for each guard that succeeds in the run, as \verb|integer(5)|. Proposition~\ref{prop:glp-monotonicity} holds for guarded clauses with no \verb|unknown|, \verb|when_idle| or \verb|widowed_reader| guard, since the success of any other guard implies the success of its instances.
 
 \begin{definition}[Ground Position, Ground-Guarded Writer]
 \label{def:ground-guarded}
