@@ -171,9 +171,9 @@ A guard predicate $g/n$ has a set $\mathit{gr}(g/n) \subseteq \{1,\ldots,n\}$ of
 \end{definition}
 The ground positions are those the catalogue's Ground column marks (\appref{appendix:guards-system}{\arxivref}).
 
-\begin{definition}[Ground Instantiation, SRSW of a Guarded Clause]
+\begin{definition}[SRSW of a Guarded Clause]
 \label{def:guarded-srsw}
-A \temph{ground instantiation} of a guarded clause $C$ is $\theta \cup \theta?$, for a writers substitution $\theta$ whose domain is the set of ground-guarded writers of $C$ and whose terms are ground. A guarded clause $C = H$ \verb|:-| $G$ \verb"|" $B$ \temph{satisfies SRSW} if, for every ground instantiation $\bar\theta$ of $C$, $(H$ \verb|:-| $D, B)\bar\theta$ satisfies SO, $D$ being the defined guards of $G$, and a variable occurs in $C\bar\theta$ iff its paired variable does, but for a variable occurring in a \verb|widowed_writer| or \verb|widowed_reader| guard of $C$, whose paired variable occurs in the head of $C$, and neither occurs elsewhere in $C$.
+A guarded clause $C = H$ \verb|:-| $G$ \verb"|" $B$ \temph{satisfies SRSW} if every variable except the readers of ground-guarded writers occurs at most once in $H$ \verb|:-| $D, B$, $D$ being the defined guards of $G$, and a variable occurs in $C$ iff its paired variable does, but for a variable occurring in a \verb|widowed_writer| or \verb|widowed_reader| guard of $C$, whose paired variable occurs in the head of $C$, and neither occurs elsewhere in $C$.
 \end{definition}
 
 \begin{definition}[GLP Reduction of a Guarded Clause]

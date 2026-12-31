@@ -8,7 +8,7 @@ The predefined types, available in every GLP program, are \verb|Stream(X)|, \ver
 Some predefined types are equal, as \verb|Key| and \verb|Hash|, which are both strings.
 
 \mypara{Guard predicates}
-Guards provide read-only access to the runtime state of GLP computation; a defined guard (below) also assigns writers. A guard appears after the clause head, separated by \verb=|=, and must be satisfied for the clause to be selected. The ``Ground'' column indicates whether success of the guard implies that the argument is ground; such guards permit multiple occurrences of both the writer and the reader in the clause (Definitions~\ref{def:ground-guarded} and~\ref{def:guarded-srsw}).
+Guards provide read-only access to the runtime state of GLP computation; a defined guard (below) also assigns writers. A guard appears after the clause head, separated by \verb=|=, and must be satisfied for the clause to be selected. The ``Ground'' column indicates whether success of the guard implies that the argument is ground; such guards permit multiple occurrences of the reader in the clause (Definitions~\ref{def:ground-guarded} and~\ref{def:guarded-srsw}).
 
 \begin{center}
 {\footnotesize
