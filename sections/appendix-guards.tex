@@ -81,7 +81,7 @@ Time guards provide access to the machine's clock for scheduling and synchroniza
 \verb|when_idle| & (no arguments) \\
 \end{tabular}
 \end{center}
-\noindent\verb|wait(D)| suspends until the clock reads \verb|D| milliseconds more than it read when the wait began, then succeeds. \verb|wait_until(T)| suspends until the clock reads \verb|T| or more, then succeeds. \verb|when_idle| succeeds when the machine has no Communicate to make, and no Reduce by a clause without \verb|when_idle|, and suspends until then.
+\noindent\verb|wait(D)| suspends until the clock reads \verb|D| milliseconds more than it read when the wait began, then succeeds. \verb|wait_until(T)| suspends until the clock reads \verb|T| or more, then succeeds. \verb|when_idle| succeeds when the machine has no Communicate to make, and no clause without \verb|when_idle| can reduce another goal of the machine; it suspends until then.
 
 \mypara{Monotonicity and implications}
 \verb|ground/1|, \verb|no_readers/1|, \verb|known/1| and \verb|widowed_writer/1| are monotonic. \verb|ground(X)| implies both \verb|no_readers(X)| and \verb|known(X)|, which do not imply each other: \verb|no_readers(X)| succeeds but \verb|known(X)| fails for an unassigned writer; \verb|no_readers(f(X?))| suspends but \verb|known(f(X?))| succeeds.

@@ -4,7 +4,7 @@ If two terms $T_1$ and $T_2$ that jointly satisfy SO are unifiable with an mgu $
 
 \begin{definition}[Term Matching]
 \label{def:term-matching}
-Given two terms $T_1$ and $T_2$ that jointly satisfy SO, their \temph{term matching} proceeds via the joint traversal of the term-trees of $T_1$ and $T_2$, consulting the following table at each pair of joint vertices, where $X_1, X_2$ denote writers, $X_1?, X_2?$ denote readers, and $f/n$ denotes a non-variable term, a constant when $n=0$ and a compound term when $n>0$:
+Given two terms $T_1$ and $T_2$ such that each writer occurs at most once in the two together, their \temph{term matching} proceeds via the joint traversal of the term-trees of $T_1$ and $T_2$, consulting the following table at each pair of joint vertices, where $X_1, X_2$ denote writers, $X_1?, X_2?$ denote readers, and $f/n$ denotes a non-variable term, a constant when $n=0$ and a compound term when $n>0$:
 \begin{center}
 \begin{tabular}{l|lll}
 $T_1 \backslash T_2$ & Writer $X_2$ & Reader $X_2?$ & Term $f_2/n_2$ \\
